@@ -1,0 +1,32 @@
+{
+  "model": "Orchestrator (Carbon)",
+  "permissions": {
+    "allow": [
+      "command(bash scripts/sync_to_server.sh)",
+      "command(ssh -o BatchMode=yes work 'sed -i \"s/60-100/70-120/\" /data/dongli/pd/runs/2026-11-23_N624_v2_sprint/arm2/spec.yaml \u0026\u0026 grep contig /data/dongli/pd/runs/2026-11-23_N624_v2_sprint/arm2/spec.yaml \u0026\u0026 ps -eo pid,etime,args | grep -E \"shard[578]/out\" | grep -v grep || true')",
+      "command(git add)",
+      "command(git commit)",
+      "command(ssh -o BatchMode=yes -o ConnectTimeout=8 work 'cd /data/dongli/pd/runs/2026-11-23_N624_v4_big \u0026\u0026 tar -czf /data/dongli/tmp/v4_big_sync.tgz V4_REPORT.md master_v4.tsv designs_v4.tsv survivors_v4.tsv filter_v4.tsv timings.tsv passers_pse whole_enzyme_pse \u0026\u0026 ls -lh /data/dongli/tmp/v4_big_sync.tgz')",
+      "command(bash scripts/server/sync_v4_results.sh)",
+      "command(bash scripts/server/sync_b02_to_server.sh)",
+      "command(tar)",
+      "command(bash scripts/server/render_pres_pngs.sh)",
+      "command(osascript)",
+      "command(git push origin main)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/statusline.py",
+    "enabled": true,
+    "stack_with_default": true
+  },
+  "toolPermission": "always-proceed",
+  "trustedWorkspaces": [
+    "/Users/a000000/Desktop/protein-design",
+    "/Users/a000000",
+    "/Users/a000000/Desktop/LR",
+    "/home/mini",
+    "/home/mini/protein-design"
+  ]
+}
