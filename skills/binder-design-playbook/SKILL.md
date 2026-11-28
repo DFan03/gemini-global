@@ -17,7 +17,7 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 
 ### Pre-Crop Hard Checklist
 - [ ] **Boundary & Disulfide Audit:** Compare candidate crop against intact full-length structure (`< 5 Å` inter-domain contacts across cut boundaries, per-residue `ΔHydrophobic_SASA`). Verify **0 unpaired Cys (`SG–SG < 3.0 Å`)** (e.g., cut Factor C `Sushi5` before `C727–C860` at `726`).
-- [ ] **Step-0 Apo Rigidity Gate (`30–60 s`):** Run apo AF3 on any multi-domain crop before RFD4 (`RMSD <= 2.0–2.5 Å`). NEVER AF3-template a hinged interface (`LCCL<->Sushi4` `15.30 Å` hinge).
+- [ ] **Step-0 Apo Rigidity & Seed Pre-Screen (`30 s – 2 min`):** Run apo AF3 on any multi-domain crop before RFD4 (`RMSD <= 2.0–2.5 Å`; NEVER AF3-template a hinged interface like `LCCL<->Sushi4` `15.30 Å`). Check all starting seeds directly against `FullBareStericMap` (not cropped `arm2` alone, which missed `12` clashes) AND run a mandatory `2-min` 2-seed Step-0 AF3 pre-screen before `120`-step `AF3H` (`41.13 Å` jump guard).
 - [ ] **Hard Cut-Scar Ban:** Reject any crop exposing **`>= 3` newly exposed buried hydrophobic residues OR `ΔHydrophobic_SASA > 250 Å²`** unless mitigated below.
 - [ ] **Patch SASA & Void Audit:** Verify anchor patch Shrake-Rupley SASA & `%` hydrophobic surface (`>= 1,100 Å²` BSA capacity; polar-only `0.5%` hyd `Cavity 1` capped at `1,068 Å²`). Include all `12` glycan sugars & `0` omitted walls inside `R_void <= 28 Å` (use `real_seq`; never `inert_ser` OOD walls).
 
@@ -98,6 +98,7 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 - [ ] **Zero-Leakage MSA:** Always clear `pairedMsa=""` on *de novo* or chimeric templates (`13,487`-row cross-species `pairedMsa` pulled onto Factor C); pad natural domain MSAs (`Gal3C`) with `'-'` across linker/partner spans.
 - [ ] **Compute, Audit & Write-Through Hygiene:**
   - Check `nvidia-smi` + `1536`-token VRAM (`del runner; gc.collect()` before `full994`); write scripts to repo before launching (`setsid nohup`).
+  - Never rely on `colab drivemount` for unattended overnight runs (`drivemount` requires interactive human browser OAuth); stage headless runs on local workstation GPU or non-interactive weight sources.
   - Spawn heavy specialists (`Neon`/`Argon`/`Platinum`/`Carbon`/`Silicon`) ONLY in Plan Mode with `Model="inherit"` (`Model="flash"` for `Hydrogen`/`Helium`).
   - Run `argon_audit.py --check-round` after every small round; flush `docs/HANDOFF.md` (`<= 80` lines) + `logs/audit_*.json` + local `git commit` at every launch and completion.
 
@@ -132,4 +133,4 @@ Before executing any stage below, confirm the corresponding sections are satisfi
 ---
 
 ## Section 8 — Incident Ledger Index
-All **40** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
+All **45** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` Phase 2 Pilot/Colab + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
