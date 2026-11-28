@@ -12,11 +12,11 @@
   - **`Helium`**: Rich interactive HTML dashboards/reports.
 - **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
 
-# Binder Target Cropping & Hydrophobic Cut-Scar Rule (HARD RULE — NEVER VIOLATE)
+# Global Binder Design Playbook & Living Lessons Rule (HARD RULE — NEVER VIOLATE)
 
-- **Mandatory Skill Activation:** Read and execute `~/.gemini/skills/binder-target-cropping/SKILL.md` (`binder-target-cropping` skill) **BEFORE** cropping any protein target, launching cropped AF3/BindCraft/RFdiffusion/AF3H runs, or diagnosing binder off-target drift.
-- **Forbidden Cut Scars:** NEVER use a cropped domain with an unmitigated exposed hydrophobic cut scar (`>= 3` newly exposed buried hydrophobic residues or `ΔHydrophobic_SASA > 250 Å²`). Always apply an approved mitigation (clean linker crop `ΔHydrophobic_SASA ≈ 0 Å²` + CPU intact steric clash shell, retain the natural capping domain, or run on intact full-length target) and record `0` unmitigated cut scars in Gate B before GPU launch.
-- **Forbidden False Fold Bans:** NEVER infer a secondary-structure or fold-class ban (e.g., banning α-helices) from cropped-target drift without first ruling out cut-scar vacuum-packing via boundary contact mapping, dead controls (`r5_ctl`/`GB1`) on the same crop, MSA/template depth audit, intact full-length validation, and orthogonal `tmol` scoring.
+- **Mandatory Skill Activation:** Read and execute `~/.gemini/skills/binder-design-playbook/SKILL.md` (`binder-design-playbook` skill) **BEFORE** starting any binder design, target cropping, scoring, fusion, or failure diagnosis.
+- **Core Hard Gates:** Enforce `0` unmitigated hydrophobic cut scars (`>= 3` newly exposed buried hydrophobic residues or `ΔHydrophobic_SASA > 250 Å²`), NEVER infer fold-class bans from cropped-target drift until cut-scar vacuum-packing is ruled out, enforce rotating multi-seed anti-overfitting, validate on intact full-length targets, and pass the `apo 2× homodimer` domain-swap gate (`ipSAE < 0.30, ipTM < 0.25`).
+- **Living Update Mandate:** Every time a new workflow flaw, scoring bug, AF3 failure mode, or biophysical mistake is discovered, **IMMEDIATELY** append it to `~/.gemini/skills/binder-design-playbook/SKILL.md` and run `gemini-sync`. Never store API keys or secrets in `~/.gemini/`.
 
 # Multi-Machine Workspace & Sync Rules
 
