@@ -37,7 +37,10 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 
 ## Section 2 — AF3 / `AF3H` Anti-Overfitting, Sequence Projection & Scoring Integrity
 
-- [ ] **Multi-Seed Anti-Overfitting:** NEVER accept single-seed MCMC/hallucination (`B2_ntf2_04_full` collapsed `0.58 -> 0.08` on `seed=1`; `w7_h1_7a` hit a `step=0` lucky-`N523` lock). Use lazy 2-seed `min(s1, s2)` from a rotating seed pool in-loop, and validate with **`>= 5` unseen seeds** at freeze (never discard `s2/s3` `ipSAE`).
+- [ ] **Multi-Seed Anti-Overfitting & MCMC Calibration:**
+  - NEVER accept single-seed MCMC/hallucination (`B2_ntf2_04_full` collapsed `0.58 -> 0.08` on `seed=1`; `w7_h1_7a` hit a `step=0` lucky-`N523` lock). Use lazy 2-seed `min(s1, s2)` from a rotating seed pool in-loop, and validate with **`>= 5` unseen seeds** at freeze (never discard `s2/s3` `ipSAE`).
+  - **No Seed-Ratchet Freeze (`W11-12`):** Track `cur_eval_seed_pair`; on every seed-epoch rotation, re-evaluate `cur_seqs` on the new `(s1, s2)` pair (`reason="seed_rotate_reeval"`) while tracking global `best_eval` separately (avoids `0/47` acceptance against stale lucky `cur_eval["J"]`).
+  - **Temperature Scaled to `ΔJ_noise` (`W11-13`):** On `J ~ 0..+3` with `ΔJ_noise ~ 0.15–0.35`, NEVER use cold `T = 0.017–0.025` (`4.1%` freeze); anneal **`T_init = 0.25 -> T_final = 0.05`** (`exp`, `half_life=35`) for `15–25%` acceptance.
 - [ ] **Normalized Losses & No Reward Hacks:**
   - Bound steric clash penalties to `O(1)` via log barrier (`w_trig*I(fb>0) + w_cap*min(1, log1p(fb)/log1p(scale))`, ceiling `<= 2.0` — unnormalized `ctld_clash` and uncapped linear `-0.15*fb` [`W11-03`] drove detachment reward-hacking `min2: 0.297->0.070`).
   - NEVER gate negative counter-screens on passing a positive score threshold (`0.78` selectivity-skip hack); evaluate/penalize off-states unconditionally.
@@ -136,4 +139,4 @@ Before executing any stage below, confirm the corresponding sections are satisfi
 ---
 
 ## Section 8 — Incident Ledger Index
-All **49** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` Phase 2/2.1 Pilot/Colab + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
+All **51** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` Phase 2/2.1 Pilot/MCMC/Colab + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
