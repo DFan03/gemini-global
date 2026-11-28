@@ -44,10 +44,13 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
   - NEVER polish diffusion noise (`ipTM < 0.45`); gate interface PAE (`ctld_comp_iface_pae <= 8.0 Å`).
 - [ ] **Relax, Stereo & Clash Cutoff Integrity:**
   - Relax structures (`tmol` / `FastRelax`) immediately after prediction before hard filtering.
-  - Scope raw AF3 C1 anomer checks (`raw_af3_mode=True`) to **root `R1` + binder-contacted (`< 4.5 Å`) sugars** (logging `peripheral_anomer_flips`, avoiding `0/34` false-zeros from `1–2/12` peripheral `BMA`/`GAL` flips); enforce strict `12/12` anomer signs + `clash22 == 0` post-FastRelax (`raw_af3_mode=False`).
-  - Reserve `+1e6` nuclear veto strictly for true steric crushing (`min_dist < 1.50 Å`, `n_clash_185 >= 2`, `n_clash_220 >= 6`, broken bond `> 2.20 Å`, collapsed `Rg < 0.6*ref`), scoring `1–5` `[1.85, 2.20) Å` raw pairs smoothly (`w_sugar_clash*(0.25*c22 + 0.75*c185)`) so `clash22==1` never kills `fb=0` hits (`step 16` `0.527`); distinguish raw `REC=3` `NAG C1–ND2 > 2.80 Å` from crushed-sugar hacks, and never apply `3.0 Å` clash cutoffs to native `2.55 Å` H-bonds.
-- [ ] **Un-Diluted Pairwise Scoring:** Use Dunbrack **`ipSAE_min` (`PAE <= 10 Å`)** and exact **`chain_pair_iptm[binder][target]`** instead of chain-count-diluted `chain_iptm` (`1/13` glycan bug). Score branched glycans by **sub-epitope mean**, not `max`.
-- [ ] **In-Loop Apo Rigidity & MPNN Projection:** Enforce `apo` non-collapse (`apo_pLDDT >= 85`, `apo_ca_rmsd <= 1.5 Å`, `ss_frac >= 0.55`, `n_ss >= 3`, `rg_norm <= 2.70`), run periodic `SolubleMPNN`/`LigandMPNN` projection (`--ligand_mpnn_use_atom_context 1`, `N:-2.5` sequon rescue, `0 Cys / 0 Pro / 0 sequon`), and NEVER rank attenuation rungs by standalone `AF3 ipTM` (use `StaB-ddG` / `ThermoMPNN-D` / `tmol` concordance + AF3 pose `RMSD <= 1.5 Å`).
+  - Scope raw AF3 (`raw_af3_mode=True`) C1 anomer checks to **root `R1` + binder-contacted (`< 4.5 Å`) sugars** (logging `peripheral_anomer_flips`, avoiding `0/34` false-zeros) and set `nd2_c1_lo = 1.10 Å` (`1.182–1.216 Å` raw AF3 compression on `step 16`/`119`); enforce strict `12/12` anomers, `[1.35, 1.55] Å` `ND2–C1`, and `clash22 == 0` post-FastRelax (`raw_af3_mode=False`).
+  - Reserve `+1e6` nuclear veto strictly for true steric crushing (`min_dist < 1.50 Å`, `n_clash_185 >= 2`, `n_clash_220 >= 6`, broken bond `> 2.20 Å`, collapsed `Rg < 0.6*ref`), scoring `1–5` `[1.85, 2.20) Å` raw pairs smoothly (`w_sugar_clash*(0.25*c22 + 0.75*c185)`) so `clash22==1` never kills `fb=0` hits; never apply `3.0 Å` clash cutoffs to native `2.55 Å` H-bonds.
+- [ ] **Un-Diluted Pairwise & Hinge-Free Scoring:**
+  - Use **`d0_glycan = 4.0 Å`** strictly for ligand/glycan PAE blocks (avoiding `d0_protein(n<=27)=1.039 Å` floor crushing `ipsae_glycan_min` to `0.014–0.020`) while keeping `d0_protein(n_valid)` for protein–protein `ipSAE_min` (`PAE <= 10 Å`).
+  - Use exact **`chain_pair_iptm[binder][target]`** instead of `chain_iptm` (`1/13` bug); score branched glycans by sub-epitope mean, not `max`.
+  - Set **`w5_rmsd_core = 0.0`** for flexible-hinge glycan design (`Sushi4`-aligned `24.7–63.0 Å` hinge noise crushed acceptance to `2.5%`); enforce binder-aligned **`apo_vs_holo_ca_rmsd <= 1.5 Å`**.
+- [ ] **In-Loop Apo Rigidity & MPNN Projection:** Enforce `apo` non-collapse (`apo_pLDDT >= 85`, `apo_ca_rmsd <= 1.5 Å`, `ss_frac >= 0.55`, `n_ss >= 3`, `rg_norm <= 2.70`). Disable bulk in-loop MPNN (**`mpnn_project_interval = 0`**, or hard `max_mutations <= 4` distal `rASA >= 0.35`, `>8 Å` from interface — `43–59 aa` jumps gave `0/8` accepted) and run surface-only `SolubleMPNN` polish post-MCMC (`--ligand_mpnn_use_atom_context 1`, `N:-2.5` sequon rescue, `0 Cys / 0 Pro / 0 sequon`); NEVER rank attenuation rungs by standalone `AF3 ipTM` (use `StaB-ddG` / `ThermoMPNN-D` / `tmol` concordance + AF3 pose `RMSD <= 1.5 Å`).
 
 ---
 
@@ -55,7 +58,7 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 
 - [ ] **Always In-Context (Zero Detached Sugar Pockets):** NEVER design free-sugar pockets detached from the intact glycoprotein (`180–1,113` enzyme clashes and closed stem entrances upon grafting; drop shallow Rossmann clefts).
 - [ ] **CCD + `bondedAtomPairs` Only:** Always encode N-glycans via official **CCD codes + explicit `bondedAtomPairs`** (never SMILES).
-- [ ] **Semi-Rigid Sub-Epitope & Realistic `Kd_1`:** NEVER freeze all mobile `A3G3F` antennae; target a semi-rigid `2–4` sugar sub-epitope (`f_bur_gly >= 0.60`, `2–3` `Trp/Tyr` `CH–π` stacks at `3.5–4.5 Å`, `6–10` donor–acceptor H-bonds, `0` buried unsatisfied sugar `–OH` groups), aiming for **`Kd_1 ~ 10–200 µM`** so cis-avidity drives nM capture.
+- [ ] **Semi-Rigid Sub-Epitope & Realistic `Kd_1`:** NEVER freeze all mobile `A3G3F` antennae or mobile `N(GAL)` tips; score **`top2_contacted_f_bur_gly`** on non-root sugars (`>= 0.60`, `2–3` `Trp/Tyr` `CH–π` stacks at `3.5–4.5 Å`, `6–10` donor–acceptor H-bonds, `0` buried unsatisfied sugar `–OH` groups), aiming for **`Kd_1 ~ 10–200 µM`** so cis-avidity drives nM capture.
 - [ ] **Simultaneous Competition & Orthogonal Stack:** Counter-screen against aglycone bare (`full994_bare`), off-site (`N523_only`), AND simultaneous `full994_dual` (`N523+N624`, which killed Wave 9 `0/15` seeds). Pair `ReGlyco` with `glycan_contacts_45 >= 8`.
   - **Approved Orthogonal Stack:** **`tmol 0.2.0` + `ReGlyco` + `100 ns` explicit-solvent `gmx MD`** (do NOT rely on `Boltz-2`, `BoltzGen`, or `RFD3`).
 
@@ -133,4 +136,4 @@ Before executing any stage below, confirm the corresponding sections are satisfi
 ---
 
 ## Section 8 — Incident Ledger Index
-All **45** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` Phase 2 Pilot/Colab + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
+All **49** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` Phase 2/2.1 Pilot/Colab + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
