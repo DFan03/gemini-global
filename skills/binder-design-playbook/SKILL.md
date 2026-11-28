@@ -8,7 +8,7 @@ description: Living master playbook for protein, glycan, and heterobivalent AND-
 ## Living Playbook Update Rule (MANDATORY)
 Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biophysical mistake is discovered in any binder project:
 1. **IMMEDIATELY** append a dated row to [`references/incident_ledger.md`](references/incident_ledger.md) with quantitative evidence, root cause, and permanent fix.
-2. Add or refine the corresponding hard gate in **Sections 1–6** below.
+2. Add or refine the corresponding hard gate in **Sections 1–7** below.
 3. After `Argon` audit, run `gemini-sync` so `linuxbox` and `Mac` stay synchronized (ZERO API keys, OAuth tokens, MS occupancy data, internal IPs/hostnames, or PII).
 
 ---
@@ -101,7 +101,35 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
   - Spawn heavy specialists (`Neon`/`Argon`/`Platinum`/`Carbon`/`Silicon`) ONLY in Plan Mode with `Model="inherit"` (`Model="flash"` for `Hydrogen`/`Helium`).
   - Run `argon_audit.py --check-round` after every small round; flush `docs/HANDOFF.md` (`<= 80` lines) + `logs/audit_*.json` + local `git commit` at every launch and completion.
 
+### Pre-Flight Scorer & Control Calibration Matrix
+| Check / Role | Required Implementation | Known Failure Caught |
+|---|---|---|
+| **M2 / M1 Pairwise `ipTM`** | `chain_pair_iptm[binder][target]` + sub-epitope glycan mean | `chain_iptm[1]` `1/13` dilution (`n624_wave10_dryrun.py:1304`) |
+| **Glycan `n523_only` Selector** | Explicit `score_full994_n523_only_geometry` remap (`C..N -> N523`) | `score_full994_holo_geometry` `else:` zeroed `N523` & `N624` |
+| **Holo Clash Cutoff** | `< 2.2 Å` on native holo AF3; exclude flex loop `630..669` on `full_bare` | `3.0 Å` flagged `2.55 Å` H-bonds (`11–18` false clashes) |
+| **Lectin `-ctl` (AF3)** | `7A_ctl` + 7 homolog MSA cols masked `'-'` + `templates=[]` | `R186S` single-point MSA override (`0.89` `ASSAY_INVALID`) |
+| **De Novo `-ctl` (AF3)** | Multi-patch pocket+backside ablation (`r5_ctl`), `ipTM < 0.35` all domains | Single-patch `r5_ctl` drifted to `CTLD`/`Sushi4` (`0.46–0.49`) |
+| **Double-Null Fusion `-ctl`** | Gate on `dual_iptm < 0.35` & `dual_engagement_ok == 0` | Random box overlaps (`16` contacts at `ipTM=0.06`) tripped `ASSAY_INVALID` |
+| **Argon Round Gate** | `min_pass_count > 0` enforced even when `n_cand == 0`; track whitelist check | Empty promoted TSV exited `0`; `FUSION_DUAL_EVOLVED` misclassified |
+
+### Approved vs. Retired Tool Stack (Verified Decisions)
+| Role | Approved Stack | Retired / Restricted (Why) |
+|---|---|---|
+| **Backbone Generation** | `RFD4-Proteina v0.0.3` (`real_seq`, `~metrics`, ignore `ppi.pass`) · `Proteina-Complexa` (M1 ligands) | **`RFD3`** (unfolded `Wave 3` `7.84–19.96 Å`) · **`BoltzGen`** (YAML crashes) |
+| **Sequence Design** | `SolubleMPNN` (protein anchors) · `LigandMPNN` (`--ligand_mpnn_use_atom_context 1`, glyco) | Unmodified `rfd4_raw` (`0/71` intact) · `Track S2` pocket-strip w/o atom context |
+| **Refold & Evolution** | Local `AF3 v3.0.1` · Hot-JAX `af3_hall` (`5.3×` vs `chai_hall`, normalized losses) | **`Boltz-2`** (`0.64–0.95` FPs) · `chai_hall` primary (`5.3×` slower) |
+| **Attenuation & Physics** | `StaB-ddG` + `ThermoMPNN-D` + `tmol 0.2.0` + `ReGlyco` + `100 ns gmx MD` | Standalone `AF3 ipTM` attenuation ranking (`ρ ≈ -0.02` vs `K_d`) |
+
 ---
 
-## Section 7 — Incident Ledger Index
+## Section 7 — Phase-0 Pre-Launch Quick Router
+Before executing any stage below, confirm the corresponding sections are satisfied:
+1. **New Target / Crop Definition:** Sections `1` + `6` (Boundary/Disulfide audit -> Cut-Scar Gate -> Step-0 apo rigidity `RMSD <= 2.0–2.5 Å`).
+2. **De Novo `AF3H` / RFD4 / MPNN Run:** Sections `2` + `3` + `6` (In-context intact glycan -> `0 Cys/0 Pro/0 sequon` -> `pairedMsa=""` -> multi-seed `min(s1, s2)` -> `tmol` relax before hard filter).
+3. **Heterobivalent Fusion & Attenuation:** Sections `4` + `5` + `6` (`M1 -> M2` -> `Kd_2` `0.5–5 µM` via `StaB-ddG/ThermoMPNN-D/tmol` -> Tier-1 Domain Insertion/CP or `<15 aa` linear -> all 5 AF3 gates incl. `apo 2x homodimer`).
+4. **Promotion / Wet-Lab Freeze:** Sections `3` + `5` + `6` (`>= 5` unseen seeds -> `tmol + ReGlyco + 100 ns gmx MD` -> `argon_audit.py --check-round` `exit 0` -> `HANDOFF.md` + local `git commit`).
+
+---
+
+## Section 8 — Incident Ledger Index
 All **40** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
