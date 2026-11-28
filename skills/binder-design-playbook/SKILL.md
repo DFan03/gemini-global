@@ -39,13 +39,13 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 
 - [ ] **Multi-Seed Anti-Overfitting:** NEVER accept single-seed MCMC/hallucination (`B2_ntf2_04_full` collapsed `0.58 -> 0.08` on `seed=1`; `w7_h1_7a` hit a `step=0` lucky-`N523` lock). Use lazy 2-seed `min(s1, s2)` from a rotating seed pool in-loop, and validate with **`>= 5` unseen seeds** at freeze (never discard `s2/s3` `ipSAE`).
 - [ ] **Normalized Losses & No Reward Hacks:**
-  - Normalize clash losses to `O(1)` (`min(cl/40, 2.5)` — unnormalized `ctld_clash` swamped `ipTM` `100–1000×`).
+  - Bound steric clash penalties to `O(1)` via log barrier (`w_trig*I(fb>0) + w_cap*min(1, log1p(fb)/log1p(scale))`, ceiling `<= 2.0` — unnormalized `ctld_clash` and uncapped linear `-0.15*fb` [`W11-03`] drove detachment reward-hacking `min2: 0.297->0.070`).
   - NEVER gate negative counter-screens on passing a positive score threshold (`0.78` selectivity-skip hack); evaluate/penalize off-states unconditionally.
   - NEVER polish diffusion noise (`ipTM < 0.45`); gate interface PAE (`ctld_comp_iface_pae <= 8.0 Å`).
 - [ ] **Relax, Stereo & Clash Cutoff Integrity:**
   - Relax structures (`tmol` / `FastRelax`) immediately after prediction before hard filtering.
-  - Distinguish unrelaxed AF3 `REC=3` `glyco_stereo_ok = 0` false zeros (`NAG C1–ND2 > 2.80 Å`) from true crushed-sugar hacks.
-  - Hard-reject `< 2.2 Å` holo heavy-atom clashes (`3.0 Å` flags native `2.55 Å` H-bonds), broken glycosidic bonds, or collapsed glycan `Rg`.
+  - Scope raw AF3 C1 anomer checks (`raw_af3_mode=True`) to **root `R1` + binder-contacted (`< 4.5 Å`) sugars** (logging `peripheral_anomer_flips`, avoiding `0/34` false-zeros from `1–2/12` peripheral `BMA`/`GAL` flips); enforce strict `12/12` anomer signs + `clash22 == 0` post-FastRelax (`raw_af3_mode=False`).
+  - Reserve `+1e6` nuclear veto strictly for true steric crushing (`min_dist < 1.50 Å`, `n_clash_185 >= 2`, `n_clash_220 >= 6`, broken bond `> 2.20 Å`, collapsed `Rg < 0.6*ref`), scoring `1–5` `[1.85, 2.20) Å` raw pairs smoothly (`w_sugar_clash*(0.25*c22 + 0.75*c185)`) so `clash22==1` never kills `fb=0` hits (`step 16` `0.527`); distinguish raw `REC=3` `NAG C1–ND2 > 2.80 Å` from crushed-sugar hacks, and never apply `3.0 Å` clash cutoffs to native `2.55 Å` H-bonds.
 - [ ] **Un-Diluted Pairwise Scoring:** Use Dunbrack **`ipSAE_min` (`PAE <= 10 Å`)** and exact **`chain_pair_iptm[binder][target]`** instead of chain-count-diluted `chain_iptm` (`1/13` glycan bug). Score branched glycans by **sub-epitope mean**, not `max`.
 - [ ] **In-Loop Apo Rigidity & MPNN Projection:** Enforce `apo` non-collapse (`apo_pLDDT >= 85`, `apo_ca_rmsd <= 1.5 Å`, `ss_frac >= 0.55`, `n_ss >= 3`, `rg_norm <= 2.70`), run periodic `SolubleMPNN`/`LigandMPNN` projection (`--ligand_mpnn_use_atom_context 1`, `N:-2.5` sequon rescue, `0 Cys / 0 Pro / 0 sequon`), and NEVER rank attenuation rungs by standalone `AF3 ipTM` (use `StaB-ddG` / `ThermoMPNN-D` / `tmol` concordance + AF3 pose `RMSD <= 1.5 Å`).
 
