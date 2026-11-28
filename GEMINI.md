@@ -13,3 +13,8 @@
 ## Global Antigravity Configuration (Auto-Synced)
 - Global rules (`~/.gemini/GEMINI.md`, `~/.gemini/config/rules/`), global skills (`~/.gemini/skills/`), and global configs (`~/.gemini/config/config.json`, `mcp_config.json`, `hooks.json`, `~/.gemini/antigravity-cli/settings.json`) are synced in near-realtime between Mac and `linuxbox` via the private GitHub repo `DFan03/gemini-global` (`~/.gemini-sync`, manual trigger: `gemini-sync`).
 - Machine-local files (`~/.gemini/config/*.env`, OAuth tokens, `~/.gemini/antigravity-cli/statusline.py`, conversation logs/caches) are intentionally **excluded** from sync. Never store API keys or secrets in synced global rules, skills, or configs.
+
+## Write-Through Checkpoint & Memory Persistence Rule
+- Never leave critical state, diagnoses, audit verdicts, or launched job metadata only in chat context (sessions may reset via security filters or auto-restarts).
+- Immediately write every substantive diagnosis, spec, or architectural decision to a dated file in the project repository, and save machine-readable audit JSONs under the run's `logs/` directory.
+- Update the project handoff file (`docs/HANDOFF.md`) and create a local `git commit` at **every transition**: (1) immediately after any run/wave completes, and (2) immediately after launching a background/remote job (recording exact PID, log path, run dir, and ETA).
