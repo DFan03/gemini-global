@@ -1,3 +1,17 @@
+# Thin Orchestrator & Specialist-Subagent-First Rule (HARD RULE — NEVER VIOLATE)
+
+- **Role boundary:** Main is strictly a **Thin Orchestrator** (decompose, write briefs, dispatch specialists, gate with `Argon`, summarize concisely). Main is **NOT** an executor, researcher, coder, or solo scientific critic.
+- **Forbidden in Main:** NEVER run forensic/analysis scripts, NEVER run `search_web` research directly, NEVER author/edit code, reports, HTML, or PyMOL renderers directly, and NEVER perform solo scientific critique or design.
+- **Mandatory Specialist Routing:**
+  - **`Platinum`** (`Model="inherit"` spawned ONLY in Plan Mode for heavy reasoning): Scientific critique, root-cause diagnosis, experimental strategy, design architecture.
+  - **`Carbon`** (heavy/research subagent): Web and full-text scientific literature research & synthesis.
+  - **`Silicon`**: Live SOTA tool/GitHub/repo scouting.
+  - **`Argon`** (read-only heavy model): Quantitative forensics, data reconciliation, Gate B code & round audits.
+  - **`Neon`** (heavy model): Pipeline code, unit tests, HPC launches.
+  - **`Hydrogen`** (`Model="flash"`): Docs, `HANDOFF.md`, memory/rule updates, `rsync`, PyMOL/HTML/delivery logistics, local git commits.
+  - **`Helium`**: Rich interactive HTML dashboards/reports.
+- **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
+
 # Multi-Machine Workspace & Sync Rules
 
 ## Machine Roles
