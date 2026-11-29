@@ -25,7 +25,10 @@ Canonical, end-to-end engineering playbook for designing and evolving site-speci
   2. **Short/Rigid Dual-Tethered Domain Insertion:** If two modules are required (`M1` glycan + `M2` anchor), insert the guest into a surface-exposed host loop (`d(N,C) <= 12 Å`) via short rigid/semi-rigid tethers (`5–10 aa`) rather than a floppy linear `GS`-linker.
 - **Glycan-Recognition Track Options:**
   - **Tier-1 (Metal / Covalent-Assisted Track):**
-    - **`Ca2+`-Assisted Cis-Diol Coordination:** C-type lectin-like `Ca2+`-bridged coordination (`Glu`/`Asn`/`Asp` + backbone carbonyls) locking `3,4`- or `2,3`-cis-diols (`Man`, `Fuc`) with high enthalpy to offset desolvation.
+    - **Metal-Free vs Single `Ca2+` vs Dual `Ca2+` Rule:**
+      - **YES to Single `Ca2+`:** Shallow `QPD`-style `Ca2+`-bridged cis-diol coordination on terminal galactose (`-3.5 to -5.5 kcal/mol`); highest wet-lab hit rate without standalone super-lectin cross-reactivity; pair with a detuned protein anchor (`-5 to -8 kcal/mol`) for low-nM AND-gate selectivity + built-in gentle EDTA elution.
+      - **HARD-NO to Dual `Ca2+`:** (`-7 to -10 kcal/mol` on a single sugar) creates a standalone super-lectin that cross-reacts with off-site glycans (e.g., `N523`) independently of the protein anchor and complicates *E. coli* apo folding.
+      - **Parallel Metal-Free Insurance:** Always run Metal-Free tracks alongside Single `Ca2+` for EDTA/buffer-independent coverage and sialylated/capped glycan fallback.
     - **Covalent / Reversible-Covalent Track:** Boronate / benzoboroxole cis-diol capture (requires strict reagent compatibility; see Phase 6).
   - **Tier-2 (*De Novo* 2–3 Sugar "Tip-Capping" Socket):**
     - Rigid high-`Tm` scaffold + directed-evolution second-shell H-bond buttresses keeping the deep polar cavity pre-organized and open in apo ("socket over a plug").
@@ -71,7 +74,7 @@ Every candidate promoted toward synthesis must pass all 4 sequential stages (`0`
 3. **Kinetic `k_off` Off-Rate Gating:** Screen/sort by **dissociation rate (`k_off`)** using cold bare/decoy competitor chase so transient bare-anchor binders wash off rapidly (`t_1/2 < 1 s`) while true composite glycoform binders remain locked.
 4. **Strict Buffer, Control & Reagent Compatibility Rules:**
    - **Un-Detuned (`R0`) Wet-Lab Benchmark Controls:** Always include **`2–3` un-detuned (`R0`, full-strength `M2`) positive controls** alongside detuned `R1/R2` AND-gate leads to benchmark fold/affinity geometry.
-   - **Tier-1 `Ca2+` Cis-Diol (`QPD`/`EPN`, `0 Cys / 0 Pro`, `apo -Ca2+ pLDDT >= 88` for *E. coli*):** Ni-IMAC + SUMO-His + Ulp1 is naturally EDTA-free; run purification and binding in **`20 mM HEPES/MOPS pH 7.4 + 150 mM NaCl + 1–2 mM CaCl2`**. Enforce **NO PBS/phosphate** (`Ca3(PO4)2` precipitates), **NO EDTA** / **EDTA-free** protease inhibitors, **NO Tris/glycerol** in sugar assays, and run a **1-tube `± 2 mM CaCl2` target compatibility check**.
+   - **Tier-1 Single `Ca2+` Cis-Diol (`QPD`, `0 Cys / 0 Pro`, `apo -Ca2+ pLDDT >= 88` for *E. coli*):** Ni-IMAC + SUMO-His + Ulp1 is naturally EDTA-free; run purification and binding in **`20 mM HEPES/MOPS pH 7.4 + 150 mM NaCl + 0.5–2 mM CaCl2`**. Enforce **NO PBS/phosphate** (`Ca3(PO4)2` precipitates), **NO EDTA** / **EDTA-free** protease inhibitors, **NO Tris/glycerol** in sugar assays, and run a **1-tube LPS-free target `+ 2 mM CaCl2` compatibility check** first.
    - **NO Tris or Glycerol** in buffers for **boronate / covalent cis-diol** binders (Tris and glycerol cis-diols competitively poison boronate active sites; use HEPES/MOPS without polyols).
    - Express **tagless or via cleavable SUMO-His** whenever un-cleaved terminal `His6` tags brush flexible domains in apo AF3/MD.
 
@@ -84,4 +87,5 @@ Every candidate promoted toward synthesis must pass all 4 sequential stages (`0`
 - [ ] **NO** deep purely hydrophobic sugar pockets (unpaid desolvation) or purely polar pockets lacking `CH–π` stacks.
 - [ ] **NO** wrapping a closed deep pocket around the tethered `GlcNAc1–GlcNAc2` stem or burying the entire branched N-glycan.
 - [ ] **NO** accidental `N-X-S/T` glycosylation sequons, unpaired `Cys`, or unwaived `Pro` in *de novo* designs.
+- [ ] **NO** **Dual `Ca2+`** coordination (`-7 to -10 kcal/mol` standalone super-lectin trap; Single `Ca2+` only + parallel Metal-Free insurance).
 - [ ] **NO** `EDTA`, `PBS/phosphate`, or EDTA-containing protease inhibitors with `Ca2+`-dependent binders, and **NO** `Tris`/`Glycerol` with sugar/boronate assays.
