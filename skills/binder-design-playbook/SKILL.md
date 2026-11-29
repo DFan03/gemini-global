@@ -65,6 +65,25 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 - [ ] **Simultaneous Competition & Orthogonal Stack:** Counter-screen against aglycone bare (`full994_bare`), off-site (`N523_only`), AND simultaneous `full994_dual` (`N523+N624`, which killed Wave 9 `0/15` seeds). Pair `ReGlyco` with `glycan_contacts_45 >= 8`.
   - **Approved Orthogonal Stack:** **`tmol 0.2.0` + `ReGlyco` + `100 ns` explicit-solvent `gmx MD`** (do NOT rely on `Boltz-2`, `BoltzGen`, or `RFD3`).
 
+### Section 3B — Core Principles of Site-Specific N-Glycoform Binding (`8`-PDB Benchmark)
+- **3 Core Pillars:**
+  1. **Anchor + Filter (Composite Recognition):** Never rely on the glycan alone for affinity. Anchor the binder to the surrounding target protein surface to supply the bulk of `ΔG_bind`, using the glycan strictly as a chemical/steric selectivity filter.
+  2. **Overcome Desolvation & Entropy:** Replace sugar hydroxyl water shells with directional H-bonds (`2.7–3.0 Å` via `Asp`/`Glu`/`Asn`/`Gln`/`Arg`/backbone) while minimizing the number of flexible glycosidic bonds forced rigid.
+  3. **Convergent Chemistry, Not Conserved Folds:** No single fold is required; specificity comes from placing aromatic stacking faces, polar H-bond networks, and steric walls in exact 3D geometry.
+- **6 GO Rules (Verified Across `8`-PDB Structural Benchmark):**
+  1. **Composite Peptide + N-Glycan Epitope:** Require simultaneous protein anchor + glycan contacts (never glycan-only for site specificity).
+  2. **Parallel `CH–π` Stacking:** Place `Trp`/`Tyr`/`Phe` at `3.5–4.0 Å` to pyranose `C–H` faces and `3.2–4.7 Å` to exocyclic `C6`/`C8(NAc)` patches (observed in `3U4E` / `4FQC`).
+  3. **Dense Directional H-Bond Network:** Form **`10–20` H-bonds** (`2.7–3.0 Å`) satisfying buried polar sugar hydroxyls and `NAc` groups.
+  4. **Shallow-to-Medium Grooves (`40%` Protein / `60%` Glycan BSA Split):** Bury core `GlcNAc1–GlcNAc2` or `1` target arm while leaving distal branches exposed (`40% / 60%` BSA split observed in HIV bNAbs).
+  5. **Negative Steric-Exclusion Walls:** Position tight steric walls to reject unwanted glycoforms (e.g., `3SGK` vs `3SGJ`: core fucose creates a `1.13 Å` clash against `N162`).
+  6. **Avidity / Bivalency for Glycan-First Modules:** When targeting glycans alone (`M1`), accept monovalent `Kd ~ 10–200 µM` and achieve nM potency + site lock via heterobivalent avidity (`M1 + M2`).
+- **5 NO-GO Rules (Hard Bans):**
+  - **NO** deep purely hydrophobic pockets (unpaid `–OH` desolvation kills binding).
+  - **NO** purely polar surfaces without hydrophobic/`CH–π` contacts (cannot outcompete bulk water).
+  - **NO** burying the whole branched N-glycan (catastrophic `-TΔS` entropy penalty).
+  - **NO** 1:1 glycan-only expectation of nM site-specificity across identical glycans at different Asn sites (`Wave 9` dual failure).
+  - **NO** ignoring ordered bridging waters (`gmx` explicit-solvent MD check required).
+
 ---
 
 ## Section 4 — Heterobivalent AND-Gate Flow (`M1 -> M2`) & Sequence Hygiene
