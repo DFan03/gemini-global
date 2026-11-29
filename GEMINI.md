@@ -56,3 +56,10 @@
 - **Mandatory Two-Block Output:**
   1. **For the PI (User):** A simple, concise plain-English summary of the issue, why it matters, and clear decision options.
   2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning. ALWAYS write the Independent AI Colleague brief to a dated `.txt` file (`docs/colleague_brief_<topic>_<YYYY-MM-DD>.txt`) and immediately `rsync` it to `mac:/Users/a000000/Desktop/protein-design/docs/`.
+
+# Anti-Context-Bloat, Hydrogen Watcher & Colab Budget Rule
+
+- **Subagent Turn Cap:** Retire and respawn subagents every `<= 80–100` turns (never keep `200+`-turn subagents; persist state to `docs/HANDOFF.md` and files on disk before retirement).
+- **Watcher Delegation:** Keep active run polling, **but** delegate it strictly to a dedicated short-lived **`Hydrogen-Watcher` (`Model="flash"`, retired every `<= 60` turns)** armed with an explicit per-run health/kill checklist — waking `Main` ONLY on completion, anomaly/failure, or strategic decision.
+- **File-Path Handoff:** Pass file paths between agents rather than pasting multi-KB JSONs into messages.
+- **Colab Budget Discipline:** Target **`~100 CU / day`** average Colab burn across max concurrent VMs (`2` active assignments max on this account), with zero idle VMs.
