@@ -20,6 +20,7 @@ description: >-
   - **Monovalent & Lock-On Threshold (`W11-18`):** Expect monovalent `Kd_1 ~ 10–200 µM`; solo *de novo* (`N_MSA=1`) M1 requires `s4 >= 0.80–0.85` + `CH–π` or `M2` cis-avidity (`s4=0.67` detached `55–82 Å` on intact `994-aa`).
 
 ## 2. AF3 / `tmol` / `LigandMPNN` Glyco Rules
+- **Official `AF3`/`AF3H` Only (Retired Clones `W11-30`):** **NEVER** deploy uncalibrated open-source AF3 clones (`Boltz-2`, `Protenix`) on glyco-binders (`Protenix` failed `7A_ctl` at `gly_iptm = 0.8614 > 0.25`, `overall = 0.8141`); use official `AF3`/`AF3H` (including DB-free Colab `AF3`/`AF3H`).
 - **CCD + `bondedAtomPairs` Only:** Always encode N-glycans via official CCD codes + explicit covalent `bondedAtomPairs` (never SMILES), with explicit mature-chain offsets (`-25 aa`, `N624 = resi 599` / `51`) and verified `glycan_mode` selectors (`score_full994_n523_only_geometry`).
 - **Ligand-Scaled Scoring:** Use **`d0_glycan = 4.0 Å`** strictly for ligand/glycan PAE blocks (avoids `d0_protein(n<=27)=1.039 Å` floor), score **`top2_contacted_f_bur_gly >= 0.60`** on non-root sugars (sub-epitope mean, avoiding mobile `N(GAL)` tips), and set **`w5_rmsd_core = 0.0`** (`apo_vs_holo_ca_rmsd <= 1.5 Å`).
 - **`LigandMPNN` Mandatory (`W11-20`, `W11-28`):** **NEVER** run protein-only `SolubleMPNN` on glycan-contacting or `Ca2+`-coordinating pockets; pass BOTH **`--ligand_mpnn_use_atom_context 1 --ligand_mpnn_use_side_chain_context 1`** (plus `HETATM CA` element cols `77–78='CA'` and bound sugar `HETATM`) so `parse_all_atoms_flag=True` prevents second-shell clashes with fixed `QDEND`/target sidechains.
@@ -34,7 +35,7 @@ description: >-
 - [ ] **Strict Buffer Rules (`Ca2+` & Boronate):** Purify/assay Single `Ca2+` binders (`Ni-IMAC + SUMO-His + Ulp1`) in **`20 mM HEPES/MOPS pH 7.4 + 150 mM NaCl + 0.5–2 mM CaCl2`**. Enforce **NO PBS/phosphate** (`Ca3(PO4)2` precipitates), **NO EDTA** / **EDTA-free** protease inhibitors, **NO Tris/glycerol** in sugar/boronate assays, and run a **1-tube LPS-free target `+ 2 mM CaCl2` QC** first.
 
 ## 4. Top Glyco-Binder Mistakes Never to Repeat
-*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 6 — `S2-01..04`, `S2-09..11`, `W10-03`, `W10-06`, `W11-05`, `W11-08`, `W11-11`, `W11-14`, `W11-15`, `W11-17`, `W11-18`, `W11-20`, `W11-23`, `W11-24`)*
+*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 6 — `S2-01..04`, `S2-09..11`, `W10-03`, `W10-06`, `W11-05`, `W11-08`, `W11-11`, `W11-14`, `W11-15`, `W11-17`, `W11-18`, `W11-20`, `W11-23`, `W11-24`, `W11-30`)*
 - [ ] Never design detached free-sugar pockets (`180–1,113` enzyme clashes) or bury whole branched glycans (`0` BUNS violated).
 - [ ] Never scope `ch_pi` to one branch (`H/K/N`) or starve Trp via BLOSUM62 (`W:+2.8, Y:+2.0` required).
 - [ ] Never run `SolubleMPNN` on glycan/`Ca2+` pockets or unconstrained metal diffusion (`1AFB`/`1KZA` motif + `apo -Ca2+ pLDDT >= 88`).
