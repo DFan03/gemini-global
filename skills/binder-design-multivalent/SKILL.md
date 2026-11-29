@@ -18,7 +18,7 @@ description: >-
 ## 2. Topology Hierarchy (`NO-GO #4` Ban on Flexible `GS`-Linkers)
 - **Strict Linker Hygiene:** Enforce `0 Cys / 0 Pro / 0 N-X-S/T sequon` on all *de novo* linkers/anchors; **NEVER** use `15+ aa` linkers (off-site roaming) or break internal loops on BOTH domains (creates two disconnected chains `A` + `B`). Avoid floppy flexible `GS`-linkers between independent modules:
   1. **Priority 1 — Single-Domain Rigid Composite (`0` linker):** One rigid domain (`apo_pLDDT >= 88`, `apo_ca_rmsd <= 1.5 Å`) bridging both epitopes (`BSA_prot 650–950 Å²`).
-  2. **Priority 2 — Short/Rigid Dual-Tethered Domain Insertion:** `Host_1 – L1(2–4 aa) – Guest(d_NC <= 12 Å) – L2(2–4 aa) – Host_2`. Pre-cut loop audit MUST verify `rASA >= 0.40` and `>= 3 aa` clearance from disulfide caps, native Prolines, and the active binding face.
+  2. **Priority 2 — Short/Rigid Dual-Tethered Domain Insertion:** `Host_1 – L1(2–4 aa) – Guest(d_NC <= 12.0 Å, <= 14 Å max) – L2(2–4 aa) – Host_2`. Pre-cut loop audit MUST verify `rASA >= 0.40` and `>= 3 aa` clearance from disulfide caps, native Prolines, and the active binding face (**`W11-35b` proof:** inserting `d_NC = 25.7–26.0 Å` `099_R2` across 3-aa hinges tore split `A2_step26` open `junction_CA_gap = 43.6–47.5 Å`, `A2_RMSD = 27–33 Å`, driving `215–333` `M1–M1` contacts & `hd_ipTM = 0.32–0.50`).
   3. **Priority 3 — Tier-2 Circular Permutation (`+ L_cp`) / Short Linear Comparator (`<= 6–10 aa`):** Use ONLY as comparators when native termini geometry forces long spans or apo self-occlusion.
 
 ## 3. Fusion MSA Padding, 5 AF3 Gates & Wet-Lab Maturation
@@ -32,7 +32,7 @@ description: >-
 - [ ] **Wet-Lab Directed Evolution & Assay Rules (Phase 6):** Run combinatorial multi-site maturation across second-shell buttresses/walls, **multi-decoy counter-selection** (bare + `Asn->Gln` + competing glycoforms), and **kinetic `k_off` chase**; ship **tagless / cleavable SUMO-His** unless N/C `His6` passes 3-oracle apo checks without domain brushing.
 
 ## 4. Top Multivalent Mistakes Never to Repeat
-*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`)*
+*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`)*
 - [ ] Never run `M2`-first linear `15+ aa` spans (`56 Å` gap caused `N523` swing & `apo_c = 78–96`).
 - [ ] Never break internal loops on BOTH `M1` and `M2` (creates two disconnected chains).
 - [ ] Never leave `M2` un-attenuated (`< -9 kcal/mol` -> `052_R0` `bare = 0.38` Anchor-Dominance Trap).
