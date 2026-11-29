@@ -1,6 +1,6 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `61` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `62` Incidents)
 
-Organized failure-mode lookup covering all **`61`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`62`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
@@ -28,7 +28,7 @@ Organized failure-mode lookup covering all **`61`** chronological incidents in [
 - **Never** rank attenuation mutations by standalone `AF3 ipTM` (`ρ ≈ -0.02` vs `Kd`) or omit `.T` in row-vector Kabsch alignment (`Pc @ R` gave `29.16 Å` vs `0.00 Å`) **`-> Always`** use `StaB-ddG + ThermoMPNN-D + tmol` concordance + binary pose `RMSD <= 1.5 Å`, and unit-test `Pc @ R.T - Qc` (`S1-05`, `W10-16`, `W11-16`).
 
 ## Bucket 4 — MSA Leakage & Control Calibration
-*Incidents: `W10-02`, `W10-05`, `W10-10`, `W10-12`, `W10-19`, `W11-19`, `W11-22`*
+*Incidents: `W10-02`, `W10-05`, `W10-10`, `W10-12`, `W11-19`, `W11-22`*
 - **Never** attach `pairedMsa` (`13,487` rows pulled Factor C `0.03–0.04`) to *de novo* or chimeric constructs **`-> Always`** clear `pairedMsa=""` (`W10-12`).
 - **Never** fold natural domains (`Gal3C`, `CD16a`, bNAbs) at `N_MSA=1` (`apo_pLDDT 95 -> 51.54`) or splice internal insertions without splitting the host MSA **`-> Always`** retain unpaired MSAs for natural domains (`N_MSA >> 1`), use `N_MSA=1` for *de novo*, and insert `'-' * len(L1+Guest+L2)` inside split host homolog rows (`W10-02`, `W11-19`, `W11-22`).
 - **Never** test AF3 `-ctl` using a single point mutation inside an unmasked MSA (`Gal3C-R186S` scored `0.89`) or a small-patch knockout (`r5_ctl` drifted `0.46–0.49` onto `CTLD`/`Sushi4`) **`-> Always`** use `7A_ctl` (`7` pocket cols masked `'-'`, `templates=[]`) for natural lectins and multi-patch pocket+backside ablation verified `< 0.35` across ALL domains (`W10-05`, `W10-10`, `W10-12`).
@@ -40,9 +40,9 @@ Organized failure-mode lookup covering all **`61`** chronological incidents in [
 - **Never** assert raw RFD4 placeholder hydrophobicity pre-MPNN (`ac1dac9`), omit `N:-2.5` sequon rescue (`11/24` dropout), or miss point-mutant sequons (`R27N` -> `NFT`) **`-> Always`** enforce `0 Cys / 0 Pro / 0 N-X-S/T` post-MPNN and post-mutant (`S1-08`, `W10-10`, `W10-11`, plus `apo -Ca2+ pLDDT >= 88` for metal sites `W11-23`).
 
 ## Bucket 6 — Glycan Chemistry, Stereo & Competition
-*Incidents: `S2-01`, `S2-02`, `S2-04`, `S2-09`, `S2-10`, `S2-11`, `W10-03`, `W10-06`, `W11-05`, `W11-08`, `W11-11`, `W11-14`, `W11-15`, `W11-17`, `W11-18`, `W11-23`*
+*Incidents: `S2-01`, `S2-02`, `S2-04`, `S2-09`, `S2-10`, `S2-11`, `W10-03`, `W10-06`, `W11-05`, `W11-08`, `W11-11`, `W11-14`, `W11-15`, `W11-17`, `W11-18`, `W11-23`, `W11-24`*
 - **Never** design detached free-sugar pockets (`180–1,113` enzyme clashes), use SMILES instead of CCD + `bondedAtomPairs`, or freeze mobile `A3G3F` tips (`N(GAL)`) **`-> Always`** design in-context (`1–3` sugar tip-capping socket or composite groove), target `top2_contacted_f_bur_gly`, score `CH–π` across ALL 12 sugars (`D..N`, fixing `H/K/N`-only `W11-14`), satisfy `0` BUNS, and enforce `s4 >= 0.80–0.85` + `CH–π` or `M2` avidity (`S2-02`, `S2-11`, `W10-03`, `W11-08`, `W11-18`).
-- **Never** expect Cartesian `tmol` FastRelax to invert pre-existing AF3 C1 chiral flips (`0/5` `F/L/N` flips) or reject raw AF3 on `1.18–1.22 Å` `ND2–C1` / peripheral anomers **`-> Always`** use `nd2_c1_lo = 1.10 Å` and `root R1 + contacted <4.5 Å` C1 checks in `raw_af3_mode=True`, tracking peripheral flips separately (`S2-01`, `S2-10`, `W11-05`, `W11-11`, `W11-15`).
+- **Never** expect Cartesian `tmol` FastRelax to invert pre-existing AF3 C1 chiral flips (`0/5` `F/L/N` flips), apply a blanket `2.5 Å` clash cutoff to a `Ca2+`-coordinated sugar (`Asp.OD2–GAL.O4 = 2.476 Å`), or reject raw AF3 on `1.18–1.22 Å` `ND2–C1` / peripheral anomers **`-> Always`** use `<= 2.2 Å` on the coordinated sugar (`2.5 Å` on non-coordinated off-target sugars, `W11-24`) plus `nd2_c1_lo = 1.10 Å` and `root R1 + contacted <4.5 Å` C1 checks in `raw_af3_mode=True` (`S2-01`, `S2-10`, `W11-05`, `W11-11`, `W11-15`).
 - **Never** validate `N624` binders against isolated `N523` only (`Wave 9` `0/15` dual collapse) or pass `ReGlyco` without `glycan_contacts_45 >= 8` **`-> Always`** test simultaneous `full994_dual` + `bare` + `n523_only` (`S2-04`, `S2-11`) and scaffold `1AFB` `QPD` / `1KZA` `EPN` for single `Ca2+` (`W11-23`).
 
 ## Bucket 7 — Fusion, Anchor-Dominance & Tags
