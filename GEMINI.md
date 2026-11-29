@@ -63,3 +63,12 @@
 - **Watcher Delegation:** Keep active run polling, **but** delegate it strictly to a dedicated short-lived **`Hydrogen-Watcher` (`Model="flash"`, retired every `<= 60` turns)** armed with an explicit per-run health/kill checklist — waking `Main` ONLY on completion, anomaly/failure, or strategic decision.
 - **File-Path Handoff:** Pass file paths between agents rather than pasting multi-KB JSONs into messages.
 - **Colab Budget Discipline:** Target **`~100 CU / day`** average Colab burn across max concurrent VMs (`2` active assignments max on this account), with zero idle VMs.
+
+# Mandatory Adversarial Red-Team Rule (HARD RULE — NEVER VIOLATE)
+
+- Never uncritically accept advice, designs, or assumptions from the Independent AI Colleague, subagents, prior rounds, OR the PI without red-teaming them on the desk against: (1) the immutable Project Goal, (2) raw experimental/mass-spec/ground-truth data on disk, and (3) first-principles biophysics.
+- Reject flawed ideas (such as targeting an epitope shared by `88–97%` of measured competitors) immediately on the desk with hard numbers BEFORE writing them into strategy docs, skills, or compute launches — and push back constructively on the PI whenever a shortcut threatens the core goal.
+
+# Immutable Project Goal & Ground-Truth Background Anchor Rule (HARD RULE — NEVER VIOLATE)
+
+- Every active project MUST keep a short, permanently pinned **Project Goal & Ground-Truth Anchor** section at the top of both `AGENTS.md` and `docs/HANDOFF.md` (surviving every `/compact` and subagent respawn) stating: (1) the non-negotiable assay goal, (2) verbatim experimental/mass-spec competitor profile & canonical numbering convention, and (3) explicit DOA/disqualifying failure modes. Every design, colleague brief, and launch MUST be red-teamed against this anchor first.
