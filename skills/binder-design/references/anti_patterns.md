@@ -1,6 +1,6 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `63` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `64` Incidents)
 
-Organized failure-mode lookup covering all **`63`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`64`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
@@ -52,7 +52,8 @@ Organized failure-mode lookup covering all **`63`** chronological incidents in [
 - **Never** run blind un-cleaved `His6` brushing (`tag_c=39–52`) when downstream cleavable SUMO-His is planned **`-> Always`** ship tagless/SUMO-His (or test N/C polarity across all 3 oracles if directly tagged, `S1-09`, `W10-17`).
 
 ## Bucket 8 — Pipeline, Tooling, Colab/HPC & Governance
-*Incidents: `S1-01`, `S1-04`, `S1-07`, `S2-04`, `S2-07`, `S2-08`, `W10-01`, `W10-08`, `W10-13`, `W11-07`, `W11-16`, `W11-21`, `W11-25`, `GOV-01`*
-- **Never** use `RFD3`, `BoltzGen`, `Boltz-2`, or `RFD4 ppi.pass` (`#59`); never skip `29-col` mmCIF parity checks or hoist `mk_afdesign_model` inside a `for` loop (`224x` JIT recompile + unlinked `.tar` bloat) **`-> Always`** use `RFD4-Proteina` (`~metrics`, `HETATM UNK` on `B`) / `AF3` / `af3_hall` / `tmol` / `ReGlyco` / `gmx MD` + unit-tested workers (`S2-04`, `S2-07`, `S2-08`, `W10-01`, `W11-16`, `W11-21`).
+*Incidents: `S1-01`, `S1-04`, `S1-07`, `S2-04`, `S2-07`, `S2-08`, `W10-01`, `W10-08`, `W10-13`, `W11-07`, `W11-16`, `W11-21`, `W11-25`, `W11-26`, `GOV-01`*
+- **Never** use `RFD3`, `BoltzGen`, `Boltz-2`, or `RFD4 ppi.pass` (`#59`); never skip `29-col` mmCIF parity checks, hardcode `bs=2` on RFD4, or hoist `mk_afdesign_model` inside a `for` loop (`224x` JIT recompile + unlinked `.tar` bloat) **`-> Always`** use `RFD4-Proteina` (`~metrics`, `HETATM UNK` on `B`) / `AF3` / `af3_hall` / `tmol` / `ReGlyco` / `gmx MD` + unit-tested workers (`S2-04`, `S2-07`, `S2-08`, `W10-01`, `W11-16`, `W11-21`).
+- **Never** pay for `--high-mem`/`80 GB` when `L <= 700` tokens (`< 400`-token runs peak at `2–21 GB`; MD `1.8–3.0 GB`) or put FP32-bound MD/MPNN/AF2/ddG onto `A100` (`19.5 TFLOPS`) over `L4 24GB` (`30.3 TFLOPS` at `< half` CU/hr) **`-> Always`** compute peak VRAM (`weights + bs × L^2 × pair_dim`), saturate VRAM via `select_rfd4_batch_ladder` (`bs=8` on `A100-40GB`, `bs=4` on `L4 24GB`), and route diffusion/Pairformer to HBM2 `A100-40GB` vs MD/MPNN/AF2/ddG to `L4` (`W11-26`).
 - **Never** rely on interactive `colab drivemount`, break GPU tier loops on single-tier `412` (`H100 -> A100 -> L4`), run long GPU jobs synchronously over `colab ssh` (`~10 min` `Broken pipe` exit `255`), or forget `try/finally colab stop -s <sess>` **`-> Always`** default GPU priority to `A100,L4` (`continue` across tiers, backoff only after all fail), launch remotely via `nohup setsid` + `.exit_code` trap + `45–60s` retry-wrapped SSH heartbeat poll, and enforce repo-committed scripts + `try/finally stop` (`S1-01`, `W11-07`, `W11-25`).
 - **Never** leave `argon_audit.py` whitelists/zero-pass guards stale (`n_cand==0`, `FUSION_DUAL_EVOLVED`, 2-domain `rg_norm`, `double_null` box contacts), spawn `Model="inherit"` outside Plan Mode, violate Thin Orchestrator, or leave state only in chat **`-> Always`** gate every round with `argon_audit.py --check-round`, update `docs/HANDOFF.md` (`<=80` lines) + `logs/audit_*.json` + `git commit` at every transition (`S1-04`, `W10-08`, `W10-13`, `GOV-01`).
