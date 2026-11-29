@@ -69,9 +69,10 @@ Every candidate promoted toward synthesis must pass all 4 sequential stages (`0`
 1. **Combinatorial Multi-Site Mutagenesis:** Use site-saturation / combinatorial libraries across second-shell H-bond buttresses, rim `CH–π` aromatics, and steric-exclusion wall positions (preserving first-shell core fold).
 2. **Multi-Decoy Counter-Selection (Yeast Display / Phage / Mammalian):** Sort positively on the target glycoform-specific glycoprotein ONLY after/against parallel negative depletion on **(a) bare aglycone protein**, **(b) off-site glycosite mutants (e.g., `Asn->Gln`)**, and **(c) competing undesired glycoforms**.
 3. **Kinetic `k_off` Off-Rate Gating:** Screen/sort by **dissociation rate (`k_off`)** using cold bare/decoy competitor chase so transient bare-anchor binders wash off rapidly (`t_1/2 < 1 s`) while true composite glycoform binders remain locked.
-4. **Strict Buffer & Reagent Compatibility Rules:**
-   - **NO EDTA** (or metal chelators) in any expression, purification, or binding buffer for **Tier-1 `Ca2+`-assisted** binders (maintain physiological `1–2 mM CaCl2`).
-   - **NO Tris or Glycerol** in buffers for **boronate / covalent cis-diol** binders (Tris and glycerol cis-diols competitively poison boronate active sites; use HEPES/PBS without polyols).
+4. **Strict Buffer, Control & Reagent Compatibility Rules:**
+   - **Un-Detuned (`R0`) Wet-Lab Benchmark Controls:** Always include **`2–3` un-detuned (`R0`, full-strength `M2`) positive controls** alongside detuned `R1/R2` AND-gate leads to benchmark fold/affinity geometry.
+   - **Tier-1 `Ca2+` Cis-Diol (`QPD`/`EPN`, `0 Cys / 0 Pro`, `apo -Ca2+ pLDDT >= 88` for *E. coli*):** Ni-IMAC + SUMO-His + Ulp1 is naturally EDTA-free; run purification and binding in **`20 mM HEPES/MOPS pH 7.4 + 150 mM NaCl + 1–2 mM CaCl2`**. Enforce **NO PBS/phosphate** (`Ca3(PO4)2` precipitates), **NO EDTA** / **EDTA-free** protease inhibitors, **NO Tris/glycerol** in sugar assays, and run a **1-tube `± 2 mM CaCl2` target compatibility check**.
+   - **NO Tris or Glycerol** in buffers for **boronate / covalent cis-diol** binders (Tris and glycerol cis-diols competitively poison boronate active sites; use HEPES/MOPS without polyols).
    - Express **tagless or via cleavable SUMO-His** whenever un-cleaved terminal `His6` tags brush flexible domains in apo AF3/MD.
 
 ---
@@ -83,4 +84,4 @@ Every candidate promoted toward synthesis must pass all 4 sequential stages (`0`
 - [ ] **NO** deep purely hydrophobic sugar pockets (unpaid desolvation) or purely polar pockets lacking `CH–π` stacks.
 - [ ] **NO** wrapping a closed deep pocket around the tethered `GlcNAc1–GlcNAc2` stem or burying the entire branched N-glycan.
 - [ ] **NO** accidental `N-X-S/T` glycosylation sequons, unpaired `Cys`, or unwaived `Pro` in *de novo* designs.
-- [ ] **NO** `EDTA` with `Ca2+`-dependent binders, and **NO** `Tris`/`Glycerol` with boronate binders.
+- [ ] **NO** `EDTA`, `PBS/phosphate`, or EDTA-containing protease inhibitors with `Ca2+`-dependent binders, and **NO** `Tris`/`Glycerol` with sugar/boronate assays.
