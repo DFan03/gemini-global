@@ -1,6 +1,6 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `64` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `65` Incidents)
 
-Organized failure-mode lookup covering all **`64`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`65`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
@@ -13,8 +13,8 @@ Organized failure-mode lookup covering all **`64`** chronological incidents in [
 - **Never** rely on `411..726` truncated `CTLD` hinge artifacts (`13–18.6 Å`) or include decoy flanking tails (`arm1` `209/223` off-site) **`-> Always`** validate fusion/domain engagement directly on intact full-length protein (`S1-03`, `S1-06`, `W10-15`).
 
 ## Bucket 2 — Oracle Overfitting, Artifacts & Reward Hacks
-*Incidents: `S1-02`, `S2-03`, `S2-06`, `S2-08`, `S2-10`, `W10-04`, `W10-07`, `W10-12`, `W11-03`, `W11-04`, `W11-12`, `W11-13`*
-- **Never** accept single-seed hallucination/MCMC (`B2_ntf2_04_full` `0.58->0.08`; `w7_h1_7a` lucky-`N523` `step=0`) **`-> Always`** use lazy 2-seed `min(s1, s2)` in-loop and `>= 5` unseen seeds at freeze (`S2-10`, `W10-04`).
+*Incidents: `S1-02`, `S2-03`, `S2-06`, `S2-08`, `S2-10`, `W10-04`, `W10-07`, `W10-12`, `W11-03`, `W11-04`, `W11-12`, `W11-13`, `W11-27`*
+- **Never** accept single-seed hallucination/MCMC (`B2_ntf2_04_full` `0.58->0.08`; `w7_h1_7a` lucky-`N523` `step=0`) or truncate climbing MCMC trajectories at a fixed step cap (`90` cut off `A1_T3_step10` climbing `3.63->5.72` at step `85`) **`-> Always`** use lazy 2-seed `min(s1, s2)` in-loop, `>= 5` unseen seeds at freeze, and plateau convergence (`plateau_enabled=True`: `min_steps=60`, `plateau_patience=45` across `>= 2` seed rotations, `plateau_min_delta=0.05`, `max_steps=300`, `t_min=0.05`, keeping step-45 dead-seed kill gate; `S2-10`, `W10-04`, `W11-27`).
 - **Never** rotate MCMC evaluation seeds without re-evaluating `cur_seqs` on the new `(s1, s2)` epoch (`0/47` ratchet freeze) or run cold `T = 0.017–0.025` on `ΔJ ~ 0.15–0.35` (`4.1%` freeze) **`-> Always`** log `reason="seed_rotate_reeval"` on epoch change (`W11-12`) and scale `T_init=0.25 -> T_final=0.05` (`half_life=35`) (`W11-13`).
 - **Never** use uncapped linear steric penalties (`-0.15*fb` detachment hack) or unnormalized raw clash counts (`ctld_clash` `100–1000x` swamp) **`-> Always`** bound clash penalties to `O(1)` via log barrier (`ceiling <= 2.0`, `W10-07`, `W11-03`).
 - **Never** apply `+1e6` nuclear veto to `clash22 == 1` pre-relax raw AF3 contacts (`9/9` vetoed `step 16` `0.527`) or skip counter-screens below a threshold (`0.78` selectivity-skip hack) **`-> Always`** reserve `+1e6` for real crushing (`<1.50 Å`, `c185>=2`, `c220>=6`, broken bond `>2.20 Å`, `Rg < 0.6*ref`), relax before hard filtering, and score counter-states unconditionally (`S1-02`, `W10-12`, `W11-04`).
