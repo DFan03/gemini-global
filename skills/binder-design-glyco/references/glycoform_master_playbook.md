@@ -42,6 +42,17 @@ Canonical, end-to-end engineering playbook for designing and evolving site-speci
 3. **Charged / Acidic Epitope Recognition (e.g., Sialic Acid / Neu5Ac):** Pair carboxylate moieties with **buried/semi-buried `Arg` bidentate salt bridges** + flanking `Tyr`/`Ser` H-bonds (`0` uncompensated buried charges).
 4. **Ordered Bridging Waters:** Account for conserved structural water bridges mediating `sugar–protein` H-bonds during MD refinement rather than stripping all solvent blindly.
 
+### Track 4: `Deep-Polar-DE` (Co-Primary Metal-Free Deep-Embedded Pocket Directed Evolution)
+- **Co-Primary Status (NEVER Discard Metal-Free Binders):** Run `Track 4: Deep-Polar-DE` alongside Tier-1 Single-`Ca2+`. Deeply embedded metal-free pockets (`optc_composite_029`/`025`, `A2_step26`) achieve full hydroxyl satisfaction (`0 BUNS_gly_OH`) via physics-driven directed evolution.
+- **Physics Polar Interface Energy Objective:** Drive evolutionary scoring with **`ΔE_polar_gly = (E_complex - E_binder - E_target)[binder <-> glycan]`** summed over **`hbond_sc + hbond_bb_sc + fa_elec`**, **strictly excluding `binder <-> protein` terms** so MCMC cannot reward-hack by farming `Sushi4` salt bridges.
+- **Mandatory 6 Anti-Hack & Evolution Guards (Phases 3–4):**
+  1. **Explicit `BUNS_gly_OH` Penalty:** Count and penalize any buried (`SASA < 5 Å²`) sugar `–OH` or `NAc` lacking a valid H-bond (`<= 3.2 Å, >= 120°`), driving `0 BUNS_gly_OH`.
+  2. **`fa_rep_gly` Clash Brake:** Penalize repulsive `binder–glycan` steric overlap smoothly so H-bond gains never pack into sugar rings.
+  3. **2-Shell Buttressing (`interface_dist = 8.0 Å`):** Co-design both 1st-shell sugar contacts and 2nd-shell H-bond buttresses (`8.0 Å` shell) to keep the deep pocket open and rigid in apo (`apo_pLDDT >= 88, apo_ca_rmsd <= 1.2 Å`).
+  4. **Capped Protein-Neck Anchor (`BSA_prot ∈ [450, 850] Å²`):** Preserve localized `Sushi4` protein-surface anchoring inside `[450, 850] Å²` (avoiding both bare GPS loss `< 250 Å²` and anchor dominance `> 900 Å²` / `< -9 kcal/mol`).
+  5. **Hard Core-Sugar Stereo Veto (`W11-32`):** Immediate hard fail (`J = -1e6, p_acc = 0`) on any C1 anomer inversion in core-stem (`C, D, F, G, H`) or contacted (`< 4.5 Å`) sugars.
+  6. **True Plateau Convergence (`W11-27`):** Stop evolution via plateau convergence (`max_steps = 250, patience = 45` across `>= 2` seed rotations), never mid-ascent fixed-step truncation.
+
 ---
 
 ## Phase 4 — Positive vs. Negative Design & The Over-Anchored Ceiling
