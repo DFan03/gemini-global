@@ -79,7 +79,8 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 ## Section 4 — Heterobivalent AND-Gate Flow (`M1 -> M2`) & Sequence Hygiene
 
 - [ ] **Inverted Sequential Flow (`M1 -> M2`):** Design and validate the scarce glycan binder (**`M1`**) FIRST on intact full-length protein (`full994`), then attach and tune the context-aware anchor (**`M2`**) SECOND with a **`4–6 Å`** glycan-flex cushion (`m2_ctld_c45 = 0`; avoids `56 Å` `M2`-first blind spans).
-- [ ] **Anchor-Dominance Selectivity Trap:** Deliberately detune **`M2`** to **`Kd_2 ~ 0.5–5 µM`** so bare aglycone target washes off while cis-bivalent `M1 + M2` binds at `5–50 nM` (`Glyco >> Bare` `Δ >= +0.10`). Do NOT gate attenuation rungs on `dual_prot_ipTM - bare_prot_ipTM`.
+- [ ] **Anchor-Dominance Ceiling (`-5 to -8 kcal/mol`, NEVER `< -9 kcal/mol`):** Deliberately detune **`M2`** into **`Kd_2 ~ 0.5–5 µM`** (`ΔG_anchor = -5 to -8 kcal/mol`; anything stronger than `-9 kcal/mol` binds bare aglycone target alone) so cis-bivalent `M1 + M2` hits `5–50 nM` (`Glyco >> Bare` `Δ >= +0.10`). Do NOT gate attenuation rungs on `dual_prot_ipTM - bare_prot_ipTM`.
+- [ ] **Wet-Lab Evolution & Assay Hygiene (Phase 6):** Use combinatorial multi-site maturation + **multi-decoy counter-selection** (bare + `Asn->Gln` + competing glycoforms) + **kinetic `k_off` chase**; enforce **`NO EDTA`** (`Ca2+` Tier-1) and **`NO Tris / NO Glycerol`** (boronate covalent).
 - [ ] **Sequence Hygiene & Tag Policy:**
   - Enforce **`0 Cys / 0 Pro / 0 N-X-S/T sequon`** on all *de novo* sequences and linkers; re-scan full sequence after every point mutation (`R27N` -> `N27-F28-T29` trap); segregate verified native waivers (`WT_LECTIN-Gal3C` `9` native Pros) strictly.
   - Ignore `His6` screening when downstream **cleavable SUMO-His** expression is planned (`N`/`Rigid`/`LE` tags brushed `apo` `tag_c = 39–52`; only test neutral C-term `GSGHHHHHH` / `His6` explicitly if shipping directly tagged).
@@ -88,10 +89,10 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 
 ## Section 5 — Fusion & Non-Canonical Domain-Insertion / CP Topologies + 5 AF3 Gates
 
-- **No Dual Loop-Break Disconnection:** Breaking internal loops on BOTH domains with two linkers yields **two disconnected chains (`A` + `B`)**.
+- **No Dual Loop-Break Disconnection & NO Flexible `GS`-Linkers:** Breaking internal loops on BOTH domains with two linkers yields **two disconnected chains (`A` + `B`)**. Avoid floppy flexible `GS`-linkers between independent modules (entropic loss + off-site roaming); default to **Single-Domain Rigid Composite** or **Short/Rigid Dual-Tethered Domain Insertion**.
 - **Topology Hierarchy (`0 Cys / 0 Pro / 0 sequon`, linker `< 15 aa`):**
-  1. **Linear (`M2–L–M1` / `M1–L–M2`):** Valid when aligned termini require `<= 6–10 aa` (`DSASSS`/`GSASNG`) without `N523` swing (`15+ aa` banned).
-  2. **Tier-1 Domain Insertion (`Host_1 – L1(5–10 aa) – Guest(d(N,C) <= 12 Å) – L2(5–10 aa) – Host_2`):** Preferred when inserting `M2` into a surface-exposed `M1` loop reduces hinge entropy and prevents `N523` cross-reach.
+  1. **Single-Domain Rigid Composite / Tier-1 Domain Insertion (`Host_1 – L1(5–10 aa) – Guest(d(N,C) <= 12 Å) – L2(5–10 aa) – Host_2`):** Preferred architecture reducing inter-domain hinge entropy and blocking `N523` cross-reach.
+  2. **Short/Rigid Linear (`M2–L–M1` / `M1–L–M2`):** Valid only when aligned termini span `<= 6–10 aa` without `N523` swing (`15+ aa` banned).
   3. **Tier-2 Circular Permutation (`+ L_cp`):** Use only when native termini force `15+ aa` linkers or cause `apo` collapse.
 
 ### 5 Mandatory Fusion AF3 Gates (`>= 5` unseen seeds at freeze)
@@ -147,5 +148,6 @@ Before executing any stage below, confirm the corresponding sections are satisfi
 
 ---
 
-## Section 8 — Incident Ledger Index
-All **53** documented historical incidents (spanning **Era 1** Stage 1 `v1–v4 + histag`, **Era 2** `MC1` + Overnight `Waves 1–5`, **Era 3** `Waves 3–9` + Dual Competition, **Era 4** `Wave 10` Phase 1 + Colab `M2` + Recovery #1 + `M2` Recovery, **Era 5** `DE-M1A` + Fusions + Intact `full994` + Polish, and **Era 6** Freeze + `CTLD` Forensics + `Wave 11` Phase 2/2.1 Pilot/MCMC/Overnight/Colab + Governance) are archived in [`references/incident_ledger.md`](references/incident_ledger.md).
+## Section 8 — References & Incident Ledger Index
+- **Canonical 6-Phase Blueprint:** [`references/glycoform_master_playbook.md`](references/glycoform_master_playbook.md) (Phases 1–6, `Ca2+`/boronate Tier-1 vs tip-capping Tier-2, `-5 to -8 kcal/mol` ceiling, `0 BUNS` + 4-stage explicit MD, wet-lab `k_off` & buffer rules).
+- **Chronological Incident Ledger (`53` incidents):** [`references/incident_ledger.md`](references/incident_ledger.md) (Eras 1–6: Stage 1 `v1–v4 + histag`, `MC1` + Overnight `Waves 1–5`, `Waves 3–9` + Dual Competition, `Wave 10` Phase 1/Colab/Recovery/`DE-M1A`/Fusions/`full994`/Polish, and `Wave 11` CTLD Forensics/Phase 2/2.1/Governance).
