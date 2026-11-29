@@ -1,0 +1,40 @@
+---
+name: binder-design-multivalent
+description: >-
+  Multivalent, cooperative AND-gate, and heterobivalent binder design rules; invoke
+  AFTER loading binder-design when engineering two-site cooperative switches,
+  domain-insertion/composite topologies, anchor attenuation ladders, or fusion controls.
+---
+
+# Multivalent & Cooperative AND-Gate Binder Playbook
+
+**Parent skill:** `binder-design` (`~/.gemini/skills/binder-design/SKILL.md` — **load first**).
+
+## 1. Thermodynamics, Sequential Flow & Anchor-Dominance Ceiling
+- [ ] **Inverted Sequential Flow (`Filter M1 -> Anchor M2`):** Design and validate the scarce/selective filter module (**`M1`**) FIRST on intact full-length target, then attach and tune the protein anchor (**`M2`**) SECOND with a **`4–6 Å`** flex cushion (`m2_ctld_c45 = 0`; eliminates `56 Å` `M2`-first blind spans).
+- [ ] **Over-Anchored Ceiling (`ΔG_anchor ∈ [-5, -8] kcal/mol`, NEVER `< -9 kcal/mol`):** Deliberately detune **`M2`** to weak-to-moderate affinity (**`Kd_2 ~ 0.5–5 µM`**) so bare aglycone target washes off (`t_1/2 < 1 s`) while cis-bivalent `M1 + M2` captures at **`5–50 nM`** (`Glyco >> Bare` `Δ >= +0.10`). Do NOT gate attenuation rungs on `dual_prot_ipTM - bare_prot_ipTM`; rank attenuation mutations ONLY via `StaB-ddG + ThermoMPNN-D + tmol` + AF3 pose `RMSD <= 1.5 Å`.
+- [ ] **Mandatory Wet-Lab Benchmark Controls:** Always include **`2–3` un-detuned (`R0`, full-strength `M2`) positive controls** alongside detuned `R1/R2` AND-gate leads to benchmark fold and binding geometry.
+
+## 2. Topology Hierarchy (`NO-GO #4` Ban on Flexible `GS`-Linkers)
+- **Strict Linker Hygiene:** Enforce `0 Cys / 0 Pro / 0 N-X-S/T sequon` on all *de novo* linkers/anchors; **NEVER** use `15+ aa` linkers (off-site roaming) or break internal loops on BOTH domains (creates two disconnected chains `A` + `B`). Avoid floppy flexible `GS`-linkers between independent modules:
+  1. **Priority 1 — Single-Domain Rigid Composite (`0` linker):** One rigid domain (`apo_pLDDT >= 88`, `apo_ca_rmsd <= 1.5 Å`) bridging both epitopes (`BSA_prot 650–950 Å²`).
+  2. **Priority 2 — Short/Rigid Dual-Tethered Domain Insertion:** `Host_1 – L1(2–4 aa) – Guest(d_NC <= 12 Å) – L2(2–4 aa) – Host_2`. Pre-cut loop audit MUST verify `rASA >= 0.40` and `>= 3 aa` clearance from disulfide caps, native Prolines, and the active binding face.
+  3. **Priority 3 — Tier-2 Circular Permutation (`+ L_cp`) / Short Linear Comparator (`<= 6–10 aa`):** Use ONLY as comparators when native termini geometry forces long spans or apo self-occlusion.
+
+## 3. Fusion MSA Padding, 5 AF3 Gates & Wet-Lab Maturation
+- [ ] **Linear & Split-Host DI MSA Padding (`W11-22`):** For natural-domain hosts (`Gal3C`, etc.) in linear fusions, pad `'-'` over the partner + linker (`templates=[]`, `pairedMsa=""`). For **Domain Insertion**, split every host homolog row at cut index `k` and insert **`'-' * len(L1 + Guest + L2)`** inside the split so `Host_1` and `Host_2` align to their native columns.
+- [ ] **All 5 Mandatory Fusion AF3 Gates (`>= 5` unseen seeds at freeze):**
+  1. `apo` monomer fold integrity (`apo_pLDDT >= 85`, `apo_intra <= 10`, `apo_noncollapse_ok = 1`).
+  2. **`apo 2x` homodimer domain-swap check (`homodimer_ipSAE < 0.30` AND `homodimer_ipTM < 0.25`)**.
+  3. `apo` non-self-occlusion (both `M1` and `M2` binding faces solvent-exposed).
+  4. Intact full-length holo dual engagement (`M1` + `M2` simultaneously engaged, `0` `2.2 Å` clashes).
+  5. Intact `bare` + off-site decoy selectivity (`full994_bare` low `Δ >= +0.10`, `N523_only` / `dual` `sel_ok = 1`) + **`3` matched ablation controls** (`M1-dead`, `M2-dead`, `double-null`, gated on `dual_iptm < 0.35`, not random box contacts).
+- [ ] **Wet-Lab Directed Evolution & Assay Rules (Phase 6):** Run combinatorial multi-site maturation across second-shell buttresses/walls, **multi-decoy counter-selection** (bare + `Asn->Gln` + competing glycoforms), and **kinetic `k_off` chase**; ship **tagless / cleavable SUMO-His** unless N/C `His6` passes 3-oracle apo checks without domain brushing.
+
+## 4. Top Multivalent Mistakes Never to Repeat
+*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`)*
+- [ ] Never run `M2`-first linear `15+ aa` spans (`56 Å` gap caused `N523` swing & `apo_c = 78–96`).
+- [ ] Never break internal loops on BOTH `M1` and `M2` (creates two disconnected chains).
+- [ ] Never leave `M2` un-attenuated (`< -9 kcal/mol` -> `052_R0` `bare = 0.38` Anchor-Dominance Trap).
+- [ ] Never omit split-column `'-'` insertion inside host homolog MSAs for Domain Insertion.
+- [ ] Never trust `411..726` truncated `CTLD` hinges (`13–18.6 Å`) or un-cleaved `His6` tails (`tag_c = 39–52`).
