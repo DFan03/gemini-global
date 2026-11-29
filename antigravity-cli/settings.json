@@ -17,7 +17,8 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "add the context (% till maximun) to status line and the color shall turn red when I should run /compact, the healthier the greenner.",
+    "command": "~/.gemini/antigravity-cli/statusline.py",
+    "enabled": true,
     "stack_with_default": true
   },
   "toolPermission": "always-proceed",
