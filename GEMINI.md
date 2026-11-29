@@ -18,6 +18,11 @@
 - **Core Hard Gates:** Enforce `0` unmitigated hydrophobic cut scars (`>= 3` newly exposed buried hydrophobic residues or `ΔHydrophobic_SASA > 250 Å²`), NEVER infer fold-class bans from cropped-target drift until cut-scar vacuum-packing is ruled out, enforce rotating multi-seed anti-overfitting, validate on intact full-length targets, and pass the `apo 2× homodimer` domain-swap gate (`ipSAE < 0.30, ipTM < 0.25`).
 - **Living Update Mandate:** Every time a new workflow flaw, scoring bug, AF3 failure mode, or biophysical mistake is discovered, **IMMEDIATELY** append it to `~/.gemini/skills/binder-design-playbook/SKILL.md` and run `gemini-sync`. Never store API keys or secrets in `~/.gemini/`.
 
+# Default User Communication Rule (HARD RULE — NEVER VIOLATE)
+
+- **Plain-English First (Zero Metric/Jargon Walls):** Unless the user explicitly asks for full technical details or raw numbers, **NEVER dump walls of metrics, scores, or jargon in chat**.
+- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables (PyMOL `.pse` files + HTML illustrations synced to Mac), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
+
 # Multi-Machine Workspace & Sync Rules
 
 ## Machine Roles
