@@ -84,6 +84,13 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
   - **NO** 1:1 glycan-only expectation of nM site-specificity across identical glycans at different Asn sites (`Wave 9` dual failure).
   - **NO** ignoring ordered bridging waters (`gmx` explicit-solvent MD check required).
 
+### Section 3C — De Novo Deep "Tip-Capping" Pockets & Hybrid Architecture
+- **When "No Deep Pocket" Breaks Down:** With *de novo* rigid scaffolds + second-shell H-bond buttresses + directed evolution (`AF3H`) satisfying every sugar hydroxyl (`0` buried unsat `–OH`), deep pockets CAN reach nM affinity (as periplasmic sugar-binding proteins prove)—provided **4 physical bottlenecks** are solved:
+  1. **Apo-State Collapse & Trapped Water:** Use rigid high-`Tm` scaffolds + directed-evolution second-shell H-bond buttresses so the deep polar cavity stays pre-organized and open in apo (`apo_pLDDT >= 88`, `apo_ca_rmsd <= 1.5 Å`), preventing inward self-H-bond collapse or slow-`k_on` trapped waters.
+  2. **Topology Constraint (Tethered & Branched):** NEVER wrap a deep closed pocket around the tethered `GlcNAc1–GlcNAc2` stem (protein/branch clash); build a **deep "tip-capping" socket** engulfing ONLY a **`1–3` sugar terminal motif** ("socket over a plug").
+  3. **Conformational Entropy Ceiling:** Each frozen glycosidic bond costs `~0.5–1.0 kcal/mol`; cap deep engulfment strictly at **`1–3` sugars**.
+  4. **Site-Specificity Trade-Off ("Super-Lectin Trap"):** A nM tip-capping socket alone cross-reacts with that motif on other glycoproteins; physically couple it to a **detuned protein–protein anchor** (`Kd_2 ~ 0.5–5 µM`, adjacent face or coupled module) so target engagement requires BOTH glycan tip + protein site.
+
 ---
 
 ## Section 4 — Heterobivalent AND-Gate Flow (`M1 -> M2`) & Sequence Hygiene
