@@ -44,5 +44,5 @@ description: >-
 
 ## Living Update Mandate & References
 Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biophysical mistake is discovered:
-1. Append a dated row to [`references/incident_ledger.md`](references/incident_ledger.md) (`86` rows: `S1-01..W11-48, GOV-01`) and update [`references/anti_patterns.md`](references/anti_patterns.md) (`8` Root-Cause Buckets).
+1. Append a dated row to [`references/incident_ledger.md`](references/incident_ledger.md) (`87` rows: `S1-01..W11-49, GOV-01`) and update [`references/anti_patterns.md`](references/anti_patterns.md) (`8` Root-Cause Buckets).
 2. Add the guardrail to this root `SKILL.md` or the relevant child `SKILL.md`, audit with `Argon`, and run `gemini-sync` (`0` secrets/PII/internal IPs).
