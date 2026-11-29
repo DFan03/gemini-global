@@ -1,6 +1,6 @@
 # Binder Design Incident Ledger (Chronological Post-Mortem Archive)
 
-Complete, chronological, evidence-grounded ledger of **66** historical biophysical traps, target-cropping errors, scoring/auditing bugs, generator/oracle artifacts, fusion/tag failures, and workflow flaws discovered across Stage 1 (`N624-B01/B02`) and Stage 2 (`N624-G01`, Waves 1–11). See [`anti_patterns.md`](anti_patterns.md) for the root-cause lookup index and [`../SKILL.md`](../SKILL.md) for the universal hard gates.
+Complete, chronological, evidence-grounded ledger of **67** historical biophysical traps, target-cropping errors, scoring/auditing bugs, generator/oracle artifacts, fusion/tag failures, and workflow flaws discovered across Stage 1 (`N624-B01/B02`) and Stage 2 (`N624-G01`, Waves 1–11). See [`anti_patterns.md`](anti_patterns.md) for the root-cause lookup index and [`../SKILL.md`](../SKILL.md) for the universal hard gates.
 
 ---
 
