@@ -1,6 +1,6 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `79` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `82` Incidents)
 
-Organized failure-mode lookup covering all **`79`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`82`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
