@@ -1,6 +1,6 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `76` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `77` Incidents)
 
-Organized failure-mode lookup covering all **`76`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`77`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
@@ -46,9 +46,9 @@ Organized failure-mode lookup covering all **`76`** chronological incidents in [
 - **Never** validate `N624` binders against isolated `N523` only (`Wave 9` `0/15` dual collapse) or pass `ReGlyco` without `glycan_contacts_45 >= 8` **`-> Always`** test simultaneous `full994_dual` + `bare` + `n523_only` (`S2-04`, `S2-11`) and scaffold `1AFB` `QPD` / `1KZA` `EPN` for single `Ca2+` (`W11-23`).
 
 ## Bucket 7 — Fusion, Anchor-Dominance & Tags
-*Incidents: `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`*
+*Incidents: `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`, `W11-39`*
 - **Never** build `M2`-first linear `15+ aa` spans (`56 Å` gap, `N523` swing), use flexible `GS`-linkers when Single-Domain Rigid Composite or Short/Rigid Dual-Tethered Domain Insertion (`L1/L2 = 2–4 aa`) is viable, break loops on BOTH domains, or insert a DI guest with `d_NC > 14 Å` (`W11-35`: `099_R2` `d_NC = 25.7–26.0 Å` tore `A2_step26` open `junction_CA_gap = 43.6–47.5 Å`, `A2_RMSD = 27–33 Å`, `215–333` `M1–M1` contacts, `hd_ipTM = 0.32–0.50`) **`-> Always`** design `M1 -> M2` (`4–6 Å` cushion), never break loops on BOTH domains, and strictly enforce Guest **`d_NC <= 12.0 Å` (`<= 14 Å` max)** (`W10-15`, `W11-02`, `W11-35`).
-- **Never** leave `M2` un-attenuated (`052_R0` `bare=0.38`, stronger than `-9 kcal/mol`) or skip `apo 2x homodimer` domain-swap gating **`-> Always`** detune `M2` into `-5 to -8 kcal/mol` (`Kd_2 ~ 0.5–5 µM`), include `2–3` un-detuned `R0` wet-lab controls, and gate `homodimer_ipSAE < 0.30 & ipTM < 0.25` (`W10-16`, `W11-02`).
+- **Never** leave `M2` un-attenuated (`052_R0` `bare=0.38`, stronger than `-9 kcal/mol`), filter detuned `70–95 aa` anchors with solo-binder `bsa_min_A2 >= 1150 Å²` (`W11-39`: killed `60/61` Track 2 DI anchors incl. `7` stellar `d_NC = 4.3–11.7 Å`, `BSA = 568–910 Å²` hits), or skip `apo 2x homodimer` domain-swap gating **`-> Always`** detune `M2` into `-5 to -8 kcal/mol` (`Kd_2 ~ 0.5–5 µM`), gate anchor BSA at **`500–950 Å²` (`s4_contacts >= 5, hinge_max <= 2`)**, include `2–3` un-detuned `R0` wet-lab controls, and gate `homodimer_ipSAE < 0.30 & ipTM < 0.25` (`W10-16`, `W11-02`, `W11-39`).
 - **Never** run blind un-cleaved `His6` brushing (`tag_c=39–52`) when downstream cleavable SUMO-His is planned **`-> Always`** ship tagless/SUMO-His (or test N/C polarity across all 3 oracles if directly tagged, `S1-09`, `W10-17`).
 
 ## Bucket 8 — Pipeline, Tooling, Colab/HPC & Governance

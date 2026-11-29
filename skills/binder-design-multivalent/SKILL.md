@@ -12,7 +12,7 @@ description: >-
 
 ## 1. Thermodynamics, Sequential Flow & Anchor-Dominance Ceiling
 - [ ] **Inverted Sequential Flow (`Filter M1 -> Anchor M2`):** Design and validate the scarce/selective filter module (**`M1`**) FIRST on intact full-length target, then attach and tune the protein anchor (**`M2`**) SECOND with a **`4–6 Å`** flex cushion (`m2_ctld_c45 = 0`; eliminates `56 Å` `M2`-first blind spans).
-- [ ] **Over-Anchored Ceiling (`ΔG_anchor ∈ [-5, -8] kcal/mol`, NEVER `< -9 kcal/mol`):** Deliberately detune **`M2`** to weak-to-moderate affinity (**`Kd_2 ~ 0.5–5 µM`**) so bare aglycone target washes off (`t_1/2 < 1 s`) while cis-bivalent `M1 + M2` captures at **`5–50 nM`** (`Glyco >> Bare` `Δ >= +0.10`). Do NOT gate attenuation rungs on `dual_prot_ipTM - bare_prot_ipTM`; rank attenuation mutations ONLY via `StaB-ddG + ThermoMPNN-D + tmol` + AF3 pose `RMSD <= 1.5 Å`.
+- [ ] **Over-Anchored Ceiling (`ΔG_anchor ∈ [-5, -8] kcal/mol`, NEVER `< -9 kcal/mol`) & Detuned BSA Window (`W11-39`):** Deliberately detune **`M2`** to weak-to-moderate affinity (**`Kd_2 ~ 0.5–5 µM`**) and align geometry BSA gates to **`500–950 Å²` (`s4_contacts >= 5, hinge_max <= 2`)** — NEVER `bsa_min_A2 >= 1150 Å²`, which falsely rejected `60/61` compact `70–95 aa` Track 2 DI anchors (`w12_di_052/021/033/029/011/055/010`, `BSA = 568–910 Å²`). Bare aglycone target must wash off (`t_1/2 < 1 s`) while cis-bivalent `M1 + M2` captures at **`5–50 nM`** (`Glyco >> Bare` `Δ >= +0.10`). Do NOT gate attenuation rungs on `dual_prot_ipTM - bare_prot_ipTM`; rank attenuation mutations ONLY via `StaB-ddG + ThermoMPNN-D + tmol` + AF3 pose `RMSD <= 1.5 Å`.
 - [ ] **Mandatory Wet-Lab Benchmark Controls:** Always include **`2–3` un-detuned (`R0`, full-strength `M2`) positive controls** alongside detuned `R1/R2` AND-gate leads to benchmark fold and binding geometry.
 
 ## 2. Topology Hierarchy (`NO-GO #4` Ban on Flexible `GS`-Linkers)
@@ -32,7 +32,7 @@ description: >-
 - [ ] **Wet-Lab Directed Evolution & Assay Rules (Phase 6):** Run combinatorial multi-site maturation across second-shell buttresses/walls, **multi-decoy counter-selection** (bare + `Asn->Gln` + competing glycoforms), and **kinetic `k_off` chase**; ship **tagless / cleavable SUMO-His** unless N/C `His6` passes 3-oracle apo checks without domain brushing.
 
 ## 4. Top Multivalent Mistakes Never to Repeat
-*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`)*
+*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`, `W11-39`)*
 - [ ] Never run `M2`-first linear `15+ aa` spans (`56 Å` gap caused `N523` swing & `apo_c = 78–96`).
 - [ ] Never break internal loops on BOTH `M1` and `M2` (creates two disconnected chains).
 - [ ] Never leave `M2` un-attenuated (`< -9 kcal/mol` -> `052_R0` `bare = 0.38` Anchor-Dominance Trap).
