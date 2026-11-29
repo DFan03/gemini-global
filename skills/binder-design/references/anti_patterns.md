@@ -1,6 +1,6 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `70` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `71` Incidents)
 
-Organized failure-mode lookup covering all **`70`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`71`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
@@ -21,10 +21,10 @@ Organized failure-mode lookup covering all **`70`** chronological incidents in [
 - **Never** polish diffusion noise (`ipTM < 0.45`), rely on uncalibrated AF3 clones (`Boltz-2` `0.64–0.95` FPs; `Protenix` `7A_ctl_gly_iptm = 0.8614 > 0.25`, `overall = 0.8141`), force `bare < 0.25` on the target domain for an unanchored `N_MSA=1` *de novo* glycan monomer (`W11-31`: `bare=0.12–0.19` stripped protein GPS, collapsing `s4=0.833` -> `0/5` on `994-aa / 18,499`-row `full994`), or optimize single-state `+target` without `-offsite`/monomer fold gates **`-> Always`** use official `AF3`/`AF3H`, pair *de novo* glycan pockets with a localized protein-neck anchor (`BSA_prot ~ 450–750 Å²`) or detuned `M2` (`[-5, -8] kcal/mol`) gating **`off_target < 0.20`** instead of `bare < 0.25`, and enforce `-ctl` (`<= 0.25` / `< 0.35`) + monomer gates (`apo_pLDDT >= 85`, `RMSD <= 1.5 Å`, `rg_norm <= 2.70`, `n_ss >= 3`; `S2-03`, `S2-06`, `S2-08`, `W10-07`, `W11-30`, `W11-31`).
 
 ## Bucket 3 — Scoring, Geometry & Math Bugs
-*Incidents: `S1-05`, `S2-05`, `W10-01`, `W10-03`, `W10-11`, `W10-14`, `W10-16`, `W10-17`, `W11-08`, `W11-09`, `W11-16`*
+*Incidents: `S1-05`, `S2-05`, `W10-01`, `W10-03`, `W10-11`, `W10-14`, `W10-16`, `W10-17`, `W11-08`, `W11-09`, `W11-16`, `W11-33`*
 - **Never** read chain-averaged `chain_iptm[1]` (`1/13` glycan dilution), score ligands with `d0_protein(n<=27)=1.039 Å` (`ipsae_glycan ~ 0.014`), or take `max` over sugar chains **`-> Always`** use `chain_pair_iptm[binder][target]`, `d0_glycan = 4.0 Å` for ligand PAE blocks, Dunbrack `ipSAE_min` (`PAE <= 10 Å`) for proteins, and sub-epitope mean (`S2-05`, `W10-01`, `W11-08`).
 - **Never** apply target-aligned `rmsd_core` to flexible-hinge glycan binders (`24.7–63.0 Å` noise, `2.5%` acceptance) **`-> Always`** set `w5_rmsd_core = 0.0` and enforce binder-aligned `apo_vs_holo_ca_rmsd <= 1.5 Å` (`W11-09`).
-- **Never** use `3.0 Å` clash cutoffs on native holo AF3 (`2.55 Å` H-bonds), omit mature-chain offsets (`-25 aa`), silently drop unknown `glycan_mode` strings (`n523_only` `else:` zeroing), or discard `s2/s3` `ipSAE` **`-> Always`** use `2.2 Å` holo clash, explicit residue/chain maps, and multi-seed mean `ipSAE` (`W10-03`, `W10-11`, `W10-14`, `W10-17`).
+- **Never** use `3.0 Å` clash cutoffs on native holo AF3 (`2.55 Å` H-bonds), score all-atom clashes on pre-MPNN `RFD4` placeholder sidechains (`W11-33`: rejected `optc_composite_029` with `BB<2.5 Å = 0`, `apo=95.3/0.29 Å`, `hd=0.168`, `BSA=690.3 Å²`, `5` non-root sugars on `11` SC clashes at `1.23 Å`), omit mature-chain offsets (`-25 aa`), silently drop unknown `glycan_mode` strings (`n523_only` `else:` zeroing), or discard `s2/s3` `ipSAE` **`-> Always`** score pre-MPNN backbone clashes on **mainchain `N/CA/C/O` (+ `CB`) atoms only** (`all-atom` clashes AFTER `LigandMPNN` + sidechain packing/`tmol`), use `2.2 Å` holo clash, explicit residue/chain maps, and multi-seed mean `ipSAE` (`W10-03`, `W10-11`, `W10-14`, `W10-17`, `W11-33`).
 - **Never** rank attenuation mutations by standalone `AF3 ipTM` (`ρ ≈ -0.02` vs `Kd`) or omit `.T` in row-vector Kabsch alignment (`Pc @ R` gave `29.16 Å` vs `0.00 Å`) **`-> Always`** use `StaB-ddG + ThermoMPNN-D + tmol` concordance + binary pose `RMSD <= 1.5 Å`, and unit-test `Pc @ R.T - Qc` (`S1-05`, `W10-16`, `W11-16`).
 
 ## Bucket 4 — MSA Leakage & Control Calibration
