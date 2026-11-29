@@ -49,3 +49,10 @@
 - Never leave critical state, diagnoses, audit verdicts, or launched job metadata only in chat context (sessions may reset via security filters or auto-restarts).
 - Immediately write every substantive diagnosis, spec, or architectural decision to a dated file in the project repository, and save machine-readable audit JSONs under the run's `logs/` directory.
 - Update the project handoff file (`docs/HANDOFF.md`) and create a local `git commit` at **every transition**: (1) immediately after any run/wave completes, and (2) immediately after launching a background/remote job (recording exact PID, log path, run dir, and ETA).
+
+# PI + Independent Colleague Dual-Brief Rule (When PI Is at the Table)
+
+- **Trigger:** Whenever the user (PI) is actively present at the table AND an anomaly, critical audit fork, or strategic design dilemma requires deep scientific/biophysical judgment (strictly high-value scientific/strategic questions — NOT routine engineering ops).
+- **Mandatory Two-Block Output:**
+  1. **For the PI (User):** A simple, concise plain-English summary of the issue, why it matters, and clear decision options.
+  2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning.
