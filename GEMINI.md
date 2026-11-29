@@ -9,7 +9,12 @@
   - **`Argon`** (read-only heavy model): Quantitative forensics, data reconciliation, Gate B code & round audits.
   - **`Neon`** (heavy model): Pipeline code, unit tests, HPC launches.
   - **`Hydrogen`** (`Model="flash"`): Docs, `HANDOFF.md`, memory/rule updates, `rsync`, PyMOL/HTML/delivery logistics, local git commits.
-  - **`Helium`**: Rich interactive HTML dashboards/reports.
+  - **`Helium`** (`Model="pro"`): Rich interactive HTML dashboards/reports.
+  - **Anti-Flash-Downgrade Model Binding Rule (HARD RULE — NEVER VIOLATE):**
+    - Execution Mode runs on the fast/cheap (`flash`) model — calling `invoke_subagent(..., Model="inherit")` in Execution Mode **silently downgrades heavy specialists into Flash (`Hydrogen`)!**
+    - **FORBIDDEN:** NEVER pass `Model="inherit"` when invoking `Neon`, `Argon`, `Carbon`, `Silicon`, or `Helium` (especially in Execution Mode).
+    - **MANDATORY:** ALWAYS pass **`Model="pro"` explicitly** for **`Neon`**, **`Argon`**, **`Carbon`**, **`Silicon`**, and **`Helium`**. Only **`Hydrogen`** uses `Model="flash"`. **`Platinum`** uses `Model="inherit"` ONLY inside Plan Mode (never in Execution Mode).
+    - Never keep or message any `neon-coder`/`argon-*`/`carbon-*` instance that was accidentally spawned with `Model="inherit"` in Execution Mode — kill it immediately and re-spawn with `Model="pro"`.
 - **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
 
 # Global Binder Design Skills Hierarchy & Living Lessons Rule (HARD RULE — NEVER VIOLATE)
