@@ -8,7 +8,7 @@ description: Living master playbook for protein, glycan, and heterobivalent AND-
 ## Living Playbook Update Rule (MANDATORY)
 Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biophysical mistake is discovered in any binder project:
 1. **IMMEDIATELY** append a dated row to [`references/incident_ledger.md`](references/incident_ledger.md) with quantitative evidence, root cause, and permanent fix.
-2. Add or refine the corresponding hard gate in **Sections 1–7** below.
+2. Add or refine the corresponding hard gate in **Sections 1–7** below (canonical 6-phase blueprint: [`references/glycoform_master_playbook.md`](references/glycoform_master_playbook.md)).
 3. After `Argon` audit, run `gemini-sync` so `linuxbox` and `Mac` stay synchronized (ZERO API keys, OAuth tokens, MS occupancy data, internal IPs/hostnames, or PII).
 
 ---
@@ -62,34 +62,17 @@ Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biop
 - [ ] **Always In-Context (Zero Detached Sugar Pockets):** NEVER design free-sugar pockets detached from the intact glycoprotein (`180–1,113` enzyme clashes and closed stem entrances upon grafting; drop shallow Rossmann clefts).
 - [ ] **CCD + `bondedAtomPairs` Only:** Always encode N-glycans via official **CCD codes + explicit `bondedAtomPairs`** (never SMILES).
 - [ ] **Semi-Rigid Sub-Epitope & Realistic `Kd_1`:** NEVER freeze all mobile `A3G3F` antennae or mobile `N(GAL)` tips; score **`top2_contacted_f_bur_gly`** on non-root sugars (`>= 0.60`), score **`CH–π` across ALL 12 sugars (`D..N`)** (`2–3` `Trp/Tyr` stacks at `3.5–4.5 Å`, favoring `W/Y` pocket sampling — single-branch `H/K/N` missed `D/F/K` `W11-14`), `6–10` donor–acceptor H-bonds, `0` buried unsatisfied sugar `–OH` groups, aiming for **`Kd_1 ~ 10–200 µM`** so cis-avidity drives nM capture.
-- [ ] **Simultaneous Competition & Orthogonal Stack:** Counter-screen against aglycone bare (`full994_bare`), off-site (`N523_only`), AND simultaneous `full994_dual` (`N523+N624`, which killed Wave 9 `0/15` seeds). Pair `ReGlyco` with `glycan_contacts_45 >= 8`.
-  - **Approved Orthogonal Stack:** **`tmol 0.2.0` + `ReGlyco` + `100 ns` explicit-solvent `gmx MD`** (do NOT rely on `Boltz-2`, `BoltzGen`, or `RFD3`).
+- [ ] **Simultaneous Competition, `0 BUNS` & 4-Stage Orthogonal Stack:**
+  - Counter-screen against aglycone bare (`full994_bare`), off-site (`N523_only`), AND simultaneous `full994_dual` (`N523+N624`, which killed Wave 9 `0/15` seeds) + ensemble neighboring-glycan conformational clouds (`ReGlyco` + `glycan_contacts_45 >= 8`).
+  - Enforce **4-Stage Filtering** (`references/glycoform_master_playbook.md` Phase 5): **(1)** Static + ensemble glycan-cloud `0` clashes, **(2)** `FastRelax` + **`0` BUNS** (zero buried unsatisfied sugar/pocket polars), **(3)** **`100 ns` Apo + Holo explicit `gmx MD`** (open apo cavity + persistent glycan/water contacts), **(4)** **Off-Target Escape MD** (`bare` & decoy dissociation). Do NOT rely on `Boltz-2`, `BoltzGen`, or `RFD3`.
 
 ### Section 3B — Core Principles of Site-Specific N-Glycoform Binding (`8`-PDB Benchmark)
-- **3 Core Pillars:**
-  1. **Anchor + Filter (Composite Recognition):** Never rely on the glycan alone for affinity. Anchor the binder to the surrounding target protein surface to supply the bulk of `ΔG_bind`, using the glycan strictly as a chemical/steric selectivity filter.
-  2. **Overcome Desolvation & Entropy:** Replace sugar hydroxyl water shells with directional H-bonds (`2.7–3.0 Å` via `Asp`/`Glu`/`Asn`/`Gln`/`Arg`/backbone) while minimizing the number of flexible glycosidic bonds forced rigid.
-  3. **Convergent Chemistry, Not Conserved Folds:** No single fold is required; specificity comes from placing aromatic stacking faces, polar H-bond networks, and steric walls in exact 3D geometry.
-- **6 GO Rules (Verified Across `8`-PDB Structural Benchmark):**
-  1. **Composite Peptide + N-Glycan Epitope:** Require simultaneous protein anchor + glycan contacts (never glycan-only for site specificity).
-  2. **Parallel `CH–π` Stacking:** Place `Trp`/`Tyr`/`Phe` at `3.5–4.0 Å` to pyranose `C–H` faces and `3.2–4.7 Å` to exocyclic `C6`/`C8(NAc)` patches (observed in `3U4E` / `4FQC`).
-  3. **Dense Directional H-Bond Network:** Form **`10–20` H-bonds** (`2.7–3.0 Å`) satisfying buried polar sugar hydroxyls and `NAc` groups.
-  4. **Shallow-to-Medium Grooves (`40%` Protein / `60%` Glycan BSA Split):** Bury core `GlcNAc1–GlcNAc2` or `1` target arm while leaving distal branches exposed (`40% / 60%` BSA split observed in HIV bNAbs).
-  5. **Negative Steric-Exclusion Walls:** Position tight steric walls to reject unwanted glycoforms (e.g., `3SGK` vs `3SGJ`: core fucose creates a `1.13 Å` clash against `N162`).
-  6. **Avidity / Bivalency for Glycan-First Modules:** When targeting glycans alone (`M1`), accept monovalent `Kd ~ 10–200 µM` and achieve nM potency + site lock via heterobivalent avidity (`M1 + M2`).
-- **5 NO-GO Rules (Hard Bans):**
-  - **NO** deep purely hydrophobic pockets (unpaid `–OH` desolvation kills binding).
-  - **NO** purely polar surfaces without hydrophobic/`CH–π` contacts (cannot outcompete bulk water).
-  - **NO** burying the whole branched N-glycan (catastrophic `-TΔS` entropy penalty).
-  - **NO** 1:1 glycan-only expectation of nM site-specificity across identical glycans at different Asn sites (`Wave 9` dual failure).
-  - **NO** ignoring ordered bridging waters (`gmx` explicit-solvent MD check required).
+- **3 Core Pillars:** **(1) Anchor + Filter:** protein surface anchor supplies bulk `ΔG_bind`, glycan acts as chemical/steric filter; **(2) Overcome Desolvation & Entropy:** replace sugar `–OH` water shells with `2.7–3.0 Å` directional H-bonds while minimizing frozen glycosidic torsions; **(3) Convergent Chemistry, Not Conserved Folds:** place `CH–π` stacks, H-bond networks, and steric walls in exact 3D geometry.
+- **6 GO & 5 NO-GO Rules:** Composite peptide + glycan epitope; parallel `CH–π` (`3.5–4.0 Å` pyranose, `3.2–4.7 Å` `C6`/`C8(NAc)` in `3U4E`/`4FQC`); `10–20` directional H-bonds (`Arg` buried salt bridge for sialic acid); shallow-to-medium groove (`40%` protein / `60%` glycan BSA split); negative steric-exclusion walls (`3SGK` vs `3SGJ` `1.13 Å` fucose clash); monovalent `Kd ~ 10–200 µM` + avidity. **NO** deep purely hydrophobic pockets, **NO** purely polar pockets lacking `CH–π`, **NO** burying whole branched N-glycan, **NO** 1:1 glycan-only site-specificity claims, **NO** ignoring ordered bridging waters.
 
-### Section 3C — De Novo Deep "Tip-Capping" Pockets & Hybrid Architecture
-- **When "No Deep Pocket" Breaks Down:** With *de novo* rigid scaffolds + second-shell H-bond buttresses + directed evolution (`AF3H`) satisfying every sugar hydroxyl (`0` buried unsat `–OH`), deep pockets CAN reach nM affinity (as periplasmic sugar-binding proteins prove)—provided **4 physical bottlenecks** are solved:
-  1. **Apo-State Collapse & Trapped Water:** Use rigid high-`Tm` scaffolds + directed-evolution second-shell H-bond buttresses so the deep polar cavity stays pre-organized and open in apo (`apo_pLDDT >= 88`, `apo_ca_rmsd <= 1.5 Å`), preventing inward self-H-bond collapse or slow-`k_on` trapped waters.
-  2. **Topology Constraint (Tethered & Branched):** NEVER wrap a deep closed pocket around the tethered `GlcNAc1–GlcNAc2` stem (protein/branch clash); build a **deep "tip-capping" socket** engulfing ONLY a **`1–3` sugar terminal motif** ("socket over a plug").
-  3. **Conformational Entropy Ceiling:** Each frozen glycosidic bond costs `~0.5–1.0 kcal/mol`; cap deep engulfment strictly at **`1–3` sugars**.
-  4. **Site-Specificity Trade-Off ("Super-Lectin Trap"):** A nM tip-capping socket alone cross-reacts with that motif on other glycoproteins; physically couple it to a **detuned protein–protein anchor** (`Kd_2 ~ 0.5–5 µM`, adjacent face or coupled module) so target engagement requires BOTH glycan tip + protein site.
+### Section 3C — Tier-1 Metal/Covalent & Tier-2 Deep "Tip-Capping" Architectures
+- **Tier-1 `Ca2+`-Assisted Cis-Diol / Covalent Track:** Optional `Ca2+`-bridged cis-diol coordination (`Man`/`Fuc`, requires **`NO EDTA`** in all buffers) or reversible boronate cis-diol capture (requires **`NO Tris / NO Glycerol`**).
+- **Tier-2 *De Novo* 2–3 Sugar "Tip-Capping" Socket:** Rigid high-`Tm` scaffold + directed-evolution second-shell H-bond buttresses keep the deep polar cavity open in apo (`apo_pLDDT >= 88`, `apo_ca_rmsd <= 1.5 Å`, preventing inward collapse & trapped waters). Engulf ONLY a **`1–3` sugar terminal motif** ("socket over a plug"; `~0.5–1.0 kcal/mol` per frozen torsion; NEVER wrap `GlcNAc1–GlcNAc2` stem) and couple to a **detuned protein anchor** (`-5 to -8 kcal/mol`) to defeat the "Super-Lectin Trap."
 
 ---
 
