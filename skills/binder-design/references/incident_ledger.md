@@ -163,8 +163,5 @@ ask the PI - do not reconstruct it.
 ### Has a ledger row, but sits in no anti-pattern bucket
 
 - `W11-54` - present above; needs a root-cause bucket in `anti_patterns.md` (bucket choice is a scientific judgement).
-- `W11-61` - present above; needs a root-cause bucket in `anti_patterns.md` (bucket choice is a scientific judgement).
-- `W11-62` - present above; needs a root-cause bucket in `anti_patterns.md` (bucket choice is a scientific judgement).
-- `W11-65` - present above; needs a root-cause bucket in `anti_patterns.md` (bucket choice is a scientific judgement).
 
 <!-- END generated-pending-index -->
