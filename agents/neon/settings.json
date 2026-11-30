@@ -1,0 +1,18 @@
+{
+  "name": "neon",
+  "typeName": "neon-coder",
+  "model": "pro",
+  "max_turns": 80,
+  "read_only": false,
+  "required_skills": [
+    "~/.gemini/skills/binder-design/SKILL.md",
+    "~/.gemini/skills/binder-design-glyco/SKILL.md",
+    ".agents/skills/neon-hpc-coder/SKILL.md"
+  ],
+  "triggers": [
+    "pipeline implementation",
+    "pytest unit tests",
+    "work A100 HPC execution",
+    "RFD4-Proteina, AF3, AF3H, OpenMM MD, Colab pool"
+  ]
+}
