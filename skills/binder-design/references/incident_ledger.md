@@ -155,8 +155,6 @@ These are bookkeeping signposts, NOT post-mortems: no evidence or root cause is
 asserted here. If you need the basis of one of these IDs, say it is unwritten and
 ask the PI - do not reconstruct it.
 
-### Has a ledger row, but sits in no anti-pattern bucket
-
-- `W11-54` - present above; needs a root-cause bucket in `anti_patterns.md` (bucket choice is a scientific judgement).
+No known gaps: every cited ID has a row and every row is bucketed.
 
 <!-- END generated-pending-index -->
