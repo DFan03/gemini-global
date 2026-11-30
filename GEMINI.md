@@ -62,7 +62,10 @@
 - **Subagent Turn Cap:** Retire and respawn subagents every `<= 80–100` turns (never keep `200+`-turn subagents; persist state to `docs/HANDOFF.md` and files on disk before retirement).
 - **Watcher Delegation:** Keep active run polling, **but** delegate it strictly to a dedicated short-lived **`Hydrogen-Watcher` (`Model="flash"`, retired every `<= 60` turns)** armed with an explicit per-run health/kill checklist — waking `Main` ONLY on completion, anomaly/failure, or strategic decision.
 - **File-Path Handoff:** Pass file paths between agents rather than pasting multi-KB JSONs into messages.
-- **Colab Budget Discipline:** Target **`~100 CU / day`** average Colab burn across max concurrent VMs (`2` active assignments max on this account), with zero idle VMs.
+- **Colab Budget Discipline (`Active Burn Floor & Parallel Fan-Out`):**
+  - **Active Colab Burn Floor:** Target **`>= 100 CU / day` minimum** active burn whenever parallelizable or exploratory work exists (`~2,534+ CU` available); **ZERO idle Colab slots** while queued runs remain (`2` active assignments max on this account).
+  - **Parallel Screening & Multi-Option Discovery (`AF3`, `5-state`, `AF3H`):** Fan out aggressively across **ALL allocatable Colab VMs in parallel**, trying tiers top-to-bottom **`H100,A100,L4,T4`** with continuous allocation retry — never stall waiting for one GPU tier.
+  - **Long Explicit-Solvent MD (`50–100 ns`):** Keep **`H100,A100`** retry order across parallel VMs back-to-back.
 
 # Mandatory Adversarial Red-Team Rule (HARD RULE — NEVER VIOLATE)
 
