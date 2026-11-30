@@ -34,7 +34,7 @@
 
 ## Machine Roles
 - **`linuxbox`** (`mini@linuxbox`, Ubuntu desktop): Primary workstation and **single source of truth** for all project repositories, project data, project settings, `.agents/` project skills/rules, `AGENTS.md`, `HANDOFF.md`, and project memories (e.g., `~/protein-design`).
-  - **HARD RULE — `linuxbox` Is NOT a Compute Server:** `linuxbox` is ONLY a thin workstation/coordinator — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD on `linuxbox`; offload ALL batch scoring and heavy analysis to **`work`** (`ssh work`) or **Colab**!
+  - **HARD RULE — Login Nodes Only (`linuxbox` & `Mac` — NEVER for Compute):** Treat **both `linuxbox` and `Mac`** strictly as login/coordination nodes — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD locally on either `linuxbox` or `Mac`; run ALL compute exclusively on **`work`** (`ssh work`) or **Colab**!
 - **Mac** (`a000000`, macOS): Client/terminal workstation. Do **not** maintain or edit duplicate local copies of projects that live on `linuxbox`.
 
 ## Project-Specific Data, Settings, and Memories
