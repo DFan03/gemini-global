@@ -1,0 +1,15 @@
+{
+  "name": "helium",
+  "typeName": "helium",
+  "model": "pro",
+  "max_turns": 80,
+  "read_only": false,
+  "required_skills": [
+    ".agents/skills/helium-html-writer/SKILL.md"
+  ],
+  "triggers": [
+    "self-contained HTML dashboard",
+    "base64 PNG and inline SVG report",
+    "Mac Desktop docs sync"
+  ]
+}

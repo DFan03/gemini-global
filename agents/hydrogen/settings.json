@@ -1,0 +1,17 @@
+{
+  "name": "hydrogen",
+  "typeName": "hydrogen-docs",
+  "model": "flash",
+  "max_turns": 55,
+  "read_only": false,
+  "required_skills": [
+    "~/.gemini/skills/imessage-notify/SKILL.md",
+    ".agents/skills/hydrogen-documentator/SKILL.md"
+  ],
+  "triggers": [
+    "docs/HANDOFF.md and AGENTS.md updates",
+    "work -> linuxbox -> mac rsync delivery",
+    "PyMOL staging and handover packaging",
+    "local git commit and iMessage notifications"
+  ]
+}

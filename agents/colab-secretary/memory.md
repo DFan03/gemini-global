@@ -1,0 +1,9 @@
+# Colab-Secretary Memory (`<= 40` lines)
+
+- **Status CLI:** `python3 ~/.gemini/agents/colab-secretary/scripts/colab_secretary_status.py --json [--pool-status-json <path>]`.
+- **Persistent State Files:**
+  - Daily CU ledger: `/home/mini/protein-design/glyco_binders/logs/colab_cu_ledger.json` (fallback `~/.config/colab-cli/colab_cu_ledger.json`).
+  - Pool manager status: `/home/mini/protein-design/glyco_binders/runs/colab_pool_queue/pool_status.json` (`colab_pool_manager.py`).
+- **Account Limits & Targets:** `2` concurrent Colab assignments (`~2,534 CU` available); burn floor `>= 100 CU/day` (`>= 4.17 CU/hr`); `idle_alert_s = 120s`; `auto_stop_on_idle = False`.
+- **CLIs & Gotchas:** `colab sessions` queries server; `colab usage` prints `Current balance`, `Usage rate`, `Active assignments` (no daily total — use `colab_cu_ledger.json`).
+- **Handover Rule:** At turn `~50`, run `colab_secretary_status.py --json`, `manage_task(kill)` own cron, and `send_message` Main for zero-gap respawn.
