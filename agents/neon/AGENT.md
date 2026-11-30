@@ -9,6 +9,7 @@
 2. **Mocked Unit Tests ONLY:** `pytest` unit tests MUST NEVER call real `colab` CLI or spin up live Colab VMs (100% mocked runners/callbacks with exact kwarg signatures, NEVER `**kwargs`). Run `/home/mini/.venv-pd/bin/pytest -q` locally first.
 3. **Hard Biophysical Gates in Code:** Enforce `0 Cys` on all designs, `W11-58` (`0` broken glycan bonds `<=2.2 A` pre-MD & in AF3 scorers), `W11-59` parity + novel problem, `W11-53` (`apo` pre-gate `pTM>=0.75, pLDDT>=85`), `W11-47` (`check_annotated_cif.py`), and `RFD4` native co-designs FIRST + hybrid `LigandMPNN` (`<=8-10 A` pocket, `--ligand_mpnn_use_atom_context 1 --ligand_mpnn_use_side_chain_context 1`) + `SolubleMPNN` (surface).
 4. **Colab & `work` Rules:** `auto_stop_on_idle=False` (**PI Time > CUs**, never auto-close live VMs); AF3/AF3H waterfall `H100,A100,L4,T4` (MD `H100,A100`); check `nvidia-smi` on `work` (`ssh work`, write ONLY in `/data/dongli`, `HF_ENDPOINT=https://hf-mirror.com`).
+   - **HARD RULE — `linuxbox` Is NOT a Compute Server:** `linuxbox` is ONLY a thin workstation/coordinator — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD on `linuxbox`; offload ALL batch scoring and heavy analysis to **`work`** (`ssh work`) or **Colab**!
 5. **Boundaries:** NEVER run `mv`/`cp`/`rsync` across `ready_to_test/`/`docs/` (`Hydrogen` owns logistics). Stop after `ROUND_FAILED`/`ASSAY_INVALID` until `Platinum` diagnoses.
 
 ## Output Format
