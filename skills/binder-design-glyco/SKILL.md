@@ -41,7 +41,7 @@ description: >-
 - [ ] **Strict Buffer Rules (`Ca2+` & Boronate):** Purify/assay Single `Ca2+` binders (`Ni-IMAC + SUMO-His + Ulp1`) in **`20 mM HEPES/MOPS pH 7.4 + 150 mM NaCl + 0.5–2 mM CaCl2`**. Enforce **NO PBS/phosphate** (`Ca3(PO4)2` precipitates), **NO EDTA** / **EDTA-free** protease inhibitors, **NO Tris/glycerol** in sugar/boronate assays, and run a **1-tube LPS-free target `+ 2 mM CaCl2` QC** first.
 
 ## 4. Top Glyco-Binder Mistakes Never to Repeat
-*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 6 — `S2-01..04`, `S2-09..11`, `W10-03`, `W10-06`, `W11-05`, `W11-08`, `W11-11`, `W11-14`, `W11-15`, `W11-17`, `W11-18`, `W11-20`, `W11-23`, `W11-24`, `W11-30`, `W11-31`, `W11-32`, `W11-36`, `W11-37`, `W11-42`, `W11-43`, `W11-44`, `W11-47`, `W11-49`, `W11-50`, `W11-51`, `W11-56`, `W11-57`, `W11-58`)*
+*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 6 — `S2-01..04`, `S2-09..11`, `W10-03`, `W10-06`, `W11-05`, `W11-08`, `W11-11`, `W11-14`, `W11-15`, `W11-17`, `W11-18`, `W11-20`, `W11-23`, `W11-24`, `W11-30`, `W11-31`, `W11-32`, `W11-36`, `W11-37`, `W11-42`, `W11-43`, `W11-44`, `W11-47`, `W11-49`, `W11-50`, `W11-51`, `W11-56`, `W11-57`, `W11-58`, `W11-59`)*
 - [ ] Never design detached free-sugar pockets (`180–1,113` enzyme clashes) or bury whole branched glycans (`0` BUNS violated).
 - [ ] Never scope `ch_pi` to one branch (`H/K/N`) or starve Trp via BLOSUM62 (`W:+2.8, Y:+2.0` required).
 - [ ] Never run `SolubleMPNN` on glycan/`Ca2+` pockets or unconstrained metal diffusion (`1AFB`/`1KZA` motif + `apo -Ca2+ pLDDT >= 88`).
