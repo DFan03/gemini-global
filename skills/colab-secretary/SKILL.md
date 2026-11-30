@@ -12,7 +12,7 @@ description: >-
 This skill delegates directly to the packed agent directory **`~/.gemini/agents/colab-secretary/`** (zero duplicated instructions):
 
 1. Read `~/.gemini/agents/colab-secretary/AGENT.md` and `~/.gemini/agents/colab-secretary/memory.md` first.
-2. Enforce **Expand-First, Upgrade-Only-At-Cap**: allocate additional concurrent VMs up to the real dynamic account limit whenever queued work exists; ONLY drain/upgrade lowest-tier VMs after hitting the per-user concurrent-session cap while below `400 CU/day` (`16.67 CU/hr`).
+2. Enforce **Expand-First, Upgrade-Only-At-Cap** & **ZERO `H100` anywhere (waste of CU)**: flagship **`G4` (`RTX PRO 6000 Blackwell`, `sm_120` OpenMM `>=8.4` + CUDA `12.8+/13`)**; MD & high-priority AF3 waterfall **`G4 -> A100 -> L4`** (no `T4`); sweet-spot cap=5 target **`1× G4/A100 + 4× L4`** with unconditional `T4` replacement and opportunistic `G4`-only upgrade whenever `G4` stock opens.
 3. Run the status & daily CU ledger probe via:
    ```bash
    python3 ~/.gemini/agents/colab-secretary/scripts/colab_secretary_status.py --json
