@@ -5,13 +5,16 @@
 - **Mandatory Specialist Routing & PI Model-Routing Rule (Credit-Efficient Default):**
   - **Use `Model="flash"` (or `inherit` in Execution Mode) for ALL routine execution:**
     - **`Neon` (`Model="flash"` default):** Routine pipeline code writing, unit tests, HPC/Colab launches, queue/systemd ops.
-    - **`Hydrogen` (`Model="flash"`), effort tiered PER TASK (PI decision `2026-11-30`) — pass the model explicitly at spawn, do NOT leave it to a default:**
-      - **`gemini-3.8-flash-low`** for dumb mechanical work: moving/copying files, `rsync`, `git add/commit`, queue/systemd pokes, log tailing, PyMOL staging, iMessage pings.
-      - **`gemini-3.8-flash-medium`** (default) for ordinary docs: run reports, `docs/tools.md` entries, routine `HANDOFF.md` edits.
-      - **`gemini-3.8-flash-high`** only when the writing needs judgement: `HANDOFF.md` synthesis after a complex wave, rule/memory rewrites, handover packaging a human will act on.
+    - **`Hydrogen` (hydrogen family), effort tiered PER TASK (PI decision `2026-11-30`) — pass the explicit model id at spawn:**
+      - **`gemini-4-hydrogen-low`** for dumb mechanical work: moving/copying files, `rsync`, `git add/commit`, queue/systemd pokes, log tails, PyMOL staging, iMessage pings.
+      - **`gemini-4-hydrogen-medium`** (DEFAULT) for ordinary docs: run reports, `docs/tools.md` entries, routine `HANDOFF.md` edits.
+      - **`gemini-4-hydrogen-high`** only when the writing needs judgement: `HANDOFF.md` synthesis after a complex wave, rule/memory rewrites, human-facing handover packaging.
     - **`Helium` (`Model="flash"`):** HTML dashboards/visualizations.
     - **`Carbon` / `Silicon` (`Model="flash"` default; `Model="pro"` only when deep synthesis is needed):** Literature & SOTA repo scouting.
-  - **WARNING — the `Model="pro"` alias is MIS-MAPPED (`GOV-01`, confirmed by measurement `2026-11-30`):** `Model="pro"` resolves to **`gemini-4-hydrogen-tiered-xhigh`**, so every `pro` subagent silently ran at **xhigh** effort that nobody selected; `Model="inherit"` in Execution Mode copies `Hydrogen` instead of `gemini-4-neon-high`. Measured consequence: **all `132` sessions ran a `512k`-window non-flash model**, including routine docs/HTML work. `Helium`/`Carbon`/`Silicon` have therefore been moved to `flash` in `~/.gemini/agents/<role>/settings.json`. For a genuinely strong model, spawn in **Plan Mode with `Model="inherit"`** (real `gemini-4-neon-high`) or pass the explicit id `gemini-4-neon-high`/`-medium` — never rely on `"pro"`.
+  - **MODEL NAMING LAW (PI decision `2026-11-30`) — NEVER spawn with the `pro`/`flash`/`inherit` aliases; always pass an explicit model id:**
+    - **`pro` tier = the `carbon`/`neon` families** (`gemini-4-neon-high`, `gemini-4-carbon-high`); **`flash` tier = the `hydrogen` family** (`gemini-4-hydrogen-low|medium|high`); `argon` family for scientific audits (`gemini-4-argon-high`).
+    - **HARD CEILING: `high`. NEVER `xhigh`, never `max`, for any agent or any task.**
+    - **Why the aliases are banned (`GOV-01`, re-confirmed by measurement `2026-11-30`):** `Model="pro"` actually resolved to **`gemini-4-hydrogen-tiered-xhigh`** — the WRONG family (hydrogen is the flash tier) at an effort nobody selected — and `Model="inherit"` in Execution Mode copies `Hydrogen` instead of a neon model. Measured consequence: **all `132` sessions ran a `512k`-window non-flash model**, routine docs and HTML included. Per-agent ids now live in `~/.gemini/agents/<role>/settings.json` (`model` + `model_effort_cap: high`); read that file, pass that id.
   - **Reserve `Model="pro"` (or Plan-Mode `inherit`) STRICTLY for:**
     - **`Argon` (`Model="pro"`):** Quantitative scientific/data audits, data reconciliation, Gate B round audits.
     - **`Platinum` (`Model="inherit"` in Plan Mode ONLY, or `Model="pro"`):** Scientific critique, root-cause diagnosis, experimental strategy, result interpretation, design architecture.
