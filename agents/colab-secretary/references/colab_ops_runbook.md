@@ -1,6 +1,6 @@
 # Colab Operations Runbook (Verified Source of Truth)
 
-**Last verified:** 2026-11-30T07:55Z UTC | **Zero secrets/tokens/API keys allowed in this file.**
+**Last verified:** 2026-11-30T08:13Z UTC | **Zero secrets/tokens/API keys allowed in this file.**
 
 ---
 
@@ -19,7 +19,7 @@
 
 | Accelerator | Arch / VRAM / HBM | Rate (`CU/hr`) | Verified MD Speed & Cost | Verified AF3 / AF3H Speed & Scope | Policy & Exclusions |
 |---|---|---:|---|---|---|
-| **`G4`** (`RTX PRO 6000 Blackwell`) | `sm_120`, `95.59 GB` | `~11.20` | `1,388.39 ns/day` (`4 fs`) / `779.66 ns/day` (`2 fs`) on `46.5k` TIP3P; `~330–380 ns/day` est. on `~200k` OPC `3 fs` (`~3.5h` for `50 ns`) | **EXCLUDED** from AF3 `3.0.1` (`jaxlib==0.4.34` + `jax-triton==0.2.0` abort on `sm_120`) | **MD-ONLY flagship.** Never auto-stop; exclude from AF3 in `colab_pool_manager.py`. |
+| **`G4`** (`RTX PRO 6000 Blackwell`) | `sm_120`, `95.59 GB` | `~11.20` | `1,388.39 ns/day` (`4 fs`) / `779.66 ns/day` (`2 fs`) on `46.5k` TIP3P; **`276.2–285 ns/day`** measured on `202,219`-atom OPC `3.0 fs` HMR (`~4.3h` for `50 ns`, `OpenMM 8.6.1`) | **EXCLUDED** from AF3 `3.0.1` (`jaxlib==0.4.34` + `jax-triton==0.2.0` abort on `sm_120`) | **MD-ONLY flagship.** Never auto-stop; exclude from AF3 in `colab_pool_manager.py`. |
 | **`A100`** | Ampere `sm_80`, `40 GB` | `8.16` | `~93–97 ns/day` (`~197k` OPC `3 fs` `work` ref -> `~12–13h` for `50 ns`) | `~33.5 s/step` (`AF3H`, `~350` tok); handles giant `full994` (`40 GB+`) AF3 cleanly | MD #2 & giant-AF3 flagship. |
 | **`L4`** | Ada `AD104`, `22.49 GB` | `2.33` | `73.71 ns/day` (`197k` OPC `3 fs` = **`1.32 ns/CU`**, `~16h` for `50 ns`) | `~61–67 s/step` (`AF3H`, `~356–449` tok); best CU efficiency for non-giant AF3 | Best overall `ns/CU` & `AF3/CU`. Excluded from giant `full994` (`40 GB+`) AF3 jobs. |
 | **`T4`** | Turing `sm_75`, `15.0 GB` | `1.24` | `27.68 ns/day` (`0.93 ns/CU`) | Very slow (`3.5h+` `AF3H`); requires CC `7.x` XLA flags | **Always replace** (`T4 -> G4/L4/A100`) when `pending > 0`. |
