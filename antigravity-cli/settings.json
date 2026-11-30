@@ -1,5 +1,5 @@
 {
-  "model": "gemini-4-neon-high",
+  "model": "Gemini 4 Neon (Medium)",
   "permissions": {
     "allow": [
       "command(bash scripts/sync_to_server.sh)",
