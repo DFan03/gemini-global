@@ -16,6 +16,7 @@
     - **MANDATORY:** ALWAYS pass **`Model="pro"` explicitly** for **`Neon`**, **`Argon`**, **`Carbon`**, **`Silicon`**, and **`Helium`**. Only **`Hydrogen`** uses `Model="flash"`. **`Platinum`** uses `Model="inherit"` ONLY inside Plan Mode (never in Execution Mode).
     - Never keep or message any `neon-coder`/`argon-*`/`carbon-*` instance that was accidentally spawned with `Model="inherit"` in Execution Mode — kill it immediately and re-spawn with `Model="pro"`.
 - **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
+- **Per-Agent Packed Directory Rule (Token & Speed Optimization):** Each specialist has a self-contained packed directory under `~/.gemini/agents/<role>/` (`platinum`, `carbon`, `silicon`, `argon`, `neon`, `hydrogen`, `helium`, `colab-secretary`) containing `AGENT.md`, `settings.json`, and `memory.md`. When briefing or spawning any specialist, Main MUST instruct it to read **ONLY its own `~/.gemini/agents/<role>/`** directory first (avoiding full-tree scanning).
 
 # Global Binder Design Skills Hierarchy & Living Lessons Rule (HARD RULE — NEVER VIOLATE)
 
