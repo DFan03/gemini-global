@@ -4,6 +4,8 @@
 *secret*
 !skills/colab-secretary/
 !skills/colab-secretary/**
+!agents/colab-secretary/
+!agents/colab-secretary/**
 *token*
 .DS_Store
 __pycache__/
