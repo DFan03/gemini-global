@@ -1,14 +1,14 @@
-# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `91` Incidents)
+# Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `95` Incidents)
 
-Organized failure-mode lookup covering all **`91`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
+Organized failure-mode lookup covering all **`95`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
 
 ## Bucket 1 — Target Cropping, Cut Scars & Hinges
-*Incidents: `S1-03`, `S1-06`, `S2-06`, `S2-09`, `W10-06`, `W10-07`, `W10-09`, `W10-10`, `W10-11`, `W10-14`, `W10-15`, `W11-01`, `W11-06`, `W11-42`, `W11-52`*
+*Incidents: `S1-03`, `S1-06`, `S2-06`, `S2-09`, `W10-06`, `W10-07`, `W10-09`, `W10-10`, `W10-11`, `W10-14`, `W10-15`, `W11-01`, `W11-06`, `W11-42`, `W11-52`, `W11-60`*
 - **Never** use a raw cut domain exposing `>= 3` buried hydrophobic residues or `ΔHyd_SASA > 250 Å²` (`W11-01`, `411..726` `<411` cut exposed `21` buried CTLD res/`7` hyd; `W11-52`, `549..632` `Sushi 4` cut scar + unpaired `C615` recurrence #3) **-> Always** audit `< 5 Å` cut contacts + `ΔHyd_SASA`, switch to intact disulfide-paired mitigated targets (`sushi4_5_549_726_8ser` with `100%`-masked MSA), enforce hard code preflight `assert_target_cut_scar_clean`, and decouple `target_crop_range` from rigid domain alignment (`[549,614]`) (`W11-01`, `W11-52`).
 - **Never** infer fold-class bans (e.g., `REQUIRE_ALL_BETA=1`, Wave 3 `0/70`) from cropped-target drift **`-> Always`** run dead `-ctl` (`r5_ctl`, `GB1`) + MSA audit + intact target + `tmol 0.2.0` forensics first (`W10-10`, `W10-11`, `W11-01`).
-- **Never** cut across an inter-domain disulfide (`C727–C860`), omit disordered loops from exclusion (`630..669`), omit flanking steric walls inside `R_void <= 28 Å`, or AF3-template a hinged interface (`LCCL<->Sushi4` `15.30 Å`) **`-> Always`** verify `0` unpaired Cys (`SG–SG < 3.0 Å`), run a `30–60 s` Step-0 apo AF3 rigidity gate, and exclude verified disordered loops from rigid-apo clash (`W10-09`, `W10-14`).
+- **Never** cut across an inter-domain disulfide (`C727–C860`), omit disordered loops from exclusion (`630..669`), exclude only `(549, 669)` in `load_full_bare_steric_map` (`W11-60`: leaving `Sushi 5` in `fb_map` created `440`-atom phantom clashes under minor hinge flexing), omit flanking steric walls inside `R_void <= 28 Å`, or AF3-template a hinged interface (`LCCL<->Sushi4` `15.30 Å`) **`-> Always`** verify `0` unpaired Cys (`SG–SG < 3.0 Å`), run a `30–60 s` Step-0 apo AF3 rigidity gate, exclude verified disordered loops from rigid-apo clash, and exclude the **full AF3 target crop `(549, 726)` (`Sushi 4+5`)** in `load_full_bare_steric_map` (`W10-09`, `W10-14`, `W11-60`).
 - **Never** use backbone-only `inert_ser` steric walls in RFD4 (`0/12` vs `8/12` `real_seq`, `p=0.00135`), launch diffusion with unvetted motif placements (`W11-42`: `armM` `QDEND` placed `0.71 Å` inside `Sushi 3`, `32/32` `FullBare` collisions vs `armL` `9.32 Å`), or target polar-only convex patches (`0.5%` hyd `Cavity 1`, `1,068 Å²` ceiling) **`-> Always`** use `real_seq`, audit Shrake-Rupley SASA (`>= 1,100 Å²` capacity), and veto candidate motif/seed placements against `FullBareStericMap` + `2-min` Step-0 AF3 BEFORE diffusion (`W10-06`, `W10-07`, `W11-06`, `W11-42`).
 - **Never** rely on `411..726` truncated `CTLD` hinge artifacts (`13–18.6 Å`) or include decoy flanking tails (`arm1` `209/223` off-site) **`-> Always`** validate fusion/domain engagement directly on intact full-length protein (`S1-03`, `S1-06`, `W10-15`).
 
