@@ -5,9 +5,13 @@
 - **Mandatory Specialist Routing & PI Model-Routing Rule (Credit-Efficient Default):**
   - **Use `Model="flash"` (or `inherit` in Execution Mode) for ALL routine execution:**
     - **`Neon` (`Model="flash"` default):** Routine pipeline code writing, unit tests, HPC/Colab launches, queue/systemd ops.
-    - **`Hydrogen` (`Model="flash"`):** Docs, `HANDOFF.md`, memory/rule updates, file moving, `rsync`, PyMOL/text delivery, git commits, and `30-min` monitoring.
+    - **`Hydrogen` (`Model="flash"`), effort tiered PER TASK (PI decision `2026-11-30`) — pass the model explicitly at spawn, do NOT leave it to a default:**
+      - **`gemini-3.8-flash-low`** for dumb mechanical work: moving/copying files, `rsync`, `git add/commit`, queue/systemd pokes, log tailing, PyMOL staging, iMessage pings.
+      - **`gemini-3.8-flash-medium`** (default) for ordinary docs: run reports, `docs/tools.md` entries, routine `HANDOFF.md` edits.
+      - **`gemini-3.8-flash-high`** only when the writing needs judgement: `HANDOFF.md` synthesis after a complex wave, rule/memory rewrites, handover packaging a human will act on.
     - **`Helium` (`Model="flash"`):** HTML dashboards/visualizations.
     - **`Carbon` / `Silicon` (`Model="flash"` default; `Model="pro"` only when deep synthesis is needed):** Literature & SOTA repo scouting.
+  - **WARNING — the `Model="pro"` alias is MIS-MAPPED (`GOV-01`, confirmed by measurement `2026-11-30`):** `Model="pro"` resolves to **`gemini-4-hydrogen-tiered-xhigh`**, so every `pro` subagent silently ran at **xhigh** effort that nobody selected; `Model="inherit"` in Execution Mode copies `Hydrogen` instead of `gemini-4-neon-high`. Measured consequence: **all `132` sessions ran a `512k`-window non-flash model**, including routine docs/HTML work. `Helium`/`Carbon`/`Silicon` have therefore been moved to `flash` in `~/.gemini/agents/<role>/settings.json`. For a genuinely strong model, spawn in **Plan Mode with `Model="inherit"`** (real `gemini-4-neon-high`) or pass the explicit id `gemini-4-neon-high`/`-medium` — never rely on `"pro"`.
   - **Reserve `Model="pro"` (or Plan-Mode `inherit`) STRICTLY for:**
     - **`Argon` (`Model="pro"`):** Quantitative scientific/data audits, data reconciliation, Gate B round audits.
     - **`Platinum` (`Model="inherit"` in Plan Mode ONLY, or `Model="pro"`):** Scientific critique, root-cause diagnosis, experimental strategy, result interpretation, design architecture.

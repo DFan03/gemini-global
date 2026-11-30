@@ -11,6 +11,6 @@
     "go colab",
     "burn colab",
     "active Colab sprint",
-    "Colab VM polling and CU floor enforcement"
+    "Colab VM status polling (daemon-owned; do not wake Main)"
   ]
 }

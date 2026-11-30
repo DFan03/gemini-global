@@ -1,7 +1,7 @@
 {
   "name": "silicon",
   "typeName": "research",
-  "model": "pro",
+  "model": "flash",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
