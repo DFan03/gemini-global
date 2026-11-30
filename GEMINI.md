@@ -12,7 +12,7 @@
     - **`Helium` (`Model="flash"`):** HTML dashboards/visualizations.
     - **`Carbon` / `Silicon` (`Model="flash"` default; `Model="pro"` only when deep synthesis is needed):** Literature & SOTA repo scouting.
   - **MODEL NAMING LAW (PI decision `2026-11-30`) — NEVER spawn with the `pro`/`flash`/`inherit` aliases; always pass an explicit model id:**
-    - **`pro` tier = the `carbon`/`neon` families** (`gemini-4-neon-high`, `gemini-4-carbon-high`); **`flash` tier = the `hydrogen` family** (`gemini-4-hydrogen-low|medium|high`); `argon` family for scientific audits (`gemini-4-argon-high`).
+    - **`pro` tier = the `carbon`/`neon` families** (`gemini-4-neon-high`, `gemini-4-carbon-high`); **`flash` tier = the `hydrogen` family** (`gemini-4-hydrogen-low|medium|high`). **Scientific audits (`Argon`) run on `gemini-4-carbon-high`** (or `gemini-4-neon-high`) — NOT the `argon` model family.
     - **HARD CEILING: `high`. NEVER `xhigh`, never `max`, for any agent or any task.**
     - **Why the aliases are banned (`GOV-01`, re-confirmed by measurement `2026-11-30`):** `Model="pro"` actually resolved to **`gemini-4-hydrogen-tiered-xhigh`** — the WRONG family (hydrogen is the flash tier) at an effort nobody selected — and `Model="inherit"` in Execution Mode copies `Hydrogen` instead of a neon model. Measured consequence: **all `132` sessions ran a `512k`-window non-flash model**, routine docs and HTML included. Per-agent ids now live in `~/.gemini/agents/<role>/settings.json` (`model` + `model_effort_cap: high`); read that file, pass that id.
   - **Reserve `Model="pro"` (or Plan-Mode `inherit`) STRICTLY for:**
