@@ -24,8 +24,8 @@ DEFAULT_REPO_ROOT = Path("/home/mini/protein-design")
 DEFAULT_REPO_LEDGER = DEFAULT_REPO_ROOT / "glyco_binders" / "logs" / "colab_cu_ledger.json"
 DEFAULT_FALLBACK_LEDGER = Path.home() / ".config" / "colab-cli" / "colab_cu_ledger.json"
 DEFAULT_POOL_STATUS = DEFAULT_REPO_ROOT / "glyco_binders" / "runs" / "colab_pool_queue" / "pool_status.json"
-DAILY_BURN_FLOOR_CU = 100.0
-MIN_HOURLY_RATE_FOR_FLOOR = DAILY_BURN_FLOOR_CU / 24.0  # ~4.17 CU/hr
+DAILY_BURN_FLOOR_CU = 400.0
+MIN_HOURLY_RATE_FOR_FLOOR = DAILY_BURN_FLOOR_CU / 24.0  # ~16.67 CU/hr
 
 
 def resolve_colab_bin(explicit: str | None = None) -> str:
@@ -247,7 +247,7 @@ def build_alerts(
                 {
                     "code": "BURN_FLOOR_LAG",
                     "severity": "medium",
-                    "message": f"Usage rate {rate:.2f} CU/hr (< {MIN_HOURLY_RATE_FOR_FLOOR:.2f} CU/hr for >=100 CU/day floor; burned today={burned} CU) while work exists.",
+                    "message": f"Usage rate {rate:.2f} CU/hr (< {MIN_HOURLY_RATE_FOR_FLOOR:.2f} CU/hr for >={DAILY_BURN_FLOOR_CU:.0f} CU/day floor; burned today={burned} CU) while work exists.",
                 }
             )
     else:
@@ -293,6 +293,8 @@ def collect_status(
     return {
         "timestamp_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_local": now_local.isoformat(timespec="seconds"),
+        "daily_floor_cu": DAILY_BURN_FLOOR_CU,
+        "min_hourly_rate_cu_hr": round(MIN_HOURLY_RATE_FOR_FLOOR, 4),
         "cu_burned_today": ledger.get("cu_burned_today"),
         "usage_rate_cu_hr": usage.get("usage_rate_cu_hr"),
         "balance_cu": usage.get("balance_cu"),

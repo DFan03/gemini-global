@@ -32,11 +32,11 @@ Written atomically by `colab_pool_manager.py` (default `/home/mini/protein-desig
 - `active_slots` & `inactive_slots`: per-slot `slot_name`, `state`, `gpu_tier`, `endpoint`, `current_job_id`, `idle_s`, `idle_needs_work`, `last_error`.
 
 ## 3. `colab_secretary_status.py --json` Output & Alerts
-Top-level fields: `timestamp_utc`, `timestamp_local`, `cu_burned_today`, `usage_rate_cu_hr`, `balance_cu`, `active_assignments`, `active_sessions`, `ledger`, `pool_status`, `alerts`.
+Top-level fields: `timestamp_utc`, `timestamp_local`, `daily_floor_cu`, `min_hourly_rate_cu_hr`, `cu_burned_today`, `usage_rate_cu_hr`, `balance_cu`, `active_assignments`, `active_sessions`, `ledger`, `pool_status`, `alerts`.
 Alert codes:
 - `IDLE_VM_NEEDS_WORK` (`high`): a live VM finished or sat empty `> 120s` — wake Main immediately to push next batch or backfill.
 - `OPEN_SLOTS_WITH_PENDING_WORK` (`medium`): `pending > 0` while `active_assignments < max_slots`.
-- `BURN_FLOOR_LAG` (`medium`): `usage_rate_cu_hr < 4.17` (`100 CU / 24h`) while queued/running work exists and `cu_burned_today < 100`.
+- `BURN_FLOOR_LAG` (`medium`): `usage_rate_cu_hr < 16.67` (`400 CU / 24h`) while queued/running work exists and `cu_burned_today < 400`.
 - `UNMANAGED_LIVE_SESSION` (`medium`): live Colab VM(s) active with no `pool_status.json` tracking them.
 - `COLAB_QUERY_ERROR` (`warn`): `colab sessions` or `colab usage` failed.
 

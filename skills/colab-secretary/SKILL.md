@@ -3,7 +3,7 @@ name: colab-secretary
 description: >-
   Always-on Colab GPU secretary (`Hydrogen-Colab-Secretary`, Model="flash") for
   "go colab", "burn colab", or any active Colab sprint. Polls live Colab VMs,
-  tracks daily CU burn toward the >=100 CU/day floor, prevents idle live VMs,
+  tracks daily CU burn toward the >=400 CU/day (16.67 CU/hr) floor, prevents idle live VMs,
   and enforces PI Time > CUs (never auto-close live VMs).
 ---
 
