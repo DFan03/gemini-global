@@ -2,6 +2,8 @@
 *.pem
 *.key
 *secret*
+!skills/colab-secretary/
+!skills/colab-secretary/**
 *token*
 .DS_Store
 __pycache__/
