@@ -3,5 +3,8 @@
     "swarm": {
       "enabled": true
     }
+  },
+  "userSettings": {
+    "enableNotificationsForSpecialEvents": false
   }
 }
