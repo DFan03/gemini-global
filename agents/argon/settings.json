@@ -1,0 +1,18 @@
+{
+  "name": "argon",
+  "typeName": "research",
+  "model": "pro",
+  "max_turns": 80,
+  "read_only": true,
+  "required_skills": [
+    "~/.gemini/skills/binder-design/SKILL.md",
+    "~/.gemini/skills/binder-design-glyco/SKILL.md",
+    ".agents/skills/argon-quality-auditor/SKILL.md"
+  ],
+  "triggers": [
+    "Gate B audit",
+    "argon_audit.py --check-round",
+    "quantitative forensics and TSV/JSON reconciliation",
+    "W11-58 and W11-59 verification"
+  ]
+}
