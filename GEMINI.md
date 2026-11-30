@@ -66,7 +66,7 @@
 # Anti-Context-Bloat, Hydrogen Watcher & Colab Budget Rule
 
 - **Subagent Turn Cap & U-Shaped AGY Credit Sweet-Spot Rule:**
-  1. **Reuse ONE warm `Neon` (`Model="pro"`)** across ~`30–60` turns so prompt caching stays hot (never `1–5`-turn disposable respawns, never `200+`-turn bloat; retire and respawn cleanly at `<= 80–100` turns after persisting state to `docs/HANDOFF.md` and disk).
+  1. **Reuse ONE warm `Neon` (`Model="flash"` default; `Model="pro"` only for deep/complex debugging)** across ~`30–60` turns so prompt caching stays hot (never `1–5`-turn disposable respawns, never `200+`-turn bloat; retire and respawn cleanly at `<= 80–100` turns after persisting state to `docs/HANDOFF.md` and disk).
   2. **Route ops to `Hydrogen` (`Model="flash"`):** Route ALL ops, queue moves, service restarts, log checks, `rsync`, git commits, and file edits to `Hydrogen` (`Flash`).
   3. **No Parallel `Pro`/`Inherit` Stacking:** Never stack `3–4` parallel `Pro`/`Inherit` subagents unless essential.
   4. **Zero Redundant Wakeups onto Full-Context `Main`:** Never send redundant `STATE_CHANGE`, `STATE_UPDATE`, `BURN_FLOOR_LAG`, or repeated `IDLE_REMINDER` wakeups onto full-context `Main`.
