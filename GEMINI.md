@@ -30,12 +30,19 @@
 - **Plain-English First (Zero Metric/Jargon Walls):** Unless the user explicitly asks for full technical details or raw numbers, **NEVER dump walls of metrics, scores, or jargon in chat**.
 - **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables (PyMOL `.pse` files + HTML illustrations synced to Mac), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
 
+# Login-Node Compute Discipline: linuxbox & Mac Are Login Nodes ONLY (HARD RULE — NEVER VIOLATE)
+
+- **Applies to ALL projects and ALL Antigravity (AGY) sessions:** Treat **both `linuxbox` and the `Mac`** strictly like the **login node of an HPC cluster**. Neither machine is intended to run compute workloads.
+- **Allowed on `linuxbox` and `Mac` (login-node tasks ONLY):** Interactive file reading/editing, git operations, quick lightweight checks/queries (a few seconds, low CPU), document/report exports when requested, thin orchestration, and submitting/monitoring remote jobs.
+- **STRICTLY FORBIDDEN on `linuxbox` and `Mac`:** NEVER run sustained CPU or GPU compute, batch scoring (`--score-only`, dataset/structure/trajectory sweeps), ML training or inference, MD/simulations, heavy compilation, multi-core loops, or any background script that pins CPU cores or runs sustained data processing. Even "CPU-only" scoring or post-processing loops MUST NOT run on `linuxbox` or `Mac`.
+- **Mandatory Offload:** Offload ALL compute, batch scoring, heavy analysis, and ML/MD workloads to dedicated compute servers (**`work`** via `ssh work`, HPC compute nodes, or **Colab**).
+- **Pre-Run Login-Node Gate:** Before running any script locally on `linuxbox` or `Mac`, ask *"Would an HPC sysadmin kill this on a login node?"* — if yes, offload it immediately instead of running it locally.
+
 # Multi-Machine Workspace & Sync Rules
 
 ## Machine Roles
-- **`linuxbox`** (`mini@linuxbox`, Ubuntu desktop): Primary workstation and **single source of truth** for all project repositories, project data, project settings, `.agents/` project skills/rules, `AGENTS.md`, `HANDOFF.md`, and project memories (e.g., `~/protein-design`).
-  - **HARD RULE — Login Nodes Only (`linuxbox` & `Mac` — NEVER for Compute):** Treat **both `linuxbox` and `Mac`** strictly as login/coordination nodes — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD locally on either `linuxbox` or `Mac`; run ALL compute exclusively on **`work`** (`ssh work`) or **Colab**!
-- **Mac** (`a000000`, macOS): Client/terminal workstation. Do **not** maintain or edit duplicate local copies of projects that live on `linuxbox`.
+- **`linuxbox`** (`mini@linuxbox`, Ubuntu desktop): Primary workstation/login node and **single source of truth** for all project repositories, project data, project settings, `.agents/` project skills/rules, `AGENTS.md`, `HANDOFF.md`, and project memories (e.g., `~/protein-design`). Login-node tasks ONLY — never run compute locally; offload ALL compute to **`work`** (`ssh work`), HPC compute nodes, or **Colab**.
+- **Mac** (`a000000`, macOS): Client/terminal login node. Do **not** maintain or edit duplicate local copies of projects that live on `linuxbox`, and never run compute workloads locally.
 
 ## Project-Specific Data, Settings, and Memories
 - All project-specific files, configs, scripts, data, and memories live **only on `linuxbox`** (for example, `~/protein-design`, `~/protein-design/AGENTS.md`, `~/protein-design/.agents/`).
