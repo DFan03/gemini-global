@@ -155,11 +155,6 @@ These are bookkeeping signposts, NOT post-mortems: no evidence or root cause is
 asserted here. If you need the basis of one of these IDs, say it is unwritten and
 ask the PI - do not reconstruct it.
 
-### Cited as law, but no ledger row defines it
-
-- `W11-56` - cited in rules/anti-patterns; post-mortem row still to be authored.
-- `W11-59` - cited in rules/anti-patterns; post-mortem row still to be authored.
-
 ### Has a ledger row, but sits in no anti-pattern bucket
 
 - `W11-54` - present above; needs a root-cause bucket in `anti_patterns.md` (bucket choice is a scientific judgement).
