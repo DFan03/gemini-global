@@ -66,6 +66,7 @@
   - **Active Colab Burn Floor:** Target **`>= 100 CU / day` minimum** active burn whenever parallelizable or exploratory work exists (`~2,534+ CU` available); **ZERO idle Colab slots** while queued runs remain (`2` active assignments max on this account).
   - **Parallel Screening & Multi-Option Discovery (`AF3`, `5-state`, `AF3H`):** Fan out aggressively across **ALL allocatable Colab VMs in parallel**, trying tiers top-to-bottom **`H100,A100,L4,T4`** with continuous allocation retry — never stall waiting for one GPU tier.
   - **Long Explicit-Solvent MD (`50–100 ns`):** Keep **`H100,A100`** retry order across parallel VMs back-to-back.
+  - **PI Time > CUs (NEVER Auto-Close Live VMs):** NEVER automatically terminate live Colab VMs between jobs (`auto_stop_on_idle=False`). Keep live VMs warm and continuously busy via `high -> normal -> backfill` priority queuing; if any live VM finishes and lacks queued work (`> 120s`), wake Main to push productive scientific backfill immediately (default when PI is away) and **only** shut down a VM if truly nothing remains in the near future — asking the PI before releasing slots when the PI is present.
 
 # Mandatory Adversarial Red-Team Rule (HARD RULE — NEVER VIOLATE)
 
