@@ -1,7 +1,7 @@
 {
   "name": "silicon",
   "typeName": "research",
-  "model": "flash",
+  "model": "gemini-4-hydrogen-high",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
@@ -12,5 +12,6 @@
     "GitHub repo and commit SHA audit",
     "docs/tool_dossiers compilation",
     "CLI/YAML/license/paper verification"
-  ]
+  ],
+  "model_effort_cap": "high"
 }

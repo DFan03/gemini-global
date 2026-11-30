@@ -1,7 +1,7 @@
 {
   "name": "argon",
   "typeName": "research",
-  "model": "pro",
+  "model": "gemini-4-argon-high",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
@@ -14,5 +14,6 @@
     "argon_audit.py --check-round",
     "quantitative forensics and TSV/JSON reconciliation",
     "W11-58 and W11-59 verification"
-  ]
+  ],
+  "model_effort_cap": "high"
 }

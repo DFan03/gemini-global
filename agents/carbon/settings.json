@@ -1,7 +1,7 @@
 {
   "name": "carbon",
   "typeName": "research",
-  "model": "flash",
+  "model": "gemini-4-hydrogen-high",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
@@ -14,5 +14,6 @@
     "PMC or arXiv or scihub full-text retrieval",
     "paper methods and SI extraction",
     "lit-kb verification"
-  ]
+  ],
+  "model_effort_cap": "high"
 }

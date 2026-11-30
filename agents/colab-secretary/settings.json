@@ -1,7 +1,7 @@
 {
   "name": "colab-secretary",
   "typeName": "hydrogen-docs",
-  "model": "flash",
+  "model": "gemini-4-hydrogen-low",
   "max_turns": 55,
   "read_only": false,
   "required_skills": [
@@ -12,5 +12,6 @@
     "burn colab",
     "active Colab sprint",
     "Colab VM status polling (daemon-owned; do not wake Main)"
-  ]
+  ],
+  "model_effort_cap": "high"
 }
