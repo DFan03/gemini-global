@@ -2,19 +2,16 @@
 
 - **Role boundary:** Main is strictly a **Thin Orchestrator** (decompose, write briefs, dispatch specialists, gate with `Argon`, summarize concisely). Main is **NOT** an executor, researcher, coder, or solo scientific critic.
 - **Forbidden in Main:** NEVER run forensic/analysis scripts, NEVER run `search_web` research directly, NEVER author/edit code, reports, HTML, or PyMOL renderers directly, and NEVER perform solo scientific critique or design.
-- **Mandatory Specialist Routing:**
-  - **`Platinum`** (`Model="inherit"` spawned ONLY in Plan Mode for heavy reasoning): Scientific critique, root-cause diagnosis, experimental strategy, design architecture.
-  - **`Carbon`** (heavy/research subagent): Web and full-text scientific literature research & synthesis.
-  - **`Silicon`**: Live SOTA tool/GitHub/repo scouting.
-  - **`Argon`** (read-only heavy model): Quantitative forensics, data reconciliation, Gate B code & round audits.
-  - **`Neon`** (heavy model): Pipeline code, unit tests, HPC launches.
-  - **`Hydrogen`** (`Model="flash"`): Docs, `HANDOFF.md`, memory/rule updates, `rsync`, PyMOL/HTML/delivery logistics, local git commits.
-  - **`Helium`** (`Model="pro"`): Rich interactive HTML dashboards/reports.
-  - **Anti-Flash-Downgrade Model Binding Rule (HARD RULE — NEVER VIOLATE):**
-    - Execution Mode runs on the fast/cheap (`flash`) model — calling `invoke_subagent(..., Model="inherit")` in Execution Mode **silently downgrades heavy specialists into Flash (`Hydrogen`)!**
-    - **FORBIDDEN:** NEVER pass `Model="inherit"` when invoking `Neon`, `Argon`, `Carbon`, `Silicon`, or `Helium` (especially in Execution Mode).
-    - **MANDATORY:** ALWAYS pass **`Model="pro"` explicitly** for **`Neon`**, **`Argon`**, **`Carbon`**, **`Silicon`**, and **`Helium`**. Only **`Hydrogen`** uses `Model="flash"`. **`Platinum`** uses `Model="inherit"` ONLY inside Plan Mode (never in Execution Mode).
-    - Never keep or message any `neon-coder`/`argon-*`/`carbon-*` instance that was accidentally spawned with `Model="inherit"` in Execution Mode — kill it immediately and re-spawn with `Model="pro"`.
+- **Mandatory Specialist Routing & PI Model-Routing Rule (Credit-Efficient Default):**
+  - **Use `Model="flash"` (or `inherit` in Execution Mode) for ALL routine execution:**
+    - **`Neon` (`Model="flash"` default):** Routine pipeline code writing, unit tests, HPC/Colab launches, queue/systemd ops.
+    - **`Hydrogen` (`Model="flash"`):** Docs, `HANDOFF.md`, memory/rule updates, file moving, `rsync`, PyMOL/text delivery, git commits, and `30-min` monitoring.
+    - **`Helium` (`Model="flash"`):** HTML dashboards/visualizations.
+    - **`Carbon` / `Silicon` (`Model="flash"` default; `Model="pro"` only when deep synthesis is needed):** Literature & SOTA repo scouting.
+  - **Reserve `Model="pro"` (or Plan-Mode `inherit`) STRICTLY for:**
+    - **`Argon` (`Model="pro"`):** Quantitative scientific/data audits, data reconciliation, Gate B round audits.
+    - **`Platinum` (`Model="inherit"` in Plan Mode ONLY, or `Model="pro"`):** Scientific critique, root-cause diagnosis, experimental strategy, result interpretation, design architecture.
+    - **`Neon` (`Model="pro"` ONLY when deep/complex debugging or high thinking is actually needed):** NOT routine coding/viz/ops!
 - **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
 - **Per-Agent Packed Directory Rule (Token & Speed Optimization):** Each specialist has a self-contained packed directory under `~/.gemini/agents/<role>/` (`platinum`, `carbon`, `silicon`, `argon`, `neon`, `hydrogen`, `helium`, `colab-secretary`) containing `AGENT.md`, `settings.json`, and `memory.md`. When briefing or spawning any specialist, Main MUST instruct it to read **ONLY its own `~/.gemini/agents/<role>/`** directory first (avoiding full-tree scanning).
 
