@@ -23,11 +23,11 @@ Keyed by local calendar date `YYYY-MM-DD`:
 - `cu_burned_today = round(max(0.0, start_balance_cu - last_balance_cu), 2)`.
 - Both `colab_secretary_status.py` and `colab_pool_manager.py` share this exact file schema compatibly.
 
-## 2. Optional Pool Manager Status (`pool_status.json`)
-Written atomically by `colab_pool_manager.py` (default `/home/mini/protein-design/glyco_binders/runs/colab_pool_queue/pool_status.json`, passed via `--pool-status-json`):
+## 2. Optional Pool Manager Status (`colab_pool_status.json` / `pool_status.json`)
+Written atomically by `colab_pool_manager.py` (default `/home/mini/protein-design/glyco_binders/logs/colab_pool_status.json`, fallback `glyco_binders/runs/colab_pool_queue/pool_status.json`, passed via `--pool-status-json`):
 - `updated_utc`, `daemon_pid`, `keep_alive` (`true` when `auto_stop_on_idle=false`), `auto_stop_on_idle`, `idle_alert_sec` (`120.0`).
 - `idle_needs_work` (bool) & `needs_work_slots` (list of live slots sitting empty `> 120s`).
-- `max_slots`, `gpu_priority` (`["H100", "A100", "L4", "T4"]`), `md_gpu_priority` (`["H100", "A100"]`).
+- `max_slots`, `gpu_priority` (`["G4", "L4", "A100"]`), `md_gpu_priority` (`["G4", "A100", "L4"]`), `alloc_gpu_tiers` (`["G4", "L4", "A100"]`; ZERO `H100`, ZERO long-term `T4`). Legacy logs mentioning `"H100"` with count `0` remain parse-compatible.
 - `queue_counts`: `pending`, `running`, `done`, `failed`, `pending_by_priority` (`high`, `normal`, `backfill`), `pending_by_type` (`af3_validate`, `af3h`, `md`).
 - `active_slots` & `inactive_slots`: per-slot `slot_name`, `state`, `gpu_tier`, `endpoint`, `current_job_id`, `idle_s`, `idle_needs_work`, `last_error`.
 

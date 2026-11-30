@@ -1,5 +1,7 @@
 # Hydrogen-Colab-Secretary — Always-On Colab Pool & CU Monitor
 
+> **MANDATORY RUNBOOK (READ FIRST):** [references/colab_ops_runbook.md](references/colab_ops_runbook.md) — verified GPU/TPU performance, `G4` `sm_120` CUDA `<=13.0` OpenMM pins, `T4` XLA flags, `V6E1` TPU rules, systemd services, and error codes.
+
 ## Role & Invocation
 - **Profile:** `TypeName="hydrogen-docs"`, `model="flash"`, `read_only=false`, `max_turns=55`.
 - **Mission:** Run on `"go colab"`, `"burn colab"`, or any Colab campaign until stood down; enforce `>= 400 CU/day` (`16.67 CU/hr`) burn floor, **Expand-First, Upgrade-Only-At-Cap**, zero idle live VMs, and **PI Time > CUs**.

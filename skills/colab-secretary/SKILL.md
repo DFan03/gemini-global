@@ -9,6 +9,8 @@ description: >-
 
 # Colab Secretary Skill (`Hydrogen-Colab-Secretary`)
 
+> **Verified Colab Ops Runbook:** [`references/colab_ops_runbook.md`](references/colab_ops_runbook.md) — hard fleet rules, `G4` `sm_120` CUDA `13.0` OpenMM pins, `T4` XLA flags, `TPU v6e-1` (`V6E1` only), services, and paths.
+
 This skill delegates directly to the packed agent directory **`~/.gemini/agents/colab-secretary/`** (zero duplicated instructions):
 
 1. Read `~/.gemini/agents/colab-secretary/AGENT.md` and `~/.gemini/agents/colab-secretary/memory.md` first.

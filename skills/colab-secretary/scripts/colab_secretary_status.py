@@ -23,7 +23,8 @@ from typing import Any
 DEFAULT_REPO_ROOT = Path("/home/mini/protein-design")
 DEFAULT_REPO_LEDGER = DEFAULT_REPO_ROOT / "glyco_binders" / "logs" / "colab_cu_ledger.json"
 DEFAULT_FALLBACK_LEDGER = Path.home() / ".config" / "colab-cli" / "colab_cu_ledger.json"
-DEFAULT_POOL_STATUS = DEFAULT_REPO_ROOT / "glyco_binders" / "runs" / "colab_pool_queue" / "pool_status.json"
+DEFAULT_POOL_STATUS = DEFAULT_REPO_ROOT / "glyco_binders" / "logs" / "colab_pool_status.json"
+DEFAULT_LEGACY_POOL_STATUS = DEFAULT_REPO_ROOT / "glyco_binders" / "runs" / "colab_pool_queue" / "pool_status.json"
 DAILY_BURN_FLOOR_CU = 400.0
 MIN_HOURLY_RATE_FOR_FLOOR = DAILY_BURN_FLOOR_CU / 24.0  # ~16.67 CU/hr
 
@@ -233,7 +234,7 @@ def build_alerts(
                 {
                     "code": "OPEN_SLOTS_WITH_PENDING_WORK",
                     "severity": "medium",
-                    "message": f"{pending} pending job(s) in queue with only {active_assignments}/{max_slots} Colab slots active; ensure H100->A100->L4->T4 allocation retries run.",
+                    "message": f"{pending} pending job(s) in queue with only {active_assignments}/{max_slots} Colab slots active; ensure G4->A100->L4 (zero H100) allocation retries run.",
                 }
             )
 
@@ -315,8 +316,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--pool-status-json",
         type=Path,
-        default=DEFAULT_POOL_STATUS if DEFAULT_POOL_STATUS.exists() else None,
-        help="Optional path to colab_pool_manager.py pool_status.json.",
+        default=(
+            DEFAULT_POOL_STATUS
+            if DEFAULT_POOL_STATUS.exists()
+            else (DEFAULT_LEGACY_POOL_STATUS if DEFAULT_LEGACY_POOL_STATUS.exists() else None)
+        ),
+        help="Optional path to colab_pool_manager.py colab_pool_status.json / pool_status.json.",
     )
     args = parser.parse_args(argv)
 

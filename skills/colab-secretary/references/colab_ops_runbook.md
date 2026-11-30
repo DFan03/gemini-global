@@ -1,0 +1,73 @@
+# Colab Operations Runbook (Verified Source of Truth)
+
+**Last verified:** 2026-11-30T07:55Z UTC | **Zero secrets/tokens/API keys allowed in this file.**
+
+---
+
+## 1. Hard Fleet Rules (Never Violate)
+
+- **ZERO `H100` anywhere:** Waste of CU (`0/66` allocated anyway). Never include `H100` in priority or alloc lists.
+- **ZERO `TPU v5e-1` (`V5E1`):** Gives no real gain. Retry **`V6E1` (`TPU v6e-1`) ONLY**.
+- **ZERO `T4` kept long-term:** Unconditionally replace `T4 -> G4/L4/A100` whenever `pending > 0`.
+- **NO `L40S` on Colab:** Does not exist (`eligibleGpus = ["H100", "G4", "A100", "L4", "T4"]`).
+- **NO biomolecular MD on TPU:** OpenMM/GROMACS/AMBER lack TPU backends; run MD strictly on `G4 -> A100 -> L4` (NEVER `T4`).
+- **Target Fleet Shape (`at cap`):** `1× G4/A100 + 4× L4` (`17.48–20.52 CU/hr`), enforcing **`>= 400 CU/day` (`16.67 CU/hr`)** burn floor, **Expand-First, Upgrade-Only-At-Cap**, opportunistic `G4`-only upgrades when stock opens, and **`PI Time > CUs`** (`--keep-vms-on-exit`, `auto_stop_on_idle=False` — NEVER auto-close live VMs, especially rare `G4`!).
+
+---
+
+## 2. Verified Hardware Performance, VRAM & CU/hr Table
+
+| Accelerator | Arch / VRAM / HBM | Rate (`CU/hr`) | Verified MD Speed & Cost | Verified AF3 / AF3H Speed & Scope | Policy & Exclusions |
+|---|---|---:|---|---|---|
+| **`G4`** (`RTX PRO 6000 Blackwell`) | `sm_120`, `95.59 GB` | `~11.20` | `1,388.39 ns/day` (`4 fs`) / `779.66 ns/day` (`2 fs`) on `46.5k` TIP3P; `~330–380 ns/day` est. on `~200k` OPC `3 fs` (`~3.5h` for `50 ns`) | **EXCLUDED** from AF3 `3.0.1` (`jaxlib==0.4.34` + `jax-triton==0.2.0` abort on `sm_120`) | **MD-ONLY flagship.** Never auto-stop; exclude from AF3 in `colab_pool_manager.py`. |
+| **`A100`** | Ampere `sm_80`, `40 GB` | `8.16` | `~93–97 ns/day` (`~197k` OPC `3 fs` `work` ref -> `~12–13h` for `50 ns`) | `~33.5 s/step` (`AF3H`, `~350` tok); handles giant `full994` (`40 GB+`) AF3 cleanly | MD #2 & giant-AF3 flagship. |
+| **`L4`** | Ada `AD104`, `22.49 GB` | `2.33` | `73.71 ns/day` (`197k` OPC `3 fs` = **`1.32 ns/CU`**, `~16h` for `50 ns`) | `~61–67 s/step` (`AF3H`, `~356–449` tok); best CU efficiency for non-giant AF3 | Best overall `ns/CU` & `AF3/CU`. Excluded from giant `full994` (`40 GB+`) AF3 jobs. |
+| **`T4`** | Turing `sm_75`, `15.0 GB` | `1.24` | `27.68 ns/day` (`0.93 ns/CU`) | Very slow (`3.5h+` `AF3H`); requires CC `7.x` XLA flags | **Always replace** (`T4 -> G4/L4/A100`) when `pending > 0`. |
+| **`TPU v6e-1`** (`V6E1`) | `32 GB` HBM | TPU | **FORBIDDEN** for MD (no OpenMM/GROMACS/AMBER TPU backend) | Dedicated non-blocking retry/runner (`wave15-tpu-v6e1.service`, every `300s`) for `AF3H` (`<= 1536` tok) | **`V6E1` ONLY** (never `V5E1`). Isolated queue `tpu_running/`. |
+
+---
+
+## 3. Exact Per-Hardware Software & Tool Recipes
+
+### `G4` (`sm_120` Blackwell) OpenMM & AF3 Exclusion
+- **OpenMM Setup (`colab_md_worker.py`):** Colab host driver (`580.82.07`) caps at **CUDA `13.0`**. NEVER install unbounded CUDA (`13.5.x` throws `CUDA_ERROR_UNSUPPORTED_PTX_VERSION (222)`).
+  - Conda-forge pins: **`openmm>=8.4`** (`8.6.1`) + **`cuda-version>=12.8,<13.1`** (`pdbfixer`, `scipy`, `numpy`, `pip`).
+  - Pip fallback: `openmm[cuda13]>=8.4` + **`nvidia-cuda-nvrtc>=13.0,<13.1`**.
+  - Pre-built cache: `gdrive:af3_colab_cache/openmm_cuda_env_sm120.tar.zst` (standard GPUs use `openmm_cuda_env.tar.zst`).
+- **AF3 `3.0.1` Exclusion:** `jaxlib==0.4.34` + `jax-triton==0.2.0` crash on `sm_120` even after `ptxas 12.9.86` upgrade (`AccelerateMatmul.cpp` Triton error & XLA `bf16->f16` LLVM error). `colab_pool_manager.py` strictly routes `af3_validate`/`af3h` away from `G4`.
+
+### `T4` (Compute Capability `7.x`) AF3 / AF3H Setup (`colab_af3h_worker.py`)
+- Triton/cuDNN flash attention fails on CC `7.5`. Pass:
+  - `--xla_gpu_disable_passes=custom-kernel-fusion-rewriter` / `--xla_disable_hlo_passes=custom-kernel-fusion-rewriter`
+  - `--flash_attention_implementation=xla`
+  - Plus `XLA_FLAGS="--xla_gpu_enable_triton_gemm=false"` and tight `--buckets=256,384,512,640,768,1024`.
+
+### `TPU v6e-1` (`V6E1`) AF3H Setup (`colab_af3h_tpu_worker.py`, `colab_tpu_v6e1_runner.py`)
+- **Packages:** `jax[tpu]` (`0.10.2`) + `libtpu` ONLY (**zero** CUDA/Triton).
+- **Model Patch & Runner:** 7-line `af3_tpu/` patch on AF3 `run_alphafold.py` (`lorenzopazienza/af3-cross-platform`) + persistent `AF3TpuHotRunner` with `--flash_attention_implementation=xla`.
+- **Env Hygiene:** Strip ALL CUDA/GPU allocator env vars (`XLA_PYTHON_CLIENT_PREALLOCATE`, `TF_FORCE_UNIFIED_MEMORY`, `XLA_CLIENT_MEM_FRACTION`, `CUDA_VISIBLE_DEVICES`).
+- **Token Cap & Queue Isolation:** Cap `<= 1536` tokens with `--buckets=256,512,768,1024,1536`; isolate TPU-claimed jobs in `<queue_dir>/tpu_running/` so `colab_pool_manager._reconcile_sessions` never requeues them.
+
+### OpenMM MD Engine Defaults (`colab_md_worker.py`)
+- Strictly **`OpenMM` `CUDA` `mixed` precision** (NOT GROMACS): `AMBER ff14SB + GLYCAM_06j-1 + OPC`, `150 mM NaCl`, `300 K`, `1 atm`, `LangevinMiddleIntegrator`, **`3.0 fs` HMR** (`3.0 amu` hydrogen mass repartitioning).
+
+---
+
+## 4. Colab CLI, Error Codes, Services & Paths
+
+- **UI `"idle"` Trap:** Colab UI displays `"idle"` even at `100%` GPU utilization because detached background workers do not use the Jupyter kernel. ALWAYS verify via `nvidia-smi` (`colab ssh <vm>`) and `colab_pool_status.json`.
+- **CLI & Transfer Gotchas:**
+  - Use `colab exec` (`Popen(..., start_new_session=True, close_fds=True)`) for detached launches; `colab ssh` hangs on open FDs and triggers `HTTP 429 Already-active SSH session`.
+  - GFE caps single-PUT `colab upload` at `32 MB` (`128 MiB -> 171 MB` Base64 triggers `SSLEOFError(8)`). Stream large caches via `rclone --drive-chunk-size 128M` and chunked download `--download-chunk-mb 12`.
+- **HTTP / Assignment Error Codes:**
+  - **`412` (`TooManyAssignmentsError`):** True dynamic concurrent account cap reached (`4–6` active assignments).
+  - **`502 / 503 / 504` or `POST /tun/m/assign` `ReadTimeout`:** Pool out of stock (`pool_shortage` — back off & retry).
+  - **`429`:** Burst rate limit (or active SSH session lock).
+- **Systemd User Units (`Linger=no`, auto-start on login to `mini`):**
+  - `~/.config/systemd/user/wave15-colab-pool.service`: runs `colab_pool_manager.py daemon` (`--keep-vms-on-exit`, `--gpu-priority G4,L4,A100`, `--md-gpu-priority G4,A100,L4`, `--alloc-gpu-tiers G4,L4,A100`, `--daily-cu-target 400`, `--upgrade-at-cap`).
+  - `~/.config/systemd/user/wave15-tpu-v6e1.service`: runs `colab_tpu_v6e1_runner.py daemon` (`--keep-vms-on-exit`, `--max-tokens-cap 1536`, `--probe-interval 300`, `V6E1` only).
+- **Exact Paths under `/home/mini/protein-design/glyco_binders/`:**
+  - Scripts: `scripts/{colab_pool_manager,colab_md_worker,colab_af3h_worker,colab_af3h_tpu_worker,colab_tpu_v6e1_runner}.py`
+  - Status & Ledgers: `logs/colab_pool_status.json`, `logs/tpu_v6e1_status.json`, `logs/colab_cu_ledger.json`, `logs/pool_events.jsonl`
+  - Service Logs: `logs/wave15_colab_pool.log`, `logs/tpu_v6e1_runner.log`
+  - Active Queue: `runs/wave15_multivalent_s4lock/pool_queue/{pending,running,tpu_running,done,failed}/`

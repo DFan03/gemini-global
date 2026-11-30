@@ -1,5 +1,6 @@
 # Colab-Secretary Memory (`<= 40` lines)
 
+- **Verified Ops Runbook (read first):** [`references/colab_ops_runbook.md`](references/colab_ops_runbook.md) (exact `G4`/`A100`/`L4`/`T4`/`V6E1` speeds, `sm_120` pins, XLA flags, systemd units, error codes).
 - **Status CLI:** `python3 ~/.gemini/agents/colab-secretary/scripts/colab_secretary_status.py --json [--pool-status-json <path>]`.
 - **Persistent State Files:**
   - Daily CU ledger: `/home/mini/protein-design/glyco_binders/logs/colab_cu_ledger.json` (fallback `~/.config/colab-cli/colab_cu_ledger.json`).
