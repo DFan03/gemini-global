@@ -4,8 +4,17 @@
       "enabled": true
     }
   },
+  "sidecars": {
+    "swarm/swarm_board": {
+      "projectId": "b0aae8cb-6764-4f1a-bdf6-9d4a80f89bf9",
+      "resolvedPermissions": {},
+      "schemaVersion": 1
+    }
+  },
   "userSettings": {
     "enableNotificationsForSpecialEvents": false,
-    "remoteControlHostname": "donglis-macbook-pro-local-polar-eclipse"
+    "permissionGrantsV2Migrated": true,
+    "remoteControlHostname": "donglis-macbook-pro-local-polar-eclipse",
+    "sandboxEnabledAtV2Migration": true
   }
 }
