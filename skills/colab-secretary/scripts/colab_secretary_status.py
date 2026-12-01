@@ -321,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
             if DEFAULT_POOL_STATUS.exists()
             else (DEFAULT_LEGACY_POOL_STATUS if DEFAULT_LEGACY_POOL_STATUS.exists() else None)
         ),
-        help="Optional path to colab_pool_manager.py colab_pool_status.json / pool_status.json.",
+        help="Authoritative colab_pool_status.json path from colab_pool_manager.py (sole live authority).",
     )
     args = parser.parse_args(argv)
 
@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     sess_desc = ", ".join(f"{s['endpoint']}({s['hardware'] or '?'})" for s in payload["active_sessions"]) or "none"
-    q_desc = "no pool_status.json"
+    q_desc = "no colab_pool_status.json"
     if isinstance(payload["pool_status"], dict) and "queue_counts" in payload["pool_status"]:
         qc = payload["pool_status"]["queue_counts"]
         q_desc = f"pending={qc.get('pending', 0)} running={qc.get('running', 0)} done={qc.get('done', 0)} failed={qc.get('failed', 0)}"
