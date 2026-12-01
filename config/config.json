@@ -5,6 +5,7 @@
     }
   },
   "userSettings": {
-    "enableNotificationsForSpecialEvents": false
+    "enableNotificationsForSpecialEvents": false,
+    "remoteControlHostname": "donglis-macbook-pro-local-polar-eclipse"
   }
 }
