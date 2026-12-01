@@ -35,7 +35,7 @@ description: >-
 - [ ] **Wet-Lab Directed Evolution & Assay Rules (Phase 6):** Run combinatorial multi-site maturation across second-shell buttresses/walls, **multi-decoy counter-selection** (bare + `Asn->Gln` + competing glycoforms), and **kinetic `k_off` chase**; ship **tagless / cleavable SUMO-His** unless N/C `His6` passes 3-oracle apo checks without domain brushing.
 
 ## 4. Top Multivalent Mistakes Never to Repeat
-*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`, `W11-39`)*
+*(Full evidence & fixes in [`../binder-design/references/anti_patterns.md`](../binder-design/references/anti_patterns.md) Bucket 7 — `S1-09`, `S2-11`, `W10-15`, `W10-16`, `W10-17`, `W11-02`, `W11-22`, `W11-35`, `W11-39`, `W11-66`, `W11-67`)*
 - [ ] Never run `M2`-first linear `15+ aa` spans (`56 Å` gap caused `N523` swing & `apo_c = 78–96`).
 - [ ] Never break internal loops on BOTH `M1` and `M2` (creates two disconnected chains).
 - [ ] Never leave `M2` un-attenuated (`< -9 kcal/mol` -> `052_R0` `bare = 0.38` Anchor-Dominance Trap).
