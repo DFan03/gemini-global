@@ -1,5 +1,5 @@
 {
-  "model": "Gemini 4 Neon (Medium)",
+  "model": "Claude Opus 5.5 (Medium)",
   "permissions": {
     "allow": [
       "command(bash scripts/sync_to_server.sh)",
