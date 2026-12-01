@@ -1,12 +1,12 @@
 ---
 name: imessage-notify
-description: Global instant iMessage ping skill (`python3 ~/.gemini/skills/imessage-notify/scripts/imessage.py "content"`) using the stored recipient in `~/.gemini/config/imessage.env`; route via fast-path `Hydrogen` (`Model="flash"`).
+description: Global instant iMessage ping skill (`python3 ~/.gemini/skills/imessage-notify/scripts/imessage.py "content"`) using the stored recipient in `~/.gemini/config/imessage.env`; route via fast-path `Writer` (`Model="flash"`).
 ---
 
 # iMessage Notify Skill
 
 ## Quick Usage
-Send a short completion or alert ping via fast-path `Hydrogen` (`Model="flash"`):
+Send a short completion or alert ping via fast-path `Writer` (`Model="flash"`):
 
 ```bash
 python3 ~/.gemini/skills/imessage-notify/scripts/imessage.py "content"

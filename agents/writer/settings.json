@@ -1,0 +1,23 @@
+{
+  "name": "writer",
+  "typeName": "writer-docs",
+  "model": "gemini-4-hydrogen-medium",
+  "max_turns": 55,
+  "read_only": false,
+  "required_skills": [
+    "~/.gemini/skills/imessage-notify/SKILL.md",
+    ".agents/skills/hydrogen-documentator/SKILL.md"
+  ],
+  "triggers": [
+    "docs/HANDOFF.md and AGENTS.md updates",
+    "work -> linuxbox -> mac rsync delivery",
+    "PyMOL staging and handover packaging",
+    "local git commit and iMessage notifications"
+  ],
+  "model_effort_cap": "high",
+  "model_tiers_per_task": {
+    "low": "gemini-4-hydrogen-low — moving/copying files, rsync, git add/commit, queue/systemd pokes, log tails, PyMOL staging, iMessage",
+    "medium": "gemini-4-hydrogen-medium — DEFAULT: run reports, docs/tools.md entries, routine HANDOFF.md edits",
+    "high": "gemini-4-hydrogen-high — only when writing needs judgement: HANDOFF.md synthesis after a complex wave, rule/memory rewrites, human-facing handover packaging"
+  }
+}
