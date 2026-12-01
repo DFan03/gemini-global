@@ -2,9 +2,9 @@
 """Read-only Colab session/usage monitor + persistent daily CU burn ledger.
 
 Queries `colab sessions` and `colab usage`, maintains a daily CU burn ledger
-keyed by local `YYYY-MM-DD`, optionally reads `colab_pool_manager.py`'s
-`pool_status.json`, and emits machine-readable JSON (`--json`) or a concise
-3-line summary. Stdlib-only; zero secrets.
+keyed by local `YYYY-MM-DD`, reads `colab_pool_manager.py`'s authoritative
+`colab_pool_status.json` (sole live state; never `pool_events.jsonl`), and emits
+machine-readable JSON (`--json`) or a concise 3-line summary. Stdlib-only; zero secrets.
 """
 from __future__ import annotations
 
@@ -259,7 +259,7 @@ def build_alerts(
                     "code": "UNMANAGED_LIVE_SESSION",
                     "severity": "medium",
                     "sessions": eps,
-                    "message": f"Live Colab VM(s) active ({', '.join(eps) or active_assignments}) without pool_status.json; verify a job is running or push backfill NOW.",
+                    "message": f"Live Colab VM(s) active ({', '.join(eps) or active_assignments}) without colab_pool_status.json; verify a job is running or push backfill NOW.",
                 }
             )
 
