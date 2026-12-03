@@ -13,13 +13,14 @@
 - **MD Wrapper Logs:** `/data/dongli/protein-design/md_runs/logs/`
 - **MD Outputs:** `/data/dongli/protein-design/glyco_binders/runs/.../md_out/` (`pos_n624_a3g3f_state.csv` and `pos_n624_a3g3f_metrics_live.json`)
 
-## Active Jobs & GPU Allocation (`2026-12-03 11:29 CST` / `03:29 UTC`)
-- **GPU 0 (RUNNING — Bare-Protein 50 ns MD):** `bare_s4s5_099_e55q_r27q_50ns` (`099_E55Q_R27Q`) — **PID `47872`** (outer bash `47870`), `CUDA`, `80%` util, `490 MiB`, `221 W`, `0.10 ns / 50.0 ns` (`527 ns/day` instantaneous, `468.93 ns/day` rolling, **ETA ~2.3 h**).
+## Active Jobs & GPU Allocation (`2026-12-03 12:30 CST` / `04:30 UTC`)
+- **GPU 0 (RUNNING — Bare-Protein 50 ns MD):** `bare_s4s5_099_e55q_r27q_50ns` (`099_E55Q_R27Q`) — **PID `47872`** (outer bash `47870`), `CUDA`, `57%` util, `490 MiB` (`480 MiB` proc), `211 W`, **`22.5505 ns / 50.0 ns`** (`523.4 ns/day`, updated `04:30:31Z`).
   - Out dir: `/data/dongli/protein-design/glyco_binders/runs/bare_s4s5_md/099_e55q_r27q_50ns/bare_s4s5_099_e55q_r27q/`
   - Log: `/data/dongli/protein-design/glyco_binders/runs/bare_s4s5_md/099_e55q_r27q_50ns.log`
-- **GPU 1 (RUNNING — Migrated from `work:0`):** `#18 MG3Db_S1a_SMP2_MCMC6h` (`md_h3s1_mg3db_s1a_mcmc6h_n624_a3g3f_50ns`) — **PID `26958`**, `13.95 ns / 50 ns` (`142.05 ns/day`), `70%` util, `810 MiB`, `297 W`.
-- **GPU 2 (RESERVED FOR PI TESTING):** Locked in `reserved_gpus.json` (`reason: reserved:PI manual testing`). Currently running PI's manual `af3` test (`PID 45302`, `4570 MiB`, `38%` util). **DO NOT dispatch automated jobs or touch GPU 2.**
-- **GPU 3 (RUNNING):** `#2 Gal3WT_Rib` (`md_arm2_wt_gal3c_s1_rib_bb07_sol02_hbnet5h_n624_a3g3f_50ns`) — **PID `2213`**, `6.90 ns / 50 ns` (`148.61 ns/day`), `84%` util, `772 MiB`, `286 W`.
+- **GPU 1 (RUNNING — Migrated from `work:0`):** `#18 MG3Db_S1a_SMP2_MCMC6h` (`md_h3s1_mg3db_s1a_mcmc6h_n624_a3g3f_50ns`) — **PID `26958`**, **`20.3004 ns / 50.0 ns`** (`144.39 ns/day`, updated `04:30:29Z`), `94%` util, `810 MiB` (`800 MiB` proc), `306 W`.
+- **GPU 2 (IDLE — STILL RESERVED IN `reserved_gpus.json`):** `0%` util, `1 MiB / 24564 MiB`, `15 W`. PI's earlier manual `af3` test (`PID 45302`) has finished (no `af3`/`alphafold` processes running). Locked in `reserved_gpus.json` (`reason: PI manual testing`), blocking scheduler dispatch of next pending bare-binder MD (`bare_s4s5_bb25_a_50ns`, priority `609`); ready to be un-reserved upon PI/Main approval.
+- **GPU 3 (RUNNING):** `#2 Gal3WT_Rib` (`md_arm2_wt_gal3c_s1_rib_bb07_sol02_hbnet5h_n624_a3g3f_50ns`) — **PID `2213`**, **`13.4003 ns / 50.0 ns`** (`149.22 ns/day`, updated `04:30:17Z`), `75%` util, `772 MiB` (`762 MiB` proc), `294 W`.
+- **Cross-check on `work:0` (`A100-80GB`, `12:30 CST`):** `88%` util (`1411 / 81920 MiB`) — **ZERO `dongli` MD/AF3 jobs running on `work:0`** (only foreign jobs: `qianxi` `gmx mdrun` `PID 641022` `454 MiB` and `cl_1` `codon_worker.py` `PID 3927538` `920 MiB`). `#18` was already migrated earlier to `cloud:1`.
 
 ## Staged Bare-Protein MD Queue (`2026-12-03 11:29 CST`)
 - **Paused & Requeued (`priority_score: 550` in `cluster_queue/pending/`):** `#20 MG3H3c_S1b` (`md_h3s1_mg3h3c_s1b_hbnet5h_n624_a3g3f_50ns`, `5.0000 ns` checkpoint / `7.45 ns` live) cleanly stopped (`SIGTERM` on `PID 2214`) to yield GPU 0 to `099_E55Q_R27Q`.
