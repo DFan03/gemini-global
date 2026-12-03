@@ -17,6 +17,8 @@
 - **Package Hold Applied:** All 20 `nvidia*` / `libnvidia*` packages locked via `sudo apt-mark hold` (`apt-mark showhold` verified), preventing future `unattended-upgrade` NVML mismatches.
 - **Sudo Check:** `dongli` has passwordless `sudo` (`sudo -n true` -> `YES`).
 
-## Scheduler Integration (`linuxbox`)
-- **Service:** `gpu-cluster-scheduler.service` on `linuxbox` (`glyco_binders/scripts/gpu_cluster_scheduler.py`).
+## Scheduler & Shared Monitoring Integration
+- **Service (`linuxbox`):** `gpu-cluster-scheduler.service` (`glyco_binders/scripts/gpu_cluster_scheduler.py`).
 - **Project Queue & Logs:** Configured per project (see `<project_root>/.agents/memory/cloud.md` for active queue dir, `reserved_gpus.json`, `cluster_status.json`, and `cluster_events.jsonl`).
+- **Live Dashboard (`pw` on `cloud`):** Bash function `pw` in `/etc/profile.d/protein-design.sh` runs `watch -n 1 -c -t /data/shared/bin/pd_watch.sh` (`chmod 755`, backup `/data/shared/bin/pd_watch.sh.bak_20261203`). Shows live GPU/VRAM telemetry, per-user active GPU/CPU jobs (`USER` column + foreign GPU job labels), and **Shared Pending Queue (All Users)**.
+- **Shared Queue Directory (`/data/shared_gpu_queue/`):** Sticky world-writable directory (`chmod 1777`) where any user can publish `<username>_queue.json` (`chmod 644`; fields: `user`, `project`, `updated_at`, `running`, `pending`) for cross-user visibility in `pw`. `gpu_cluster_scheduler.py` publishes `/data/shared_gpu_queue/dongli_queue.json` on queue change or every `~55–60s` (best-effort, zero secrets).
