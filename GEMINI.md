@@ -32,7 +32,7 @@
 # Default User Communication Rule (HARD RULE — NEVER VIOLATE)
 
 - **Plain-English First (Zero Metric/Jargon Walls):** Unless the user explicitly asks for full technical details or raw numbers, **NEVER dump walls of metrics, scores, or jargon in chat**.
-- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables (PyMOL `.pse` files + HTML illustrations synced to Mac), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
+- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables (PyMOL `.pse` files + HTML illustrations on linuxbox with clickable `file:///` links; NEVER sync/rsync anything to Mac unless explicitly asked), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
 
 # Login-Node Compute Discipline: linuxbox & Mac Are Login Nodes ONLY (HARD RULE — NEVER VIOLATE)
 
