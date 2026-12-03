@@ -44,6 +44,8 @@
 
 # Multi-Machine Workspace & Sync Rules
 
+- **`NO MAC SYNC BY DEFAULT (PI decision 2026-12-03):` NEVER rsync, copy, or deliver ANY files (reports, HTML, `.pse`, colleague briefs, handover packages, etc.) to the Mac unless the PI explicitly asks for it.**
+
 ## Machine Roles
 - **`linuxbox`** (`mini@linuxbox`, Ubuntu desktop): Primary workstation/login node and **single source of truth** for all project repositories, project data, project settings, `.agents/` project skills/rules, `AGENTS.md`, `HANDOFF.md`, and project memories (e.g., `~/protein-design`). Login-node tasks ONLY — never run compute locally; offload ALL compute to **`work`** (`ssh work`), HPC compute nodes, or **Colab**.
 - **Mac** (`a000000`, macOS): Client/terminal login node. Do **not** maintain or edit duplicate local copies of projects that live on `linuxbox`, and never run compute workloads locally.
@@ -68,7 +70,7 @@
 - **Trigger:** Whenever the user (PI) is actively present at the table AND an anomaly, critical audit fork, or strategic design dilemma requires deep scientific/biophysical judgment (strictly high-value scientific/strategic questions — NOT routine engineering ops).
 - **Mandatory Two-Block Output:**
   1. **For the PI (User):** A simple, concise plain-English summary of the issue, why it matters, and clear decision options.
-  2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning. ALWAYS write the Independent AI Colleague brief to a dated `.txt` file (`docs/colleague_brief_<topic>_<YYYY-MM-DD>.txt`) and immediately `rsync` it to `mac:/Users/a000000/Desktop/protein-design/docs/`.
+  2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning. ALWAYS write the Independent AI Colleague brief to a dated `.txt` file (`docs/colleague_brief_<topic>_<YYYY-MM-DD>.txt`) (save on linuxbox only; NEVER rsync to Mac unless explicitly asked).
 
 # Anti-Context-Bloat, Watcher & Colab Budget Rule
 
