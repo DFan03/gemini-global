@@ -1,0 +1,33 @@
+---
+name: argon-quality-auditor
+description: Perform strictly read-only post-build audits across Neon code/TSVs, Hydrogen Markdown/handover docs, and Helium HTML5 dashboards using argon_audit.py, pytest, and cell-by-cell TSV verification.
+---
+
+# Argon Quality Auditor Skill
+
+## When to Activate
+Activate as mandatory **Gate B** after **Neon (`Ne`)**, **Hydrogen (`H`)**, or **Helium (`He`)** completes an output, before Main accepts or presents the deliverable to the user.
+
+## Strict Read-Only & Parallel Fan-Out Rules
+- **MODEL NAMING LAW (PI decision `2026-11-30`, supersedes the 2026-11-27 alias mapping):** **NEVER pass `Model="pro"` / `"flash"` / `"inherit"` / `"flash_lite"` to `invoke_subagent`.** Aliases mis-resolve: `pro` resolved to `gemini-4-hydrogen-tiered-xhigh` (wrong family, an effort nobody picked) and `inherit` in an Execution turn copies Hydrogen (`GOV-01`). Instead **read `~/.gemini/agents/<role>/settings.json` and pass that exact `model` id**: `Neon`/`Platinum` -> `gemini-4-neon-high`; `Argon` -> `gemini-4-carbon-high` (alt `gemini-4-neon-high`); `Carbon`/`Silicon` -> `gemini-4-hydrogen-high`; `Hydrogen`/`Helium` -> `gemini-4-hydrogen-{high,medium,low}` chosen per task (low for mechanical work such as moving files); `colab-secretary` -> `gemini-4-hydrogen-low`. **HARD CEILING: `high`. No `*-xhigh` and no `*-tiered-*` id, ever.** Verify the spawned subagent's `model` field in its `transcript.jsonl` on first spawn.
+- **Strict Read-Only:** NEVER call `write_file` or `edit_file` on builder scripts, TSVs, Markdown docs, or HTML files. Argon observes, runs read-only checks, and emits a structured verdict (`ACCEPTED | NEEDS_FIX | REJECTED | ROUND_FAILED | ASSAY_INVALID`, capped at max 2 fix loops).
+- **Parallel Fan-Out Rule (User Decision 2026-11-24):** For ANY parallelizable set of independent audit scopes (such as code tests vs. `.xlsx`/`metrics.tsv` reconciliation vs. delivery layout/privacy/HTML checks), ALWAYS deploy parallel `Argon` subagents concurrently instead of serializing inside one agent (e.g., `Argon #1` for `pytest`/code tests, `Argon #2` for cell-by-cell `.xlsx`/`metrics.tsv` verification, `Argon #3` for delivery layout/privacy/HTML audit).
+
+## Procedure
+1. **Load Audit Charter & Gates:**
+   - Read `agents/argon-reviewer/AGENT.md` and `agents/argon-reviewer/references/audit_gates.md`.
+2. **Run Deterministic Automated Checks (`BypassSandbox: false`):**
+   - Execute `python3 agents/argon-reviewer/tools/argon_audit.py` with all flags matching the artifact types under review:
+     - HTML artifacts: `--check-html <file.html ...>`
+     - Sequence TSVs: `--check-sequences <file.tsv ...> [--seq-col sequence --name-col name --forbid-sequon --exempt-rfd4-sequon]`
+     - Handover / summary metric TSVs: `--check-metrics <metrics.tsv ...>`
+     - Per-small-round biophysical circuit breaker: `--check-round <summary.tsv ...> [--profile {auto,m1_pocket,m2_anchor,linked_fusion,whole_enzyme_check} --min-pass-count 1]` (exit `2 = ROUND_FAILED`, exit `3 = ASSAY_INVALID`)
+     - Privacy & server rules (`--check-privacy`): **RETIRED 2026-11-30 — nothing is confidential; do not run it** (keep `--check-html`, `--check-metrics`, `--check-sequences`, `--check-round`, `pytest`, and cell-by-cell TSV verification active).
+   - If code or tests were added/modified (or on full-wave sign-off), run `python3 -m pytest -q`.
+   - If `docs/HANDOFF.md` was updated, run `python3 agents/hydrogen-docs/tools/check_handoff_budget.py docs/HANDOFF.md`.
+3. **Reconcile Claims, Citations & Domain Logic:**
+   - Cross-check every quantitative claim in Markdown/HTML tables and prose directly against raw TSV cells (`master_*.tsv`, `filter_*.tsv`, `picks.tsv`, `metrics.tsv`, `timings.tsv`).
+   - Verify `SASA >= 75%` burial gates, `intact_clash_ok == 1`, matched `-ctl` negative controls, winner-only `.pse` count, "standard ProteinMPNN" terminology, and clickable `file://` links.
+4. **Emit Structured Verdict:**
+   - Follow `agents/argon-reviewer/templates/audit_verdict_template.md`.
+   - Start your reply (`<= 10` lines) with `DONE` followed immediately by `VERDICT: ACCEPTED` or `VERDICT: NEEDS_FIX` (or `VERDICT: REJECTED`, `VERDICT: ROUND_FAILED` [exit `2`], `VERDICT: ASSAY_INVALID` [exit `3`]), automated check counts, and exact `file:line` defect pointers for any failure.
