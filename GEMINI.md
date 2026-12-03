@@ -65,6 +65,13 @@
 - Immediately write every substantive diagnosis, spec, or architectural decision to a dated file in the project repository, and save machine-readable audit JSONs under the run's `logs/` directory.
 - Update the project handoff file (`docs/HANDOFF.md`) and create a local `git commit` at **every transition**: (1) immediately after any run/wave completes, and (2) immediately after launching a background/remote job (recording exact PID, log path, run dir, and ETA).
 
+# Multi-Project Isolation & Global vs. Project-Level Change Scope Rule (HARD RULE — NEVER VIOLATE)
+
+- **Sibling Project Repos (Option 1):** Each protein-design target gets its own sibling folder (e.g., `~/protein-design/` = `FactorC_binders`; `~/protein-design-<NewProject>/` = next project) with its own `AGENTS.md`, `docs/HANDOFF.md`, and `.agents/memory/`.
+- **Global Changes:** When the PI says `"make global change"`, or for general lab/compute/biophysics rules, general skills, or general agent definitions, edit ONLY `~/.gemini/GEMINI.md`, `~/.gemini/skills/`, or `~/.gemini/agents/<role>/`.
+- **Project-Level Changes:** When the PI says `"project-level change"`, or for target-specific goals, experimental data, project DOA modes, and project-specific agent memory/overrides, edit ONLY `<project_root>/AGENTS.md`, `<project_root>/docs/HANDOFF.md`, or `<project_root>/.agents/` — NEVER pollute `~/.gemini/` with target-specific facts!
+- **Clean Agent Memory Split:** `~/.gemini/agents/<role>/memory.md` holds ONLY project-agnostic infrastructure/tool/workflow memory; target-specific specialist memory lives in `<project_root>/.agents/memory/<role>.md`.
+
 # PI + Independent Colleague Dual-Brief Rule (When PI Is at the Table)
 
 - **Trigger:** Whenever the user (PI) is actively present at the table AND an anomaly, critical audit fork, or strategic design dilemma requires deep scientific/biophysical judgment (strictly high-value scientific/strategic questions — NOT routine engineering ops).
