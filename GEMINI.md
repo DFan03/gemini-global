@@ -47,12 +47,12 @@
 - **`NO MAC SYNC BY DEFAULT (PI decision 2026-12-03):` NEVER rsync, copy, or deliver ANY files (reports, HTML, `.pse`, colleague briefs, handover packages, etc.) to the Mac unless the PI explicitly asks for it.**
 
 ## Machine Roles
-- **`linuxbox`** (`mini@linuxbox`, Ubuntu desktop): Primary workstation/login node and **single source of truth** for all project repositories, project data, project settings, `.agents/` project skills/rules, `AGENTS.md`, `HANDOFF.md`, and project memories (e.g., `~/protein-design`). Login-node tasks ONLY — never run compute locally; offload ALL compute to **`work`** (`ssh work`), HPC compute nodes, or **Colab**.
+- **`linuxbox`** (`mini@linuxbox`, Ubuntu desktop): Primary workstation/login node and **single source of truth** for all project repositories, project data, project settings, `.agents/` project skills/rules, `AGENTS.md`, `HANDOFF.md`, and project memories under the master hub `~/protein-design/` (e.g., `~/protein-design/factorC-binder/`, `~/protein-design/mTGase/`). Login-node tasks ONLY — never run compute locally; offload ALL compute to **`work`** (`ssh work`), HPC compute nodes, or **Colab**.
 - **Mac** (`a000000`, macOS): Client/terminal login node. Do **not** maintain or edit duplicate local copies of projects that live on `linuxbox`, and never run compute workloads locally.
 
 ## Project-Specific Data, Settings, and Memories
-- All project-specific files, configs, scripts, data, and memories live **only on `linuxbox`** (for example, `~/protein-design`, `~/protein-design/AGENTS.md`, `~/protein-design/.agents/`).
-- **When running on `linuxbox`:** Read and write project files directly in `~/protein-design` (or the relevant project directory on `linuxbox`).
+- All project-specific files, configs, scripts, data, and memories live **only on `linuxbox`** under the master hub `~/protein-design/<project>/` (for example, `~/protein-design/factorC-binder/` and `~/protein-design/mTGase/`, each with its own `AGENTS.md`, `docs/HANDOFF.md`, and `.agents/`).
+- **When running on `linuxbox`:** Read and write project files directly in `~/protein-design/<project>/` (or the relevant project directory on `linuxbox`).
 - **When running on the Mac:** Access, read, and write project files, settings, and memories **directly on `linuxbox` over SSH** (`ssh linuxbox ...`, using the `ProxyJump ccbox-admin` tunnel) instead of reading or modifying a local Mac copy such as `~/Desktop/protein-design`.
 - Never clone, copy, or create a second working copy of a `linuxbox` project on the Mac unless explicitly asked.
 
