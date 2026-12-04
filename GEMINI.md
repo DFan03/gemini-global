@@ -78,6 +78,7 @@
 - **Mandatory Two-Block Output:**
   1. **For the PI (User):** A simple, concise plain-English summary of the issue, why it matters, and clear decision options.
   2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning. ALWAYS write the Independent AI Colleague brief to a dated `.txt` file (`docs/colleague_brief_<topic>_<YYYY-MM-DD>.txt`) (save on linuxbox only; NEVER rsync to Mac unless explicitly asked).
+- **Mandatory External Reply Format:** Every external colleague / audit `.txt` brief (`docs/colleague_brief_*.txt`) MUST include an explicit output-format instruction telling the external agent to reply in a **token-efficient, information-dense, strictly plain-text format** (concise, zero fluff, zero markdown formatting/tables/decorations, while preserving 100% technical accuracy).
 
 # Anti-Context-Bloat, Watcher & Colab Budget Rule
 
