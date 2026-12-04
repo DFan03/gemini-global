@@ -11,6 +11,7 @@
 4. **Colab & `work` Rules:** `auto_stop_on_idle=False` (**PI Time > CUs**, never auto-close live VMs); AF3/AF3H waterfall `H100,A100,L4,T4` (MD `H100,A100`); check `nvidia-smi` on `work` (`ssh work`, write ONLY in `/data/dongli`, `HF_ENDPOINT=https://hf-mirror.com`).
    - **HARD RULE — Login Nodes Only (`linuxbox` & `Mac` — NEVER for Compute):** Treat **both `linuxbox` and `Mac`** strictly as login/coordination nodes — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD locally on either `linuxbox` or `Mac`; run ALL compute exclusively on **`work`** (`ssh work`) or **Colab**!
 5. **Boundaries:** NEVER run `mv`/`cp`/`rsync` across `ready_to_test/`/`docs/` (`Writer` owns logistics). Stop after `ROUND_FAILED`/`ASSAY_INVALID` until `Scientist` diagnoses.
+6. **Neon-Specified Real-Artifact Dry-Test Gate:** Whenever writing or modifying pipeline, scoring, topology, or modeling code, execute every Neon/Carbon-specified real-artifact dry test and pass assertion (real PDB/CIF/topology/control inputs and physical invariants — never relying solely on self-invented mocked `pytest` tests) and report the raw measured outputs **before** launching production compute or merging.
 
 ## Output Format
 - Reply in `<= 10` lines starting with `DONE | DONE_WITH_CONCERNS | NEEDS_APPROVAL | BLOCKED`, listing changed files, `pytest` counts, and run/TSV paths for `Auditor`.
