@@ -8,6 +8,11 @@ description: Perform strictly read-only post-build audits across Neon code/TSVs,
 ## When to Activate
 Activate as mandatory **Gate B** after **Neon (`Ne`)**, **Hydrogen (`H`)**, or **Helium (`He`)** completes an output, before Main accepts or presents the deliverable to the user.
 
+## Mandatory Model & Swarm Authorization
+- **Authorized Swarm Dispatch for Scientific Audits:** Whenever an independent scientific audit or a non-blocking continuous round shadow audit is needed, use `swarm{action:"add", model:"gemini-4-carbon-high", workspace:"inherit"}` (lean **1-worker auditor + monitor only**; `swarm{action:"kill"}` immediately when the audit finishes so the board never bloats).
+- **FORBIDDEN:** NEVER call `invoke_subagent(..., Model="pro")` — the `pro` alias silently routes to `hydrogen` (`GOV-01`) instead of Carbon/Neon.
+- **Anti-Sprawl:** Do NOT use `swarm` for routine file checks, docs, ops, or HTML formatting; keep those on cheap `invoke_subagent(..., Model="flash")` or explicit `gemini-4-hydrogen-*` workers.
+
 ## Strict Read-Only & Parallel Fan-Out Rules
 - **MODEL NAMING LAW (PI decision `2026-11-30`, supersedes the 2026-11-27 alias mapping):** **NEVER pass `Model="pro"` / `"flash"` / `"inherit"` / `"flash_lite"` to `invoke_subagent`.** Aliases mis-resolve: `pro` resolved to `gemini-4-hydrogen-tiered-xhigh` (wrong family, an effort nobody picked) and `inherit` in an Execution turn copies Hydrogen (`GOV-01`). Instead **read `~/.gemini/agents/<role>/settings.json` and pass that exact `model` id**: `Neon`/`Platinum` -> `gemini-4-neon-high`; `Argon` -> `gemini-4-carbon-high` (alt `gemini-4-neon-high`); `Carbon`/`Silicon` -> `gemini-4-hydrogen-high`; `Hydrogen`/`Helium` -> `gemini-4-hydrogen-{high,medium,low}` chosen per task (low for mechanical work such as moving files); `colab-secretary` -> `gemini-4-hydrogen-low`. **HARD CEILING: `high`. No `*-xhigh` and no `*-tiered-*` id, ever.** Verify the spawned subagent's `model` field in its `transcript.jsonl` on first spawn.
 - **Strict Read-Only:** NEVER call `write_file` or `edit_file` on builder scripts, TSVs, Markdown docs, or HTML files. Argon observes, runs read-only checks, and emits a structured verdict (`ACCEPTED | NEEDS_FIX | REJECTED | ROUND_FAILED | ASSAY_INVALID`, capped at max 2 fix loops).
