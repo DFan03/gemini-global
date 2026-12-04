@@ -20,6 +20,7 @@
     - **Keep `invoke_subagent(..., Model="flash")` for ALL routine execution** (routine coding, ops, docs, and HTML) so the swarm board never bloats.
 - **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
 - **Per-Agent Packed Directory Rule (Token & Speed Optimization):** Each specialist has a self-contained packed directory under `~/.gemini/agents/<role>/` (`scientist`, `researcher`, `scout`, `auditor`, `coder`, `writer`, `illustrator`, `watcher`) containing `AGENT.md`, `settings.json`, and `memory.md`. When briefing or spawning any specialist, Main MUST instruct it to read **ONLY its own `~/.gemini/agents/<role>/`** directory first (avoiding full-tree scanning).
+- **Mandatory Neon-Specified Dry-Test Gate for Hydrogen Code:** Every time a `hydrogen`/`flash` agent (`Coder`) writes or modifies pipeline, scoring, topology, or modeling code, **Main / `Scientist` (Neon/Carbon tier) MUST specify the exact non-trivial real-artifact dry tests and pass assertions** (testing real PDB/CIF/topology/control inputs, real positive/negative controls, and physical invariants — never letting `hydrogen` rely solely on self-invented mocked unit tests). `Hydrogen` executes those exact Neon-specified dry tests and returns the raw measured numbers **before** any production GPU launch or merge.
 
 # Global Binder Design Skills Hierarchy & Living Lessons Rule (HARD RULE — NEVER VIOLATE)
 
