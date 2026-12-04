@@ -10,15 +10,14 @@
       - **`gemini-4-hydrogen-medium`** (DEFAULT) for ordinary docs: run reports, `docs/tools.md` entries, routine `HANDOFF.md` edits.
       - **`gemini-4-hydrogen-high`** only when the writing needs judgement: `HANDOFF.md` synthesis after a complex wave, rule/memory rewrites, human-facing handover packaging.
     - **`Illustrator` (`Model="flash"`):** HTML dashboards/visualizations.
-    - **`Researcher` / `Scout` (`Model="flash"` default; `Model="pro"` only when deep synthesis is needed):** Literature & SOTA repo scouting.
-  - **MODEL NAMING LAW (PI decision `2026-11-30`) — NEVER spawn with the `pro`/`flash`/`inherit` aliases; always pass an explicit model id:**
-    - **`pro` tier = the `carbon`/`neon` families** (`gemini-4-neon-high`, `gemini-4-carbon-high`); **`flash` tier = the `hydrogen` family** (`gemini-4-hydrogen-low|medium|high`). **Scientific audits (`Auditor`) run on `gemini-4-carbon-high`** (or `gemini-4-neon-high`) — NOT the `argon` model family.
-    - **HARD CEILING: `high`. NEVER `xhigh`, never `max`, for any agent or any task.**
-    - **Why the aliases are banned (`GOV-01`, re-confirmed by measurement `2026-11-30`):** `Model="pro"` actually resolved to **`gemini-4-hydrogen-tiered-xhigh`** — the WRONG family (hydrogen is the flash tier) at an effort nobody selected — and `Model="inherit"` in Execution Mode copies `Writer` instead of a neon model. Measured consequence: **all `132` sessions ran a `512k`-window non-flash model**, routine docs and HTML included. Per-agent ids now live in `~/.gemini/agents/<role>/settings.json` (`model` + `model_effort_cap: high`); read that file, pass that id.
-  - **Reserve `Model="pro"` (or Plan-Mode `inherit`) STRICTLY for:**
-    - **`Auditor` (`Model="pro"`):** Quantitative scientific/data audits, data reconciliation, Gate B round audits.
-    - **`Scientist` (`Model="inherit"` in Plan Mode ONLY, or `Model="pro"`):** Scientific critique, root-cause diagnosis, experimental strategy, result interpretation, design architecture.
-    - **`Coder` (`Model="pro"` ONLY when deep/complex debugging or high thinking is actually needed):** NOT routine coding/viz/ops!
+    - **`Researcher` / `Scout` (`Model="flash"` default; `swarm` `gemini-4-neon-high` or `gemini-4-carbon-high` only when deep synthesis is needed):** Literature & SOTA repo scouting.
+  - **MODEL NAMING LAW (PI decision `2026-11-30`, updated `2026-12-04`) — NEVER pass `Model="pro"` to `invoke_subagent`; reserve lean `swarm` strictly for high-tier science/audits:**
+    - **NEVER pass `Model="pro"` to `invoke_subagent`:** `Model="pro"` silently maps to **`gemini-4-hydrogen-tiered-xhigh`** (the WRONG family — `hydrogen` is the flash tier, at an unselected `xhigh` effort), and `Model="inherit"` in Execution Mode copies `Writer` (`GOV-01`, measured across `132` sessions). Per-agent explicit ids live in `~/.gemini/agents/<role>/settings.json` (`model` + `model_effort_cap: high`).
+    - **`pro` tier = `carbon`/`neon` families (`gemini-4-carbon-high`, `gemini-4-neon-high`); HARD CEILING: `high` (NEVER `xhigh` or `max`).**
+    - **Lean `swarm` Authorization (`1–2` workers max, `kill` immediately when finished):** Reserve `swarm` strictly for:
+      - **Scientific audits (`Auditor`):** `swarm{action:"add", model:"gemini-4-carbon-high", workspace:"inherit"}` (lean 1-worker auditor + monitor only; kill when done) for quantitative scientific/data audits, Gate B round audits, and shadow audits — NOT the `argon` model family.
+      - **Deep scientific reasoning (`Scientist`):** `swarm{action:"add", model:"gemini-4-neon-high"}` (or `gemini-4-carbon-high`, or `invoke_subagent(..., Model="inherit")` ONLY when Main is on Neon/Carbon High) for biophysical critique, root-cause diagnosis, experimental design, and complex debugging.
+    - **Keep `invoke_subagent(..., Model="flash")` for ALL routine execution** (routine coding, ops, docs, and HTML) so the swarm board never bloats.
 - **Pre-Tool Gate:** Before calling `run_command`, `search_web`, `read_file`, `write_file`, or `edit_file`, Main MUST ask *"Should a specialist subagent do this?"* — default answer is **YES, delegate**.
 - **Per-Agent Packed Directory Rule (Token & Speed Optimization):** Each specialist has a self-contained packed directory under `~/.gemini/agents/<role>/` (`scientist`, `researcher`, `scout`, `auditor`, `coder`, `writer`, `illustrator`, `watcher`) containing `AGENT.md`, `settings.json`, and `memory.md`. When briefing or spawning any specialist, Main MUST instruct it to read **ONLY its own `~/.gemini/agents/<role>/`** directory first (avoiding full-tree scanning).
 
