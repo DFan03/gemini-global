@@ -151,6 +151,10 @@ Complete, chronological, evidence-grounded ledger of **102** historical biophysi
 - **Biophysical Trap:** Topological piercing induces artificial covalent-like catenation that invalidates unbinding kinetics (`k_off`) and binding free energy (`ΔG_bind`).
 - **Mandatory Prevention:** Enforce `assert_no_ring_piercing_and_clashes()` (ring plane + polygon interior check across all aromatic/sugar rings, `0` cross-chain clashes `< 1.8 Å`) + single-frame post-min `MMPBSA.py` `VDWAALS < 0` pre-flight before queuing GPU MD.
 
+### `GEN-02` (`2026-12-05`) — Silent Template-Sequence Fallback in MD Topology Builders
+- **Failure Mode:** Silent template-sequence fallback (`if structure_cif is not None and structure_cif.is_file(): thread_design_seq(...) else: deepcopy(template_complex)`). When a remote compute node receives a missing or wrong-host CIF/PDB path, `is_file()` evaluates to `False` and the builder silently emits an unmutated template/benchmark control topology under the engineered design's name.
+- **Mandatory Hard Gate:** (1) Always raise `FileNotFoundError` when an explicit CIF/PDB path does not exist on disk — never fall back silently; (2) always thread the target sequence whenever `design_seq != template_seq`; and (3) enforce a post-`tleap` ParmEd `100%` residue-by-residue `prmtop` sequence identity assertion (`parm_seq == expected_design_seq`, plus explicit banned-site WT invariants where applicable) before any MD launch (Bucket 8).
+
 ---
 
 <!-- BEGIN generated-pending-index (scripts/check_memory_integrity.py) -->
