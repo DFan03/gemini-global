@@ -13,6 +13,7 @@
   },
   "userSettings": {
     "enableNotificationsForSpecialEvents": false,
+    "enableTerminalSandbox": false,
     "permissionGrantsV2Migrated": true,
     "remoteControlHostname": "donglis-macbook-pro-local-polar-eclipse",
     "sandboxEnabledAtV2Migration": true
