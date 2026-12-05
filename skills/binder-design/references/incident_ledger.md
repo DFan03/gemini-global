@@ -155,6 +155,10 @@ Complete, chronological, evidence-grounded ledger of **102** historical biophysi
 - **Failure Mode:** Silent template-sequence fallback (`if structure_cif is not None and structure_cif.is_file(): thread_design_seq(...) else: deepcopy(template_complex)`). When a remote compute node receives a missing or wrong-host CIF/PDB path, `is_file()` evaluates to `False` and the builder silently emits an unmutated template/benchmark control topology under the engineered design's name.
 - **Mandatory Hard Gate:** (1) Always raise `FileNotFoundError` when an explicit CIF/PDB path does not exist on disk — never fall back silently; (2) always thread the target sequence whenever `design_seq != template_seq`; and (3) enforce a post-`tleap` ParmEd `100%` residue-by-residue `prmtop` sequence identity assertion (`parm_seq == expected_design_seq`, plus explicit banned-site WT invariants where applicable) before any MD launch (Bucket 8).
 
+### `GEN-03` (`2026-12-05`) — Off-Axis Harmonic Trap / Unproductive Outer-Rim Shelf
+- **Failure Mode:** Treating outer-rim binding energy purely as "recruitment" and gating only on a loose proximity threshold (e.g., `< 6 Å`) masks off-axis harmonic sub-wells (`d_eq ~ 7–10 Å`) where an outer loop makes more contacts in the parked non-reactive state than in the catalytically reactive state (`< 4.5–5.0 Å`). Such a misaligned harmonic trap is non-beneficial in all three ways: it permits entry into an unproductive pose, imposes an uphill elastic strain penalty (`+1–2 kcal/mol`) against reaching the reactive distance, AND resists product exit.
+- **Mandatory Hard Gate:** Always quantify (1) equilibrium distance mode `d_eq` and attack-ready occupancy (`< 4.5 Å`), (2) elastic strain `-RT ln(P_reactive / P_peak)`, and (3) force direction `ΔContacts = Contacts(Parked 6.5–10.5 Å) − Contacts(Reactive < 5.0 Å)` per rim segment — rejecting or remodeling any outer loop with `ΔContacts > 0` (pulling substrate away from the reactive core) in favor of co-aligned loops (`ΔContacts <= 0`, `d_eq` directly on the catalytic/target site) (Bucket 3).
+
 ---
 
 <!-- BEGIN generated-pending-index (scripts/check_memory_integrity.py) -->
