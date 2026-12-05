@@ -12,9 +12,11 @@
     }
   },
   "userSettings": {
+    "autoExecutionPolicy": "CASCADE_COMMANDS_AUTO_EXECUTION_OFF",
     "enableNotificationsForSpecialEvents": false,
     "enableTerminalSandbox": false,
     "permissionGrantsV2Migrated": true,
+    "permissionPreset": "AGENT_PERMISSION_PRESET_REQUEST_REVIEW",
     "remoteControlHostname": "donglis-macbook-pro-local-polar-eclipse",
     "sandboxEnabledAtV2Migration": true
   }
