@@ -81,6 +81,6 @@ Whenever new MD, AF3, or wet-lab evidence refutes an earlier hypothesis, literat
 2. **Mandatory Post-Sync Audit & Headless Chrome Gate**
    - Run an automated Python + headless Chrome check on every build:
      - **JSON Parity:** Extract the embedded JSON blob from `visuals/<project>_site_evidence_3d.html` and assert deep equality against `reference/site_confidence_ledger.json` (`parity_diffs == 0`).
-     - **External URL & Numeric Hygiene:** Assert `0` `http://`/`https://` resource URLs and `0` literal `NaN`/`undefined` tokens in JSON/HTML.
+     - **External URL & Numeric Hygiene:** Assert `0` `http://`/`https://` resource URLs and `0` literal `NaN`/`undefined` strings in JSON/HTML.
      - **Stale Prose Sweep:** Assert `0` stale contradicted prose matches on Tier-4 sites.
      - **Headless Chrome DOM Smoke Test:** Open `file:///.../visuals/<project>_site_evidence_3d.html` in headless Chrome (`--headless --dump-dom` or Playwright/Selenium), assert `0` `console.error` / `pageerror` exceptions, confirm the 3D `<canvas>` mounts with non-zero bounding box, cycle all 6 coloring dropdown options, click a residue to verify the evidence drawer populates, and verify `design_cards[]` render cleanly.

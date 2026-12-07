@@ -10,7 +10,7 @@ description: >-
 
 # Enzyme Engineering Playbook (3-State Turnover & Wet-Lab Realism)
 
-**Scope & Distinction:** Invoke this skill for **semi-rational or hybrid catalytic enzyme engineering** — modifying an existing catalytic scaffold's substrate scope, turnover rate (`k_cat`/`K_M`), regio/stereoselectivity, pH/thermal stability, or co-substrate/linker tolerance. For pure *de novo* non-catalytic binding scaffolds, use [`../binder-design/SKILL.md`](../binder-design/SKILL.md).
+**Scope & Distinction:** Invoke this skill for **semi-rational or hybrid catalytic enzyme engineering** — modifying an existing catalytic scaffold's substrate scope, turnover rate (`k_cat`/`K_M`), regio/stereoselectivity, pH/thermostability, or co-substrate/linker tolerance. For pure *de novo* non-catalytic binding scaffolds, use [`../binder-design/SKILL.md`](../binder-design/SKILL.md).
 
 ## Related Skills & Reference Router
 
@@ -28,20 +28,20 @@ description: >-
 
 ### Law 1 — Control-First Calibration on Intact Substrates
 Never design or rank a single mutation until three baseline controls are simulated and separated on **intact, full-length, native multi-chain/glycosylated substrates** (never cropped single-domain stubs):
-- **Positive Control:** Wild-type (WT) enzyme + native/permissive substrate (establishes productive catalytic geometry, attack angle/distance, and turnover release floor).
+- **Positive Control:** Wild-type (WT) enzyme + native/permissive substrate (establishes productive catalytic geometry, attack distance/angle, and turnover release floor).
 - **Dead Negative Control:** WT enzyme + target/bulky/sterically hindered substrate (plus a catalytic-null active-site mutant where needed) to diagnose the exact steric, electrostatic, or glycan-wedge failure mode.
 - **Published Benchmark Control:** Known literature gain-of-function mutant on the target substrate, proving the scoring pipeline reproduces real experimental rank order before screening new variants.
 
 ### Law 2 — Full 3-State Turnover Cycle (`State 1 -> State 2 -> State 3`)
 Never optimize substrate binding affinity alone — tight binding without post-catalysis loosening traps the enzyme in **product inhibition**:
-- **`State 1` (Substrate Docking & Productive Alignment):** Reach the catalytic pocket without exosite trapping.
+- **`State 1` (Substrate Docking & Productive Alignment):** Reach the catalytic pocket without off-pathway exosite trapping.
 - **`State 2` (Covalent / Ternary Catalysis):** Preserve catalytic dyad/triad geometry, co-substrate access, and reactive-water exclusion over sustained equilibrium dynamics.
-- **`State 3` (Product Release):** Confirm post-reaction conformational loosening and pocket ejection (`ΔE_turnover = ΔG_post - ΔG_pre > 0` toward release, or net destabilization of product relative to substrate).
+- **`State 3` (Product Release):** Confirm post-reaction conformational loosening and pocket ejection (`ΔE_turnover = ΔG_post − ΔG_pre > 0` toward release, or net destabilization of product relative to substrate).
 
 ### Law 3 — Pure Physical Unbiased MD First
 Evaluate every finalist via **unbiased explicit-solvent MD** before trusting any heuristic or fast proxy:
 - **Integrator & Protonation:** Use standard `dt = 2.0 fs` (no hydrogen mass repartitioning [HMR] shortcuts for catalytic kinetics/proton-transfer geometries) with crystal-verified active-site and co-substrate protonation states.
-- **Unbiased Pre/Post Energetics:** Compute unbiased `MM-GBSA` binding energies (`ΔG_pre` in `State 1` vs `ΔG_post` in `State 3`, yielding `ΔE_turnover = ΔG_post - ΔG_pre`) alongside per-residue decomposition (`idecomp=1`) to separate true catalytic-pocket release from finite-box surface grazing.
+- **Unbiased Pre/Post Energetics:** Compute unbiased `MM-GBSA` binding energies (`ΔG_pre` in `State 1` vs `ΔG_post` in `State 3`, yielding `ΔE_turnover = ΔG_post − ΔG_pre`) alongside per-residue decomposition (`idecomp=1`) to separate true catalytic-pocket release from finite-box surface grazing.
 - **Optional SMD Policy:** Keep Steered MD (SMD) strictly optional for illustrative unbinding movies or secondary cross-validation (requiring `r >= 0.85` correlation against unbiased release metrics); never replace unbiased `State 1 -> 2 -> 3` MD with pulling work alone.
 
 ### Law 4 — Dual-Line Orthogonal Design + `2/2` Seed & `50 ns` Plateau Discipline
@@ -62,6 +62,28 @@ Before ordering genes, compile a visual **MD Control Cross-Validation Proof** de
 2. Rejection of known **negative-SAR kill-switches** (mutations known experimentally to kill activity or trap product).
 3. Quantitative **two-method agreement** (e.g., unbiased `ΔE_turnover` vs geometry dwell or optional SMD `r >= 0.85`) and **`2/2` replicate precision**.
 4. Explicit statement of **classical fixed-charge MD limits** (no explicit bond-making/breaking QM/MM barrier, fixed protonation state per trajectory, finite-box concentration effects).
+
+---
+
+## Gate Summary Matrix
+
+| Stage | Primary Observable / Gate | Pass Criterion | Disqualifying Failure Mode |
+|---|---|---|---|
+| **Pre-MD AF3** | Active + Zymogen AF3, `SAP` | Core `RMSD` intact, pro-cap shields cleft, `SAP <= 1.20× WT` | Apo misfolding, exposed hydrophobic patch, blocked maturation |
+| **`State 1` Screen** | `d_eq`, `< 4.5 Å` dwell, `ΔContacts` | Productive well in `2/2` seeds, `ΔContacts(Parked−Reactive) <= 0` | Exosite Velcro trapping or instant unbinding |
+| **`State 2` (`50 ns`)** | Dyad geometry, Bürgi–Dunitz, water | Stable over `20–50 ns` plateau in both co-substrate protonations | Late `20–50 ns` dyad drift or hydrolytic water flooding |
+| **`State 3` (`50 ns`)** | `ΔE_turnover`, `idecomp=1` | `ΔG_post > ΔG_pre` (release), no persistent rim clamp (`<= -2.0 kcal/mol`) | Product inhibition / persistent exosite clamping |
+| **Wet-Lab Audit** | `P1'–P2'`, tag distance, `pI`, `NG` | Tag-free mature enzyme (`0 mM EDTA`), `|pI − pH| >= 1.0`, `0` filler | C-term steric clash, cleavage stall, `pI` precipitation |
+
+---
+
+## Common Anti-Patterns (Never Do These)
+
+- **Affinity-Only Screening:** Ranking variants solely by `State 1` binding `ΔG` without `State 3` release — creates dead-end product-inhibited traps.
+- **Cropped Substrate Shortcuts:** Modeling a peptide or single-domain stub when native N-glycans or adjacent domains form the actual steric wedge.
+- **Single-Seed or `10 ns` Truncation:** Promoting single-seed hits or `10 ns` runs that mask `20–50 ns` catalytic-dyad collapse or water flooding.
+- **HMR or Unverified Protonation:** Using `dt = 4.0 fs` HMR or blind `tleap` protonation on catalytic dyads/triads or titratable co-substrates.
+- **Blind Terminal Tags & Line Quotas:** Appending a C-terminal `6×His` near the substrate interface, or padding weak design lines to hit arbitrary numerical quotas.
 
 ---
 
