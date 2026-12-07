@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuoteVerifiedLiteratureExtraction",
+  "description": "Project-agnostic schema for quote-verified scientific paper and patent extraction, compatible with evidence-map-builder (site_confidence_ledger.json).",
+  "citekey": "AuthorYear_ShortKeyword",
+  "doi": "10.0000/example.doi",
+  "pmid": "NOT STATED",
+  "patent_number": "NOT STATED",
+  "title": "Exact publication or patent title",
+  "year": 2024,
+  "source_type": "peer_reviewed_fulltext | preprint_fulltext | patent_fulltext | abstract_only",
+  "domain": "protein_engineering | biochemistry | chemistry | machine_learning | assay_methods",
+  "raw_corpus_path": "reference/literature/raw_corpus/AuthorYear_ShortKeyword.md",
+  "firewall_checked": true,
+  "verified_claims": [
+    {
+      "claim_id": "C1",
+      "topic": "catalytic_threshold | selectivity | stability | protocol | fto_boundary",
+      "summary": "Concise factual statement strictly supported by the verbatim quote.",
+      "quote": "Exact verbatim substring copied from raw_corpus_path.",
+      "location": "Section / Table / Figure / Claim number",
+      "conditions": {
+        "buffer": "50 mM Tris-HCl or NOT STATED",
+        "pH": "7.5 or NOT STATED",
+        "temperature": "37 C or NOT STATED",
+        "substrate": "Exact substrate name and concentration or NOT STATED",
+        "concentration": "Enzyme/analyte/reagent concentration or NOT STATED",
+        "timepoint": "Incubation duration or NOT STATED",
+        "assay_system": "Method/instrument (e.g., LC-MS, SPR, HPLC) or NOT STATED"
+      },
+      "evidence_grade": "direct_experimental_proof | structural_inference | untested_speculation",
+      "verified_in_local_text": true
+    }
+  ],
+  "mutations_sar": [
+    {
+      "site": 0,
+      "wt_residue": "X",
+      "mutant_residue": "Y",
+      "mutation": "X0Y",
+      "numbering_scheme": "Mature | Full-length | PDB chain | EU | NOT STATED",
+      "construct_context": "Single mutant or combinatorial background",
+      "measured_effect": "Activity / selectivity / thermostability / expression change",
+      "fold_change_or_value": "Numeric value with units and error bars if stated",
+      "conditions": {
+        "buffer": "NOT STATED",
+        "pH": "NOT STATED",
+        "temperature": "NOT STATED",
+        "substrate": "NOT STATED",
+        "concentration": "NOT STATED",
+        "timepoint": "NOT STATED",
+        "assay_system": "NOT STATED"
+      },
+      "evidence_grade": "direct_experimental_proof | structural_inference | untested_speculation",
+      "quote": "Exact verbatim substring from primary text or table.",
+      "location": "Table X / Figure Y / Results p. Z",
+      "verified_in_local_text": true
+    }
+  ],
+  "assay_protocols": [
+    {
+      "protocol_name": "Descriptive assay name",
+      "components": ["enzyme", "substrate", "reagent"],
+      "buffer": "NOT STATED",
+      "pH": "NOT STATED",
+      "temperature": "NOT STATED",
+      "substrate": "NOT STATED",
+      "concentrations": "NOT STATED",
+      "timepoints": "NOT STATED",
+      "readout": "Analytical readout and quantification method",
+      "quote": "Exact verbatim protocol excerpt.",
+      "location": "Methods Section X",
+      "verified_in_local_text": true
+    }
+  ],
+  "patent_claims": [
+    {
+      "claim_number": "1",
+      "claim_type": "independent | dependent",
+      "jurisdiction": "US | EP | WO | JP | CN | NOT STATED",
+      "legal_status": "granted | pending | expired | abandoned | NOT STATED",
+      "expiry_date": "YYYY-MM-DD or NOT STATED",
+      "scope_summary": "Neutral summary of technical limitations and sequence/Markush scope.",
+      "enabled_by_examples": true,
+      "verbatim_claim_excerpt": "Exact verbatim text from the published claim.",
+      "verified_in_local_text": true
+    }
+  ]
+}

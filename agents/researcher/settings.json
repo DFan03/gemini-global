@@ -5,15 +5,15 @@
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
+    "~/.gemini/skills/literature-research/SKILL.md",
     "~/.gemini/skills/scihub-cli/SKILL.md",
-    "~/.gemini/skills/deepseek-api/SKILL.md",
-    ".agents/skills/carbon-lit-researcher/SKILL.md"
+    "~/.gemini/skills/deepseek-api/SKILL.md"
   ],
   "triggers": [
     "literature search",
-    "PMC or arXiv or scihub full-text retrieval",
-    "paper methods and SI extraction",
-    "lit-kb verification"
+    "PMC, EuropePMC, arXiv, or scihub full-text retrieval",
+    "quote-verified paper and patent/FTO extraction",
+    "reference/literature knowledge base updates"
   ],
   "model_effort_cap": "high"
 }

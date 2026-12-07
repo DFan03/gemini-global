@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Protein Engineering Per-Site Evidence Ledger",
+  "description": "Universal, project-agnostic schema for per-residue conservation, quote-verified literature/FTO SAR, multi-state structural contacts, State-1/State-3 MD idecomp=1 energetics, computational passes/failures, wet-lab outcomes, and design summary cards.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "updated_utc",
+    "reference_structure",
+    "sites",
+    "design_cards",
+    "sync_audit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reference_structure": {
+      "type": "object",
+      "required": ["structure_id", "chain_id", "sequence_length", "numbering_basis"],
+      "properties": {
+        "structure_id": { "type": "string", "minLength": 1 },
+        "chain_id": { "type": "string", "minLength": 1 },
+        "sequence_length": { "type": "integer", "minimum": 1 },
+        "numbering_basis": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sites": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/site_record" }
+    },
+    "design_cards": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/design_card" }
+    },
+    "sync_audit": {
+      "type": "object",
+      "required": ["parity_diffs", "external_urls", "nan_or_undefined_count", "stale_prose_flags", "source_scripts"],
+      "properties": {
+        "parity_diffs": { "type": "integer", "const": 0 },
+        "external_urls": { "type": "integer", "const": 0 },
+        "nan_or_undefined_count": { "type": "integer", "const": 0 },
+        "stale_prose_flags": { "type": "integer", "const": 0 },
+        "source_scripts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "last_verified_utc": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "definitions": {
+    "site_record": {
+      "type": "object",
+      "required": [
+        "position",
+        "wt_aa",
+        "region",
+        "conservation",
+        "confidence_score",
+        "action_tier",
+        "structural_contacts",
+        "literature_evidence",
+        "md_energy_pre_kcal",
+        "md_energy_post_kcal",
+        "md_energy_delta_turnover_kcal",
+        "md_outcomes_pass",
+        "md_outcomes_fail",
+        "wetlab_outcomes",
+        "statement_summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based canonical mature residue index."
+        },
+        "wt_aa": {
+          "type": "string",
+          "pattern": "^[ACDEFGHIKLMNPQRSTVWY]$",
+          "description": "Single-letter wild-type amino acid."
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Structural or functional domain/region label."
+        },
+        "conservation": {
+          "type": "object",
+          "required": ["wt_freq", "shannon_entropy", "top_variants"],
+          "properties": {
+            "wt_freq": { "type": "number", "minimum": 0, "maximum": 1 },
+            "shannon_entropy": { "type": "number", "minimum": 0 },
+            "msa_depth": { "type": "integer", "minimum": 1 },
+            "top_variants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["aa", "freq"],
+                "properties": {
+                  "aa": { "type": "string", "pattern": "^[ACDEFGHIKLMNPQRSTVWY-]$" },
+                  "freq": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              }
+            },
+            "coevolution_partners": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Composite evidence score (0-100); <50 mandates trusting MD/AF3 over unverified speculation."
+        },
+        "action_tier": {
+          "type": "integer",
+          "enum": [1, 2, 3, 4],
+          "description": "1: >=80 Proven/Freeze; 2: 50-79 Strong causal signal; 3: 25-49 Conflicting/weak; 4: <25 Refuted/DOA."
+        },
+        "structural_contacts": {
+          "type": "object",
+          "required": ["apo", "holo", "complex_or_procap"],
+          "properties": {
+            "apo": { "$ref": "#/definitions/contact_state" },
+            "holo": { "$ref": "#/definitions/contact_state" },
+            "complex_or_procap": { "$ref": "#/definitions/contact_state" }
+          }
+        },
+        "literature_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source_id", "quote", "effect_direction", "fto_status"],
+            "properties": {
+              "source_id": { "type": "string", "minLength": 1 },
+              "variants_tested": { "type": "array", "items": { "type": "string" } },
+              "quote": { "type": "string", "minLength": 1 },
+              "effect_direction": {
+                "type": "string",
+                "enum": ["beneficial", "neutral", "deleterious", "mixed", "mechanistic_context"]
+              },
+              "fto_status": {
+                "type": "string",
+                "enum": ["clear", "prior_art_benchmark", "patent_restricted", "unknown"]
+              }
+            }
+          }
+        },
+        "md_energy_pre_kcal": {
+          "type": ["number", "null"],
+          "description": "State-1 (pre-catalysis/substrate) MM-GBSA idecomp=1 per-residue energy (kcal/mol)."
+        },
+        "md_energy_post_kcal": {
+          "type": ["number", "null"],
+          "description": "State-3 (post-catalysis/product) MM-GBSA idecomp=1 per-residue energy (kcal/mol)."
+        },
+        "md_energy_delta_turnover_kcal": {
+          "type": ["number", "null"],
+          "description": "Turnover energy shift (md_energy_post_kcal - md_energy_pre_kcal, kcal/mol)."
+        },
+        "md_outcomes_pass": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/computational_outcome" }
+        },
+        "md_outcomes_fail": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/computational_outcome" }
+        },
+        "wetlab_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["variant", "assay", "measured_value", "status", "source_file"],
+            "properties": {
+              "variant": { "type": "string", "minLength": 1 },
+              "assay": { "type": "string", "minLength": 1 },
+              "measured_value": { "type": "number" },
+              "unit": { "type": "string" },
+              "wt_fold_change": { "type": ["number", "null"] },
+              "status": { "type": "string", "enum": ["pass", "partial", "fail", "control"] },
+              "source_file": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "statement_summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reconciled site synthesis audited free of stale contradicted prose."
+        }
+      }
+    },
+    "contact_state": {
+      "type": "object",
+      "required": ["is_interface", "min_distance_angstrom", "partner_residues"],
+      "properties": {
+        "is_interface": { "type": "boolean" },
+        "min_distance_angstrom": { "type": ["number", "null"], "minimum": 0 },
+        "partner_residues": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "computational_outcome": {
+      "type": "object",
+      "required": ["wave_id", "variant", "method", "verdict", "reason", "source_artifact"],
+      "properties": {
+        "wave_id": { "type": "string", "minLength": 1 },
+        "variant": { "type": "string", "minLength": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "verdict": { "type": "string", "enum": ["pass", "fail"] },
+        "key_metrics": { "type": "object" },
+        "reason": { "type": "string", "minLength": 1 },
+        "source_artifact": { "type": "string", "minLength": 1 }
+      }
+    },
+    "design_card": {
+      "type": "object",
+      "required": ["design_id", "category", "mutations", "status", "summary", "metrics"],
+      "properties": {
+        "design_id": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "enum": ["lead", "backup", "control", "rejected"] },
+        "mutations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "metrics": { "type": "object" },
+        "source_artifact": { "type": "string" }
+      }
+    }
+  }
+}
