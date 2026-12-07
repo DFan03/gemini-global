@@ -28,7 +28,7 @@ Use this protocol to evaluate every engineered enzyme variant across the full ca
 ---
 
 ## 3. `State 2` — Covalent / Ternary Catalysis & `50 ns` Plateau
-**Goal:** Confirm that the covalent acyl-/thioester/glycosyl-enzyme intermediate (or ternary enzyme–substrate–cofactor complex) maintains productive chemistry long enough for nucleophilic/co-substrate attack while avoiding hydrolytic side-reactions.
+**Goal:** Confirm that the covalent acyl-/thioester/glycosyl-enzyme intermediate (or cofactor-bound ternary enzyme–substrate complex) maintains productive chemistry long enough for nucleophilic/co-substrate attack while avoiding hydrolytic side-reactions.
 
 - [ ] **Dual-Protonation Co-Substrate Seeding:**
   - When a small-molecule donor/acceptor has an assay-relevant `pKa` near reaction pH (e.g., primary amine `H3N+` vs neutral `NH2`, or protonated vs deprotonated acid/thiol), seed and simulate **both protonation microstates** explicitly across independent trajectories.

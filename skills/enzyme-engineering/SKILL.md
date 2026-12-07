@@ -69,11 +69,22 @@ Before ordering genes, compile a visual **MD Control Cross-Validation Proof** de
 
 | Stage | Primary Observable / Gate | Pass Criterion | Disqualifying Failure Mode |
 |---|---|---|---|
+| **Phase 0 Controls** | `Positive`, `Dead`, `Benchmark` | Rank order & failure mechanism reproduced on intact substrate | Controls unseparated or tested on cropped stubs |
 | **Pre-MD AF3** | Active + Zymogen AF3, `SAP` | Core `RMSD` intact, pro-cap shields cleft, `SAP <= 1.20× WT` | Apo misfolding, exposed hydrophobic patch, blocked maturation |
 | **`State 1` Screen** | `d_eq`, `< 4.5 Å` dwell, `ΔContacts` | Productive well in `2/2` seeds, `ΔContacts(Parked−Reactive) <= 0` | Exosite Velcro trapping or instant unbinding |
 | **`State 2` (`50 ns`)** | Dyad geometry, Bürgi–Dunitz, water | Stable over `20–50 ns` plateau in both co-substrate protonations | Late `20–50 ns` dyad drift or hydrolytic water flooding |
 | **`State 3` (`50 ns`)** | `ΔE_turnover`, `idecomp=1` | `ΔG_post > ΔG_pre` (release), no persistent rim clamp (`<= -2.0 kcal/mol`) | Product inhibition / persistent exosite clamping |
 | **Wet-Lab Audit** | `P1'–P2'`, tag distance, `pI`, `NG` | Tag-free mature enzyme (`0 mM EDTA`), `|pI − pH| >= 1.0`, `0` filler | C-term steric clash, cleavage stall, `pI` precipitation |
+
+---
+
+## Deliverable Standards Before Wet-Lab Order
+
+Every synthesis freeze package must contain four concise, verified artifacts:
+1. **Merit-Only, AA-Only Order Table (`.xlsx`):** Full expression-ready AA and cleaved mature AA, length, `MW`, `pI`, tag/cleavage note, and deduplicated footnotes (`0` quota filler, `0` codon-optimized DNA).
+2. **MD Control Cross-Validation Proof:** Visual proof separating `Positive / Dead / Benchmark` controls, rejecting negative-SAR kill-switches, showing two-method concordance (`r >= 0.85` if SMD included) and `2/2` seed variance, plus explicit classical-MD limits.
+3. **Visual Trajectory & Trace Atlas:** Self-contained HTML summary + PyMOL `.pse` scenes illustrating `State 1 -> 2 -> 3` poses, `20–50 ns` distance/contact traces, and `idecomp=1` release profiles.
+4. **Fair Single-Condition Wet-Lab SOP:** Concise bilingual/bench protocol covering `0 mM EDTA` reverse-IMAC tag removal, cleavage verification, storage buffer, and one shared head-to-head assay condition against `WT` and `Benchmark`.
 
 ---
 
