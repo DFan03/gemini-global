@@ -65,10 +65,30 @@ Assign each residue a quantitative `confidence_score` (`0–100`) and discrete `
   - Synchronized `design_cards[]` gallery displaying active leads, benchmark controls, and rejected variants.
 
 ### 4. Contradiction Cleanup & Mandatory Post-Sync Audit Gate
-Whenever new wave data overturns an earlier assumption, update `md_outcomes_fail[]`/`wetlab_outcomes[]`, downgrade `confidence_score` and `action_tier`, and strip stale contradicted claims from `statement_summary` before rebuilding the HTML.
+Whenever new wave data overturns an earlier assumption, execute the contradiction-cleanup protocol:
+- Append the failing variant and reason to `md_outcomes_fail[]` or `wetlab_outcomes[]` (`0` silent drops).
+- Downgrade `confidence_score` and `action_tier` (to Tier 4 `< 25` when disproven).
+- Rewrite `statement_summary` to state the current verified mechanism and strip every stale contradicted claim before rebuilding the HTML.
 
 Run and pass all 4 post-sync checks after **every** wave before reporting completion:
 1. **Parity (`parity_diffs == 0`):** Deep-compare the JSON embedded in `visuals/<project>_site_evidence_3d.html` against `reference/site_confidence_ledger.json` and validate against `site_ledger_schema.json`.
 2. **Offline & Numeric Hygiene:** Confirm `0` external `http://`/`https://` URLs and `0` `NaN`/`undefined` values across JSON and HTML.
 3. **Stale Prose Audit:** Confirm `0` stale contradicted prose strings in `statement_summary` on Tier-4/refuted sites.
 4. **Headless Browser Smoke Test:** Render `visuals/<project>_site_evidence_3d.html` in headless Chrome with `0` console/page errors, verifying 3D canvas mount, all 6 coloring dropdown states, residue drawer click-through, and `design_cards[]` rendering.
+
+## Pillar-to-Schema Quick Reference
+| Pillar | Primary JSON Fields | Authoritative Source Input |
+| :--- | :--- | :--- |
+| 1. Conservation | `conservation` (`wt_freq`, `shannon_entropy`, `top_variants[]`) | Curated MSA frequency & co-evolution table |
+| 2. Literature & FTO | `literature_evidence[]` (`source_id`, `quote`, `fto_status`) | Verbatim paper/patent extraction |
+| 3. Multi-State Contacts | `structural_contacts` (`apo`, `holo`, `complex_or_procap`) | Reference crystal/AF3 coordinate shells |
+| 4. MD / AF3 & `idecomp=1` | `md_outcomes_pass[]`, `md_outcomes_fail[]`, `md_energy_*` | Raw `summary.json`, State-1/State-3 `idecomp=1` CSV |
+| 5. Wet-Lab Assays | `wetlab_outcomes[]` (`assay`, `measured_value`, `status`) | Verified experimental assay TSV/CSV |
+| Synthesis & UI Cards | `confidence_score`, `action_tier`, `statement_summary`, `design_cards[]` | Deterministic sync script (`scripts/sync_site_evidence_map.py`) |
+
+## Wave Update Checklist
+1. Parse raw compute (`summary.json`, `idecomp=1` State-1/State-3 tables) and wet-lab TSVs via Python (never hand-copy numbers).
+2. Recompute `md_energy_delta_turnover_kcal`, `confidence_score`, and `action_tier` across all modified positions.
+3. Run contradiction sweep on `statement_summary` for any newly failed or downgraded positions.
+4. Validate `reference/site_confidence_ledger.json` against [resources/site_ledger_schema.json](resources/site_ledger_schema.json).
+5. Regenerate `visuals/<project>_site_evidence_3d.html` and run the 4-point Post-Sync Audit Gate (`parity_diffs == 0`).
