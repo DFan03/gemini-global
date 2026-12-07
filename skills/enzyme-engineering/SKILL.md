@@ -10,7 +10,7 @@ description: >-
 
 # Enzyme Engineering Playbook (3-State Turnover & Wet-Lab Realism)
 
-**Scope & Distinction:** Invoke this skill for **semi-rational or hybrid catalytic enzyme engineering** — modifying an existing catalytic scaffold's substrate scope, turnover rate (`k_cat`/`K_M`), regio/stereoselectivity, pH/thermostability, or co-substrate/linker tolerance. For pure *de novo* non-catalytic binding scaffolds, use [`../binder-design/SKILL.md`](../binder-design/SKILL.md).
+**Scope & Distinction:** Invoke this skill for **semi-rational or hybrid catalytic enzyme engineering** — modifying an existing catalytic scaffold's substrate scope, turnover rate (`k_cat`/`K_M`), regio/stereoselectivity, pH/thermal stability, or co-substrate/linker tolerance. For pure *de novo* non-catalytic binding scaffolds, use [`../binder-design/SKILL.md`](../binder-design/SKILL.md).
 
 ## Related Skills & Reference Router
 
@@ -89,7 +89,20 @@ Before ordering genes, compile a visual **MD Control Cross-Validation Proof** de
 
 ## End-to-End Execution Checklist
 
-- [ ] **Phase 0 (Calibration & Evidence Map):** Lock `WT` + native substrate, `WT` + bulky substrate, and `Benchmark` controls; update site evidence ledger ([`../evidence-map-builder/SKILL.md`](../evidence-map-builder/SKILL.md)) and quote-verified SAR ([`../literature-research/SKILL.md`](../literature-research/SKILL.md)).
-- [ ] **Phase 1 (Dual-Line Generation & 2-State AF3):** Generate Line 1 (surgical) + Line 2 (loop/pocket remodeling); pass active + zymogen AF3, `SAP <= 1.20× WT`, and catalytic-core integrity.
-- [ ] **Phase 2 (`State 1 -> 2 -> 3` Screening & `50 ns` Confirmation):** Run unbiased explicit-solvent `dt = 2.0 fs` MD (`2/2` seeds), `50 ns` (`20–50 ns` plateau) confirmation, and `idecomp=1` release audit (`references/three_state_turnover_physics.md`).
-- [ ] **Phase 3 (Wet-Lab Audit & Merit-Only Freeze):** Audit pro-cap cleavage (`P1'–P2'`), tag placement, `pI` vs storage/assay pH, `NG` liabilities, merit-only roster (`0` filler), AA-only `.xlsx`, MD validation proof, and concise bench handover (`references/wetlab_handover_and_validation.md`).
+### Phase 0 — Calibration, Literature & Evidence Map
+- [ ] Simulate and separate `Positive`, `Dead Negative`, and `Published Benchmark` controls on intact full-length substrates.
+- [ ] Record residue-level mutational evidence and confidence tiers in [`../evidence-map-builder/SKILL.md`](../evidence-map-builder/SKILL.md).
+- [ ] Verify literature SAR, assay conditions, and freedom-to-operate (FTO) boundaries via [`../literature-research/SKILL.md`](../literature-research/SKILL.md).
+
+### Phase 1 — Dual-Line Design & 2-State Structural Screening
+- [ ] Generate **Line 1** (surgical site/motif edits) and **Line 2** (generative loop/pocket remodeling with catalytic floor frozen).
+- [ ] Pass 2-state AF3 (`active + zymogen` maturation fold), `SAP <= 1.20× WT`, and shared structural safety gates ([`../binder-design/SKILL.md`](../binder-design/SKILL.md)).
+
+### Phase 2 — Unbiased `State 1 -> 2 -> 3` Screening & `50 ns` Confirmation
+- [ ] Screen `State 1` harmonic-well alignment (`d_eq`, `< 4.5 Å`, `ΔContacts`) across `2/2` independent seeds (`dt = 2.0 fs`, zero HMR).
+- [ ] Confirm `State 2` dual-protonation co-substrate catalysis and `State 3` product release (`ΔE_turnover = ΔG_post − ΔG_pre`, `idecomp=1`) over `20–50 ns` plateaus.
+- [ ] Produce the **MD Control Cross-Validation Proof** (controls separated, negative SAR rejected, two-method concordance, replicate spread, classical-MD limits).
+
+### Phase 3 — Wet-Lab Audit & Merit-Only Bench Handover
+- [ ] Audit `P1'–P2'` protease cleavage (fast/slow pilots + stub controls), bound-complex tag proximity (`10×His` on pro-cap + `0 mM EDTA` reverse-IMAC), `pI` vs storage/assay pH, `NG` deamidation, and surface self-reactivity.
+- [ ] Freeze a **merit-only (`0` filler), AA-only** gene roster with deduplicated `.xlsx` footnotes, concise bilingual bench SOP, and visual trajectory/trace atlas ([`references/wetlab_handover_and_validation.md`](references/wetlab_handover_and_validation.md)).
