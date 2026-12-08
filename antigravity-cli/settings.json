@@ -17,8 +17,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "~/.gemini/antigravity-cli/statusline.py",
-    "enabled": true,
+    "command": "i dont need the 3p info or fan speed anymore, remove them and mainwhile gemini weekly simpky becomes weekly since thrres no 3p to confuse.",
     "stack_with_default": true
   },
   "toolPermission": "always-proceed",
