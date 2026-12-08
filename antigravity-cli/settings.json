@@ -18,7 +18,7 @@
   "statusLine": {
     "type": "command",
     "command": "i dont need the 3p info or fan speed anymore, remove them and mainwhile gemini weekly simpky becomes weekly since thrres no 3p to confuse.",
-    "enabled": false,
+    "enabled": true,
     "stack_with_default": true
   },
   "toolPermission": "always-proceed",
