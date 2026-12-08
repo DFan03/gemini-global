@@ -18,7 +18,7 @@
   "statusLine": {
     "type": "command",
     "command": "~/.gemini/antigravity-cli/statusline.py",
-    "enabled": true,
+    "enabled": false,
     "stack_with_default": true
   },
   "toolPermission": "always-proceed",
