@@ -27,6 +27,9 @@ Activate as mandatory **Gate B** after **Neon (`Ne`)**, **Hydrogen (`H`)**, or *
      - Sequence TSVs: `--check-sequences <file.tsv ...> [--seq-col sequence --name-col name --forbid-sequon --exempt-rfd4-sequon]`
      - Handover / summary metric TSVs: `--check-metrics <metrics.tsv ...>`
      - Per-small-round biophysical circuit breaker: `--check-round <summary.tsv ...> [--profile {auto,m1_pocket,m2_anchor,linked_fusion,whole_enzyme_check} --min-pass-count 1]` (exit `2 = ROUND_FAILED`, exit `3 = ASSAY_INVALID`)
+     - **Project plugins (generic core, no project rules inside):** `argon_audit.py` auto-imports every `<git root>/.agents/audit_plugins/*.py` found walking up from CWD and from the audited files, calling `register(registry)` (hooks: `add_privacy_pattern`, `add_round_profile`, `set_round_checker`, `add_sequence_cli_options`, `add_pro_waiver`; see `PluginRegistry` in the tool).
+     - Hidden flags: `--plugin <file.py>` loads an extra plugin, `--no-plugins` forces generic behaviour; a plugin that fails to import aborts with exit `2` (never a silent weaker audit). Factor C's `--profile`/`--allow-wt-lectin-pro`/round thresholds live ONLY in `factorC-binder/.agents/audit_plugins/factorc_checks.py`.
+     - New project rules (thresholds, control tokens, constants) go into that project's own `.agents/audit_plugins/<project>_checks.py`, NEVER into the global tool.
      - Privacy & server rules (`--check-privacy`): **RETIRED 2026-11-30 — nothing is confidential; do not run it** (keep `--check-html`, `--check-metrics`, `--check-sequences`, `--check-round`, `pytest`, and cell-by-cell TSV verification active).
    - If code or tests were added/modified (or on full-wave sign-off), run `python3 -m pytest -q`.
    - If `docs/HANDOFF.md` was updated, run `python3 ~/.gemini/skills/hydrogen-documentator/tools/check_handoff_budget.py docs/HANDOFF.md`.
