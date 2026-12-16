@@ -9,6 +9,7 @@ Use this protocol to evaluate every engineered enzyme variant across the full ca
 - [ ] **Active-Site Protonation Lock:** Assign catalytic nucleophile/general-base/general-acid protonation states from high-resolution crystal/neutron structures and mechanistic pKa expectations (e.g., thiolate/imidazolinium ion pair vs neutral dyad). Never silently accept blind default `tleap`/`pdb2gmx` protonation on catalytic residues.
 - [ ] **Timestep & Solvent:** Run explicit water + physiological salt at `dt = 2.0 fs` with SHAKE/LINCS on X–H bonds only (no hydrogen mass repartitioning [HMR] for catalytic kinetics or active-site geometry audits).
 - [ ] **Strict `2/2` Seed Repeatability:** Run at least two independent velocity/coordinate seeds per candidate at screening and confirmation stages; reject single-seed flukes.
+- [ ] **Pre-MD Glycine & Covalent `TI1` Hygiene:** Before launching GPU MD, verify that catalytic-flanking and remodeled-loop glycines passed the **Ramachandran `(\phi,\psi)` audit** (obligate positive-`\phi` `\alpha_L` glycines frozen; steric-clearance glycines preserved) and that AF3 covalent / tetrahedral-intermediate (`TI1`) geometry was used strictly as a **binary pre-MD sanity rejector**—never as a ranking score (over-packing `TI1` degrades `State 1` substrate binding or `State 3` product release).
 
 ---
 

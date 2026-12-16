@@ -41,22 +41,30 @@ Never tack a `6×His` or `10×His` tag onto an arbitrary terminus without checki
 
 ---
 
-## 4. Merit-Only, AA-Only Gene Roster & Fair Head-to-Head Wet-Lab SOP
-- [ ] **Merit-Only (`0` Quota-Padding) Selection:**
-  - Never pad a gene order to hit an arbitrary split (e.g., forcing equal numbers from `Line 1` and `Line 2` when one line fails gates).
+## 4. Merit-Only, AA-Only Gene Roster, Tiered Assay Triage & Low-N Post-Mortem
+- [ ] **Wet-Lab-Scarce Reliability & `Line 2` Wildcard Cap (`N = 10–20` tubes/round):**
+  - Target the `90–100%` per-tube reliability regime via heavy dry-lab filtering (explicitly rejecting `15–50%` volume-gambling).
+  - Never pad a gene order to hit an arbitrary split (e.g., never force a `50/50` split between `Line 1` and `Line 2`). Cap de novo / partial-diffusion backbone wildcards (`Line 2`) at **`<= 2–4` slots max** per `10–20` tube round, seeded preferentially via low-noise local partial diffusion (`<= 4–6` aa) around wet-lab-proven hit backbones, and require `Line 2` to beat `Line 1` by a clear risk-adjusted margin across all dry-lab gates.
   - Every ordered construct MUST earn its slot solely via multi-gate merit (`AF3 + SAP + State 1/2/3 2/2 seeds + 50 ns plateau + idecomp=1` + wet-lab hygiene), while preserving controlled mechanistic diversity across non-redundant hypotheses.
   - Always include mandatory in-plate controls: `WT` (positive/negative baseline), `Published Benchmark(s)`, and `Catalytic-Null` (if assay background subtraction is needed).
+- [ ] **Pre-Synthesis Fast Tiered Virtual LOO Trim (`< 5 min`, Zero Apo MD):**
+  - Before locking synthesis sequences, run **Tier 1** zero-shot narrow-subfamily pLM / MSA log-likelihood + `ThermoMPNN` `ΔΔG` across **every single-mutation leave-one-out (LOO) reversion** of the finalists (`< 5 min` total) to strip out silent expression-killers and zero-gain passenger edits.
+  - Run **Tier 2** fast single-reversion AF3 **only** on the few suspicious edits flagged by Tier 1; **never** burn apo MD on `~75` LOO reversions. Use narrow-subfamily pLMs strictly as a **dry-lab fitness/expression veto**, never as a multi-dozen-mutation generator for non-natural substrates.
 - [ ] **AA-Only Gene Orders:**
   - Deliver **amino-acid (`AA`) sequences only** in order spreadsheets (`.xlsx`, `.tsv`, `.fasta`): full expression-ready construct AA (including tag + pro-cap + cleavage site + mature domain) AND cleaved mature AA side-by-side with exact length and theoretical `MW`/`pI`.
   - Do **not** generate codon-optimized DNA or restriction-flanked inserts; let the synthesis vendor run host-matched codon optimization directly from verified `AA` sequences.
-- [ ] **Fair Single-Condition Head-to-Head Assay SOP:**
-  - Test `WT`, `Published Benchmark`, and all engineered variants in parallel under **one shared canonical reaction condition** (identical enzyme molarity, substrate stoichiometry, co-substrate excess, buffer, temperature, and time-course quenching) BEFORE any variant-specific optimization, so activity gains cannot be artifacts of pH/temperature/enzyme-loading drift.
+- [ ] **Zero-Upfront-Tax Tiered Wet-Lab Assay Triage:**
+  - **Tier 1 (Upfront on ALL ordered tubes):** Run **only** the single core head-to-head target-activity assay (identical enzyme molarity, substrate stoichiometry, co-substrate excess, buffer, temperature, and quench time across `WT`, `Benchmark`, and variants) plus routine expression/purity verification (`SDS-PAGE`/`A280`). Do **not** burden the bench with upfront active-site titrations or multi-timepoint kinetic curves across every tube.
+  - **Tier 2 (Conditional on `2–4` selected tubes ONLY, post-primary readout):** (a) Run **one** early pre-saturation kinetic time point on the top `2–3` hits to separate true `k_cat` below endpoint ceiling, and (b) run a small-substrate / active-site check **only** on `1–2` puzzling "high-expression, zero-activity" duds.
+- [ ] **Pre-Registered Low-N (`N < 50`) Post-Mortem:**
+  - Before unblinding each round, pre-register a simple **"A vs A+mutation" paired mechanistic falsification checklist** (pooling historical negatives to avoid Berkson selection-bias range restriction).
+  - Explicitly **ban** fitting multi-feature ML weights on `N < 50` datasets.
 
 ---
 
 ## 5. Concise Wet-Lab Handover Package Checklist
 Deliver a clean, self-contained bench package (no sprawling prose walls):
 1. **AA-Only Order Sheet (`.xlsx`):** Construct ID, design hypothesis, full expression AA, cleaved mature AA, mature length, mature `MW`, mature `pI`, tag/cleavage format, and **deduplicated footnotes** (one footnote per unique caveat/rule, never repeated boilerplate across rows).
-2. **Concise Bilingual Bench Handover (EN/ZH):** 1-page expression, `0 mM EDTA` reverse-IMAC purification, cleavage check (`SDS-PAGE` band shift), storage buffer, and head-to-head LC-MS/HPLC assay SOP.
+2. **Concise Bilingual Bench Handover (EN/ZH):** 1-page expression, `0 mM EDTA` reverse-IMAC purification, cleavage check (`SDS-PAGE` band shift), storage buffer, Tier-1 single core assay SOP, conditional Tier-2 follow-up triggers (`2–4` tubes max), and the pre-registered `"A vs A+mutation"` falsification checklist.
 3. **Visual Trajectory & Trace Atlas:** Compact HTML dashboard + PyMOL `.pse` scenes showing `State 1 -> 2 -> 3` conformations, contact/distance traces (`20–50 ns`), and `idecomp=1` release profiles.
 4. **MD Control Cross-Validation Proof:** Single summary figure/panel proving Positive/Dead/Benchmark separation, negative-SAR rejection, two-method agreement, `2/2` replicate spread, and explicit classical-MD caveats.
