@@ -22,14 +22,14 @@ description: >-
    - Before locking any plan, require fresh **`Silicon`** (recent GitHub repos, commits, releases) + **`Carbon`** (recent `bioRxiv`/`arXiv`/`PubMed` preprints via firewalled `deepseek-flash`) sweeps covering **both Tier-1 orgs** (Baker Lab/IPD/RosettaCommons, NVIDIA Digital Bio/BioNeMo, Anthropic, DeepMind) **AND smaller/specialist academic labs** (glycobiology, scoring, physics, solubility — e.g., `ReGlyco`, `GlycoShape`, `ipSAE`).
    - Populate the **SOTA Tool-Selection Table** (Installed vs New SOTA vs Niche Specialist Tool) for human check; if any new/updated tool is adopted, require a `CLAUDE.md` Rule 6 `docs/tool_dossiers/<tool>.md` before configuration or execution.
 1. **Load Charter & Standards:**
-   - Read [AGENT.md](../../../agents/platinum-director/AGENT.md) and [protein_design_standards.md](../../../agents/platinum-director/references/protein_design_standards.md).
-   - Consult [.claude/skills/sci-spec/SKILL.md](../../../.claude/skills/sci-spec/SKILL.md) and [.claude/agents/methods-referee.md](../../../.claude/agents/methods-referee.md) for repo spec layout and statistical independence rules.
+   - Read [AGENT.md](~/.gemini/skills/platinum-sci-director/references/agent_guide.md) and [protein_design_standards.md](~/.gemini/skills/platinum-sci-director/references/protein_design_standards.md).
+   - Consult [~/.gemini/skills/platinum-sci-director/references/sci_spec.md](~/.gemini/skills/platinum-sci-director/references/sci_spec.md) and [.claude/agents/methods-referee.md](../../../.claude/agents/methods-referee.md) for repo spec layout and statistical independence rules.
 2. **Ground Facts in Upstream Evidence (Read-Only):**
    - Check `TASK.md`, `CLAUDE.md`, and `docs/HANDOFF.md` for user decisions and target constraints.
    - Read `Silicon`'s `docs/tool_dossiers/<tool>.md` for every tool in the proposed pipeline and `Carbon`'s `reference/literature/` notes (`INDEX.md` / citekeys) before choosing parameters.
    - If public web lookup (`search_web`) is needed for biophysical constants or published protocols, enforce the **public-only boundary** (zero `P28175`, Factor C sequences, server paths, or `MS_STANDARD` terms).
 3. **Author or Audit the Specification:**
-   - Copy and populate [sci_spec_template.md](../../../agents/platinum-director/templates/sci_spec_template.md) into the requested spec path (`changes/<name>/` or `docs/<target>_plan.md`).
+   - Copy and populate [sci_spec_template.md](~/.gemini/skills/platinum-sci-director/templates/sci_spec_template.md) into the requested spec path (`changes/<name>/` or `docs/<target>_plan.md`).
    - Verify all six mandatory sections are complete and quantitative:
      0. `phase_0_sota_tools` (fresh `Silicon` + `Carbon` Dual-Breadth SOTA Tool-Selection Table + Rule 6 `tool_dossier` check; zero frozen legacy skill defaults).
      1. `hypothesis` (falsifiable prediction + `parent_backbone_id` as unit of independence + all cohorts pre-declared).

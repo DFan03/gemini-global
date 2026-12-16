@@ -15,12 +15,12 @@ Activate when implementing or refactoring pipeline scripts (`scripts/**/*.py`, `
 
 ## Procedure
 1. **Load Specifications & Rules:**
-   - Read `agents/neon-coder/AGENT.md` and `agents/neon-coder/references/hpc_and_code_checklist.md`.
-   - Read `.claude/skills/code-standard/PREAMBLE.md`, `docs/HANDOFF.md`, and any referenced `docs/tool_dossiers/<tool>.md` or `docs/*_plan.md` from the caller's brief.
+   - Read `~/.gemini/skills/neon-hpc-coder/references/agent_guide.md` and `~/.gemini/skills/neon-hpc-coder/references/hpc_and_code_checklist.md`.
+   - Read `~/.gemini/skills/neon-hpc-coder/references/code_standard_preamble.md`, `docs/HANDOFF.md`, and any referenced `docs/tool_dossiers/<tool>.md` or `docs/*_plan.md` from the caller's brief.
 2. **Author Modular, Test-Backed Code:**
    - Implement pure, type-hinted functions with deterministic `--seed` (default `0`), UTC logging, `pathlib.Path` I/O, and Baker Chaperone lineage columns (`source_backbone` -> `design_id`).
    - Hard-enforce biological gates in scoring code: `0 Cys` on all designs, `0 Pro` on all non-`RFD4-*` / non-`rfd4raw_*` designs, `buried_frac >= 0.75`, intact whole-enzyme clash gates, and winner-only `.pse` rendering.
-   - Base shell runners on `agents/neon-coder/templates/resumable_stage_runner.sh` (`set -euo pipefail`, `export TZ=UTC`, `TMPDIR=/data/dongli/tmp`, `.done_<stage>` markers, `$RUN/timings.tsv` for `pd_watch.sh`, `nvidia-smi` foreign-PID guard, `flock -s` + `taskset -c 0-47,96-143`).
+   - Base shell runners on `~/.gemini/skills/neon-hpc-coder/templates/resumable_stage_runner.sh` (`set -euo pipefail`, `export TZ=UTC`, `TMPDIR=/data/dongli/tmp`, `.done_<stage>` markers, `$RUN/timings.tsv` for `pd_watch.sh`, `nvidia-smi` foreign-PID guard, `flock -s` + `taskset -c 0-47,96-143`).
 3. **Verify Locally First (`BypassSandbox: false`):**
    - Write synthetic-fixture unit tests in `tests/test_<module>.py` and run `python3 -m pytest -q` locally.
    - Confirm zero server IPs, hostnames, `/tmp/` leaks, or `MS_STANDARD` references in all touched files.

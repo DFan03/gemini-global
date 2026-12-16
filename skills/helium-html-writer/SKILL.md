@@ -6,7 +6,7 @@ description: Build self-contained, zero-CDN, publication-grade HTML5 dashboards,
 # Helium HTML Writer Skill
 
 ## Procedure
-1. Read `agents/helium-html/AGENT.md` and `agents/helium-html/templates/design_tokens.css`.
+1. Read `~/.gemini/skills/helium-html-writer/references/agent_guide.md` and `~/.gemini/skills/helium-html-writer/templates/design_tokens.css`.
 2. Verify all facts, names, file paths, and numbers from the caller's brief and referenced repo files.
 3. Build a single self-contained `.html` file (`<!DOCTYPE html>`) with:
    - Light + dark mode CSS custom properties (`prefers-color-scheme: dark`).

@@ -6,12 +6,12 @@ description: Build self-contained PyMOL-style cartoon HTML5 <canvas> 3D molecula
 # Krypton Molecular Renderer Skill
 
 ## Procedure
-1. Read `agents/krypton-renderer/AGENT.md` and `agents/krypton-renderer/references/cartoon_spec.md`.
+1. Read `~/.gemini/skills/krypton-mol-renderer/references/agent_guide.md` and `~/.gemini/skills/krypton-mol-renderer/references/cartoon_spec.md`.
 2. Inspect input structure JSON/JS or PDB/mmCIF schemas (`ca_a`, `ca_b`, `glycan_atoms`, `glycan_bonds`, `glycan_link`, `glycan_rings`, `if_sticks`, `n624`, `hbonds`, `clashes`) and preserve full backward compatibility with `KryptonCartoonViewer` / `ProteinViewer3D` (`load()`, `loadStruct()`, `resizeAndRender()`, `setFocus()`, `toggle()`, `reset()`, mouse/wheel drag/zoom).
-3. When extracting coordinates from PDB/mmCIF, use `agents/krypton-renderer/tools/extract_cartoon_json.py` (strictly stdlib, real atomic coordinates, backbone H-bond / Cα-distance SS inference, and 6-membered pyranose ring detection).
-4. When embedding or updating the 3D `<canvas>` engine, use `agents/krypton-renderer/tools/krypton_cartoon_engine.js` with zero external CDNs, true PyMOL-style cartoon ribbons/arrowheads/loops, SNFG pyranose ring shading, full Painter's depth sorting, and degenerate-vector `NaN` guards.
+3. When extracting coordinates from PDB/mmCIF, use `~/.gemini/skills/krypton-mol-renderer/tools/extract_cartoon_json.py` (strictly stdlib, real atomic coordinates, backbone H-bond / Cα-distance SS inference, and 6-membered pyranose ring detection).
+4. When embedding or updating the 3D `<canvas>` engine, use `~/.gemini/skills/krypton-mol-renderer/tools/krypton_cartoon_engine.js` with zero external CDNs, true PyMOL-style cartoon ribbons/arrowheads/loops, SNFG pyranose ring shading, full Painter's depth sorting, and degenerate-vector `NaN` guards.
 5. Run mandatory verification before returning `DONE`:
-   - `node --check agents/krypton-renderer/tools/krypton_cartoon_engine.js`
+   - `node --check ~/.gemini/skills/krypton-mol-renderer/tools/krypton_cartoon_engine.js`
    - Headless Node mock-canvas simulation verifying `"cartoon"` and `"tube"` modes emit `> 0` filled ribbon quads/polygons + arrowhead triangles + SNFG sugar rings and `0` `NaN` coordinates.
    - `python3 -m pytest -q tests/test_krypton_cartoon.py` (when extractor or tests are modified).
 

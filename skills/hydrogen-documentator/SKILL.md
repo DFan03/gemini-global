@@ -17,15 +17,15 @@ Activate whenever creating or updating `docs/HANDOFF.md`, `README.md`, `docs/*_R
    - If the task is strictly moving files, organizing folders/archives, or syncing deliveries (`mv`, `cp`, `rsync` across `ready_to_test/`, `results/`, `docs/`), skip heavy GPU/pipeline pre-flight checks and unrelated TSV reads: execute directly in 1–2 commands (preserving prior `ready_to_test/<prior_batch>/` snapshots and `/data/dongli` server scope), verify destination paths, and return `DONE`.
    - Fast-path user completion pings use the global `imessage-notify` skill (`python3 ~/.gemini/skills/imessage-notify/scripts/imessage.py "content"`).
 1. **Read Charter & Source Ground Truth First (for Documentation & Reports):**
-   - Read `agents/hydrogen-docs/AGENT.md` and `agents/hydrogen-docs/references/documentation_rules.md`.
+   - Read `~/.gemini/skills/hydrogen-documentator/references/agent_guide.md` and `~/.gemini/skills/hydrogen-documentator/references/documentation_rules.md`.
    - Read `TASK.md`, `docs/HANDOFF.md`, and **every referenced source TSV** (`master_*.tsv`, `filter_*.tsv`, `timings.tsv`, `picks.tsv`, `metrics.tsv`) before drafting a single sentence. Never write numbers from memory.
 2. **Draft / Update Target Documentation:**
-   - **For Run Reports (`*_REPORT.md`):** Follow `agents/hydrogen-docs/templates/run_report_template.md` (1-line bold takeaway, Pipeline Funnel table, Stage Wall Times in UTC, Ranked Winners separating `RFD4-*` and `-ctl`, honest negative/ablation notes, clickable `file://` links).
-   - **For `README.md`:** Follow `.claude/skills/living-report/SKILL.md` so the top table maps every numbered question in `TASK.md` to a concise data-backed answer and section anchor.
+   - **For Run Reports (`*_REPORT.md`):** Follow `~/.gemini/skills/hydrogen-documentator/templates/run_report_template.md` (1-line bold takeaway, Pipeline Funnel table, Stage Wall Times in UTC, Ranked Winners separating `RFD4-*` and `-ctl`, honest negative/ablation notes, clickable `file://` links).
+   - **For `README.md`:** Follow `~/.gemini/skills/hydrogen-documentator/references/living_report.md` so the top table maps every numbered question in `TASK.md` to a concise data-backed answer and section anchor.
    - **For `docs/HANDOFF.md`:** Update server status, completed runs, deliverables, next steps, and dated user decisions in UTC, then verify `wc -l docs/HANDOFF.md` is `<= 80`.
    - **For Bilingual Wet-Lab Deliveries (`ready_to_test/<batch>/`):** Update `handover_keep_<batch>.txt` if requested (preserving prior batch directories untouched) and run `bash scripts/handover/run_all.sh` to build synchronized EN/ZH PDFs, `.xlsx` sequence sheets, `metrics.tsv`, and `.pse` folders.
 3. **Apply Style Hygiene:**
-   - Apply `.claude/skills/academic-humanizer/SKILL.md`: remove AI filler words, over-claiming verbs, clause-stacked sentences, and em-dashes; use **"standard ProteinMPNN"** rather than ambiguous "vanilla".
+   - Apply `~/.gemini/skills/hydrogen-documentator/references/academic_humanizer.md`: remove AI filler words, over-claiming verbs, clause-stacked sentences, and em-dashes; use **"standard ProteinMPNN"** rather than ambiguous "vanilla".
    - Verify clickable `file://` links (e.g. `` `[HANDOFF.md](file:///Users/a000000/Desktop/protein-design/docs/HANDOFF.md)` ``) resolve on disk and confirm **zero** server IPv4s, hostnames, `/tmp/` leaks, or confidential `MS_STANDARD` glycan details appear anywhere.
 4. **Handoff for Argon Audit:**
    - Return a `<= 10`-line status starting with `DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED | NEEDS_APPROVAL`, listing edited files, `HANDOFF.md` line count, and the exact TSV files used so **Argon (`Ar`)** can run cell-by-cell reconciliation.

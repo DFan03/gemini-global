@@ -20,19 +20,19 @@ Activate as mandatory **Gate B** after **Neon (`Ne`)**, **Hydrogen (`H`)**, or *
 
 ## Procedure
 1. **Load Audit Charter & Gates:**
-   - Read `agents/argon-reviewer/AGENT.md` and `agents/argon-reviewer/references/audit_gates.md`.
+   - Read `~/.gemini/skills/argon-quality-auditor/references/agent_guide.md` and `~/.gemini/skills/argon-quality-auditor/references/audit_gates.md`.
 2. **Run Deterministic Automated Checks (`BypassSandbox: false`):**
-   - Execute `python3 agents/argon-reviewer/tools/argon_audit.py` with all flags matching the artifact types under review:
+   - Execute `python3 ~/.gemini/skills/argon-quality-auditor/tools/argon_audit.py` with all flags matching the artifact types under review:
      - HTML artifacts: `--check-html <file.html ...>`
      - Sequence TSVs: `--check-sequences <file.tsv ...> [--seq-col sequence --name-col name --forbid-sequon --exempt-rfd4-sequon]`
      - Handover / summary metric TSVs: `--check-metrics <metrics.tsv ...>`
      - Per-small-round biophysical circuit breaker: `--check-round <summary.tsv ...> [--profile {auto,m1_pocket,m2_anchor,linked_fusion,whole_enzyme_check} --min-pass-count 1]` (exit `2 = ROUND_FAILED`, exit `3 = ASSAY_INVALID`)
      - Privacy & server rules (`--check-privacy`): **RETIRED 2026-11-30 — nothing is confidential; do not run it** (keep `--check-html`, `--check-metrics`, `--check-sequences`, `--check-round`, `pytest`, and cell-by-cell TSV verification active).
    - If code or tests were added/modified (or on full-wave sign-off), run `python3 -m pytest -q`.
-   - If `docs/HANDOFF.md` was updated, run `python3 agents/hydrogen-docs/tools/check_handoff_budget.py docs/HANDOFF.md`.
+   - If `docs/HANDOFF.md` was updated, run `python3 ~/.gemini/skills/hydrogen-documentator/tools/check_handoff_budget.py docs/HANDOFF.md`.
 3. **Reconcile Claims, Citations & Domain Logic:**
    - Cross-check every quantitative claim in Markdown/HTML tables and prose directly against raw TSV cells (`master_*.tsv`, `filter_*.tsv`, `picks.tsv`, `metrics.tsv`, `timings.tsv`).
    - Verify `SASA >= 75%` burial gates, `intact_clash_ok == 1`, matched `-ctl` negative controls, winner-only `.pse` count, "standard ProteinMPNN" terminology, and clickable `file://` links.
 4. **Emit Structured Verdict:**
-   - Follow `agents/argon-reviewer/templates/audit_verdict_template.md`.
+   - Follow `~/.gemini/skills/argon-quality-auditor/templates/audit_verdict_template.md`.
    - Start your reply (`<= 10` lines) with `DONE` followed immediately by `VERDICT: ACCEPTED` or `VERDICT: NEEDS_FIX` (or `VERDICT: REJECTED`, `VERDICT: ROUND_FAILED` [exit `2`], `VERDICT: ASSAY_INVALID` [exit `3`]), automated check counts, and exact `file:line` defect pointers for any failure.

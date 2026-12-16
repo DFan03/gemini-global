@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protein-design.local/agents/carbon-literature/templates/extraction_schema.json",
+  "title": "CarbonLiteratureExtraction",
+  "description": "Standard JSON schema for C · Carbon public paper triage and quote-verified methodological/threshold extraction. Use `NOT STATED` for absent strings; drop any quote that fails local grep verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "doi",
+    "title",
+    "source_status",
+    "tool_used",
+    "parameters",
+    "verbatim_quotes",
+    "relevance_score"
+  ],
+  "properties": {
+    "doi": {
+      "type": "string",
+      "description": "Canonical DOI (e.g. '10.1038/s41586-023-06415-8') or 'NOT STATED' if only arXiv/PMID exists."
+    },
+    "pmid": {
+      "type": "string",
+      "description": "PubMed ID if available, else 'NOT STATED'."
+    },
+    "citekey": {
+      "type": "string",
+      "description": "lit-kb citekey format authorYYYYword (e.g. 'watson2023rfdiffusion')."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact publication or preprint title."
+    },
+    "source_status": {
+      "type": "string",
+      "enum": [
+        "full_text_published",
+        "full_text_preprint",
+        "abstract_only"
+      ],
+      "description": "Provenance tier of the local text read."
+    },
+    "summary_10_lines": {
+      "type": "string",
+      "description": "Concise <=10-line factual summary of what the paper tested and found (zero extrapolation)."
+    },
+    "tool_used": {
+      "type": "array",
+      "description": "Computational design, folding, inverse-folding, or scoring tools used in the study.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "description": "Explicit numerical settings, sampling schedules, or filtering thresholds stated in the text/SI.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "name",
+          "value",
+          "section_or_page"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Parameter or metric name (e.g. 'sampling_temp', 'ipSAE_cutoff', 'recycling_steps')."
+          },
+          "value": {
+            "type": "string",
+            "description": "Exact reported value or 'NOT STATED'."
+          },
+          "section_or_page": {
+            "type": "string",
+            "description": "Exact section, page, or SI table anchor (e.g. 'Methods p. 14', 'Supplementary Table 2')."
+          }
+        }
+      }
+    },
+    "verbatim_quotes": {
+      "type": "array",
+      "description": "Exact character-for-character substrings copied from the source text backing every parameter/threshold. Must pass local substring/grep check.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_or_metric",
+          "quote",
+          "section_or_page",
+          "grep_verified"
+        ],
+        "properties": {
+          "claim_or_metric": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section_or_page": {
+            "type": "string"
+          },
+          "grep_verified": {
+            "type": "boolean",
+            "description": "Set true ONLY after local Python/grep check confirms `quote` exists in the source text."
+          }
+        }
+      }
+    },
+    "relevance_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "description": "0 = irrelevant, 1 = tangential, 2 = background, 3 = useful benchmark, 4 = directly applicable method/threshold, 5 = golden-standard primary reference."
+    }
+  }
+}
