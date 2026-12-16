@@ -33,7 +33,8 @@
 # Default User Communication Rule (HARD RULE — NEVER VIOLATE)
 
 - **Plain-English First (Zero Metric/Jargon Walls):** Unless the user explicitly asks for full technical details or raw numbers, **NEVER dump walls of metrics, scores, or jargon in chat**.
-- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables (PyMOL `.pse` files + HTML illustrations on linuxbox with clickable `file:///` links; NEVER sync/rsync anything to Mac unless explicitly asked), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
+- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables on linuxbox (HTML illustrations with clickable `file:///` links; PyMOL `.pse`/`.pdb`/`.cif` deliverables as plain directory paths ONLY; NEVER sync/rsync anything to Mac unless explicitly asked), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
+- **Visual Deliverable Link Formatting (PI Global Directive `2026-12-16`):** For **HTML reports/dashboards**, give a direct clickable `file:///` link (e.g., `[report.html](file:///path/to/report.html)`). For **PyMOL sessions (`.pse`), PDBs/mmCIFs (`.pdb`, `.cif`), or anything involving PyMOL**, give ONLY the **plain directory path** (e.g., `` `/home/mini/protein-design/.../pymol_dir/` `` — NOT a clickable `file:///` link to the individual `.pse`/`.pdb`/`.cif` file), because the PI runs PyMOL from the terminal inside that directory rather than clicking to open it.
 
 # Login-Node Compute Discipline: linuxbox & Mac Are Login Nodes ONLY (HARD RULE — NEVER VIOLATE)
 
