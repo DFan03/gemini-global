@@ -93,6 +93,8 @@ Compose cleanly with the existing global tool skills:
 5. **Local Substring Audit:** Run a local `grep -F` or Python check confirming
    every `quote` and numeric threshold appears verbatim in `raw_corpus/`. Drop
    or flag any claim failing local verification.
+6. **Confidence Scoring & Trap Checklist:** Score every claim and run the trap
+   checklist in [references/confidence_rubric.md](references/confidence_rubric.md).
 
 ## 5. Patent & Freedom-to-Operate (FTO) Audit Mode
 When auditing patents:

@@ -23,6 +23,7 @@ description: >-
 | **Site Evidence & Confidence Ledger** | [`../evidence-map-builder/SKILL.md`](../evidence-map-builder/SKILL.md) | Maintain living residue-level SAR & confidence tiers before mutating |
 | **Literature SAR & FTO Verification** | [`../literature-research/SKILL.md`](../literature-research/SKILL.md) | Quote-verified prior art, kinetic baselines, and freedom-to-operate (FTO) |
 | **Structural & AF3 Safety Gates** | [`../binder-design/SKILL.md`](../binder-design/SKILL.md) | Shared AF3 multi-seed hygiene, intact-target rule, and `2×` homodimer bans |
+| **Cross-Project Gates** | [`references/cross_project_gates.md`](references/cross_project_gates.md) | Design hygiene, MD-screening physics, wet-lab data audit promoted from projects |
 
 ---
 
