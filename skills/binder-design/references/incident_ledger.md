@@ -1,5 +1,7 @@
 # Binder Design Incident Ledger (Chronological Post-Mortem Archive)
 
+> Target-agnostic lessons only. Project-specific incidents live in `<project_root>/.agents/skills/<project>-design-lessons/` (e.g. factorC-binder → `factorc-design-lessons`).
+
 
 ---
 

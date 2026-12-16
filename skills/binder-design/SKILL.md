@@ -46,6 +46,7 @@ description: >-
 ---
 
 ## Living Update Mandate & References
-Whenever **ANY** new workflow flaw, scoring bug, AF3/diffusion artifact, or biophysical mistake is discovered:
-1. Append a dated row to [`references/incident_ledger.md`](references/incident_ledger.md) (`102` rows: `S1-01.., GOV-01`) and update [`references/anti_patterns.md`](references/anti_patterns.md) (`8` Root-Cause Buckets).
-2. Add the guardrail to this root `SKILL.md` or the relevant child `SKILL.md`, audit with `Argon`, and run `gemini-sync` (`0` secrets/PII/internal IPs).
+Whenever a new workflow flaw, scoring bug, AF3/diffusion artifact, or biophysical mistake is discovered:
+1. **Project-specific** (mentions a target, residue, construct, wave, or project path): append it to `<project_root>/.agents/skills/<project>-design-lessons/references/` (incident_ledger.md / anti_patterns.md; create the skill on first use). It auto-loads only inside that project.
+2. **Target-agnostic** (would apply unchanged to any binder project): add a one-line guardrail to [`references/anti_patterns.md`](references/anti_patterns.md) or the relevant `SKILL.md` — no target names, residue numbers or incident codes — then run `gemini-sync`.
+3. Cross-project gates promoted from projects: [`references/cross_project_gates.md`](references/cross_project_gates.md) (if present). Global [`references/incident_ledger.md`](references/incident_ledger.md) holds only target-agnostic incidents.

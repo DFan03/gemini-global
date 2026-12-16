@@ -1,5 +1,7 @@
 # Binder Design Anti-Pattern Lookup (8 Root-Cause Buckets, `103` Incidents)
 
+> Target-agnostic lessons only. Project-specific incidents live in `<project_root>/.agents/skills/<project>-design-lessons/` (e.g. factorC-binder → `factorc-design-lessons`).
+
 Organized failure-mode lookup covering all **`103`** chronological incidents in [`incident_ledger.md`](incident_ledger.md). Check the relevant bucket BEFORE designing, cropping, scoring, fusing, or launching compute.
 
 ---
