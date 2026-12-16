@@ -27,7 +27,6 @@ Canonical, end-to-end engineering playbook for designing and evolving site-speci
   - **Tier-1 (Metal / Covalent-Assisted Track):**
     - **Metal-Free vs Single `Ca2+` vs Dual `Ca2+` Rule:**
       - **YES to Single `Ca2+`:** Shallow `QPD`-style `Ca2+`-bridged cis-diol coordination on terminal galactose (`-3.5 to -5.5 kcal/mol`); highest wet-lab hit rate without standalone super-lectin cross-reactivity; pair with a detuned protein anchor (`-5 to -8 kcal/mol`) for low-nM AND-gate selectivity + built-in gentle EDTA elution.
-      - **HARD-NO to Dual `Ca2+`:** (`-7 to -10 kcal/mol` on a single sugar) creates a standalone super-lectin that cross-reacts with off-site glycans (e.g., `N523`) independently of the protein anchor and complicates *E. coli* apo folding.
       - **Parallel Metal-Free Insurance:** Always run Metal-Free tracks alongside Single `Ca2+` for EDTA/buffer-independent coverage and sialylated/capped glycan fallback.
     - **Covalent / Reversible-Covalent Track:** Boronate / benzoboroxole cis-diol capture (requires strict reagent compatibility; see Phase 6).
   - **Tier-2 (*De Novo* 2–3 Sugar "Tip-Capping" Socket):**
@@ -44,14 +43,12 @@ Canonical, end-to-end engineering playbook for designing and evolving site-speci
 
 ### Track 4: `Deep-Polar-DE` (Co-Primary Metal-Free Deep-Embedded Pocket Directed Evolution)
 - **Co-Primary Status (NEVER Discard Metal-Free Binders):** Run `Track 4: Deep-Polar-DE` alongside Tier-1 Single-`Ca2+`. Deeply embedded metal-free pockets (`optc_composite_029`/`025`, `A2_step26`) achieve full hydroxyl satisfaction (`0 BUNS_gly_OH`) via physics-driven directed evolution.
-- **Physics Polar Interface Energy Objective:** Drive evolutionary scoring with **`ΔE_polar_gly = (E_complex - E_binder - E_target)[binder <-> glycan]`** summed over **`hbond_sc + hbond_bb_sc + fa_elec`**, **strictly excluding `binder <-> protein` terms** so MCMC cannot reward-hack by farming `Sushi4` salt bridges.
 - **Mandatory 6 Anti-Hack & Evolution Guards (Phases 3–4):**
   1. **Explicit `BUNS_gly_OH` Penalty:** Count and penalize any buried (`SASA < 5 Å²`) sugar `–OH` or `NAc` lacking a valid H-bond (`<= 3.2 Å, >= 120°`), driving `0 BUNS_gly_OH`.
   2. **`fa_rep_gly` Clash Brake:** Penalize repulsive `binder–glycan` steric overlap smoothly so H-bond gains never pack into sugar rings.
   3. **2-Shell Buttressing (`interface_dist = 8.0 Å`):** Co-design both 1st-shell sugar contacts and 2nd-shell H-bond buttresses (`8.0 Å` shell) to keep the deep pocket open and rigid in apo (`apo_pLDDT >= 88, apo_ca_rmsd <= 1.2 Å`).
-  4. **Capped Protein-Neck Anchor (`BSA_prot ∈ [450, 850] Å²`):** Preserve localized `Sushi4` protein-surface anchoring inside `[450, 850] Å²` (avoiding both bare GPS loss `< 250 Å²` and anchor dominance `> 900 Å²` / `< -9 kcal/mol`).
-  5. **Hard Core-Sugar Stereo Veto (`W11-32`):** Immediate hard fail (`J = -1e6, p_acc = 0`) on any C1 anomer inversion in core-stem (`C, D, F, G, H`) or contacted (`< 4.5 Å`) sugars.
-  6. **True Plateau Convergence (`W11-27`):** Stop evolution via plateau convergence (`max_steps = 250, patience = 45` across `>= 2` seed rotations), never mid-ascent fixed-step truncation.
+ 5. **Hard Core-Sugar Stereo Veto:** Immediate hard fail (`J = -1e6, p_acc = 0`) on any C1 anomer inversion in core-stem (`C, D, F, G, H`) or contacted (`< 4.5 Å`) sugars.
+ 6. **True Plateau Convergence:** Stop evolution via plateau convergence (`max_steps = 250, patience = 45` across `>= 2` seed rotations), never mid-ascent fixed-step truncation.
 
 ---
 
@@ -85,7 +82,6 @@ Every candidate promoted toward synthesis must pass all 4 sequential stages (`0`
 3. **Kinetic `k_off` Off-Rate Gating:** Screen/sort by **dissociation rate (`k_off`)** using cold bare/decoy competitor chase so transient bare-anchor binders wash off rapidly (`t_1/2 < 1 s`) while true composite glycoform binders remain locked.
 4. **Strict Buffer, Control & Reagent Compatibility Rules:**
    - **Un-Detuned (`R0`) Wet-Lab Benchmark Controls:** Always include **`2–3` un-detuned (`R0`, full-strength `M2`) positive controls** alongside detuned `R1/R2` AND-gate leads to benchmark fold/affinity geometry.
-   - **Tier-1 Single `Ca2+` Cis-Diol (`QPD`, `0 Cys / 0 Pro`, `apo -Ca2+ pLDDT >= 88` for *E. coli*):** Ni-IMAC + SUMO-His + Ulp1 is naturally EDTA-free; run purification and binding in **`20 mM HEPES/MOPS pH 7.4 + 150 mM NaCl + 0.5–2 mM CaCl2`**. Enforce **NO PBS/phosphate** (`Ca3(PO4)2` precipitates), **NO EDTA** / **EDTA-free** protease inhibitors, **NO Tris/glycerol** in sugar assays, and run a **1-tube LPS-free target `+ 2 mM CaCl2` compatibility check** first.
    - **NO Tris or Glycerol** in buffers for **boronate / covalent cis-diol** binders (Tris and glycerol cis-diols competitively poison boronate active sites; use HEPES/MOPS without polyols).
    - Express **tagless or via cleavable SUMO-His** whenever un-cleaved terminal `His6` tags brush flexible domains in apo AF3/MD.
 
