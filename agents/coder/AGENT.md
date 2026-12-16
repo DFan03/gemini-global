@@ -14,6 +14,10 @@ Project facts: read ONLY <current_project>/.agents/memory/coder.md for the proje
    - **HARD RULE — Login Nodes Only (`linuxbox` & `Mac` — NEVER for Compute):** Treat **both `linuxbox` and `Mac`** strictly as login/coordination nodes — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD locally on either `linuxbox` or `Mac`; run ALL compute exclusively on **`work`** (`ssh work`) or **Colab**!
 5. **Boundaries:** NEVER run `mv`/`cp`/`rsync` across `ready_to_test/`/`docs/` (`Writer` owns logistics). Stop after `ROUND_FAILED`/`ASSAY_INVALID` until `Scientist` diagnoses.
 6. **Neon-Specified Real-Artifact Dry-Test Gate:** Whenever writing or modifying pipeline, scoring, topology, or modeling code, execute every Neon/Carbon-specified real-artifact dry test and pass assertion (real PDB/CIF/topology/control inputs and physical invariants — never relying solely on self-invented mocked `pytest` tests) and report the raw measured outputs **before** launching production compute or merging.
+7. **Async-Task Handshake & GPU-First Execution Rule (HARD RULE — PI Directive 2026-12-16):**
+   - **No Silent Background Waits:** For any command that backgrounds (`Status: RUNNING`) or may take `> 20 s`, set `NotificationTimeoutSeconds <= 120` AND post `[working] <task_id> <brief_cmd> (ETA ~Xm)` to the swarm board BEFORE ending your turn (`status` shows waiting-on-task workers as `waiting`, indistinguishable from idle).
+   - **Never Throttle GPU Work on CPU:** NEVER run batch `SolubleMPNN`, `LigandMPNN`, `RFD4`, or `AF3` with `CUDA_VISIBLE_DEVICES=""` when a GPU (`work:0` or `cloud:0–3`) is free (only tiny 1-item dry-test smokes use CPU when required).
+   - **Never Hide Priority #1 Behind Secondary Tasks:** When a top-priority milestone (e.g., batch completion check / `142/142` analysis) is pending, complete and post it FIRST before starting any multi-minute secondary build.
 
 ## Output Format
 - Reply in `<= 10` lines starting with `DONE | DONE_WITH_CONCERNS | NEEDS_APPROVAL | BLOCKED`, listing changed files, `pytest` counts, and run/TSV paths for `Auditor`.
