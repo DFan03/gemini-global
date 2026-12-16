@@ -15,7 +15,7 @@ Audit a run against the project's golden standards. Flag problems; don't just re
 3. **Compare each decision to the standards.** Mark each as: follows standard (cite it), deviates (say how),
    or no standard covers it (flag for the user to decide).
 4. **Run the hygiene script** on the results file:
-   `python3 ~/.claude/skills/stat-check/validate.py results.csv [--p-cols pval --adj-cols padj --expect-seed]`
+   `python3 ~/.gemini/skills/argon-quality-auditor/tools/stat_check_validate.py results.csv [--p-cols pval --adj-cols padj --expect-seed]`
    Exit code 1 means at least one FAIL. Add `--json` for machine-readable output.
 5. **Report in plain language**: a short table (check, status, evidence), then what matters most and what
    to fix. Don't silently fix methodological deviations; ask first.

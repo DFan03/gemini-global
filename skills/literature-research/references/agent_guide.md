@@ -19,7 +19,7 @@ Keep 100–500 paper screening waves, **Phase 0 Live SOTA Tool-Picking preprint 
    - Inspect `reference/literature/INDEX.md` and `library.bib` before launching external searches; log every new search query and hit count in `reference/literature/search_log.md`.
 2. **Text-First Full-Text Retrieval:**
    - Prefer structured open text (`PMC` XML/HTML, `arXiv` HTML/source, `bioRxiv` HTML, publisher OA) before PDFs (`docs/agent_playbook.md`).
-   - When authorized PDFs are needed, use `scihub-cli` (`--to-md` for local Markdown conversion) or `.claude/skills/lit-kb/fetch_oa.py`, storing raw PDFs/XML only in git-ignored `reference/literature/pdfs/`. If only an abstract is accessible, label status explicitly as `to-read (abstract only)`.
+   - When authorized PDFs are needed, use `scihub-cli` (`--to-md` for local Markdown conversion) or `~/.gemini/skills/literature-research/tools/fetch_oa.py`, storing raw PDFs/XML only in git-ignored `reference/literature/pdfs/`. If only an abstract is accessible, label status explicitly as `to-read (abstract only)`.
 3. **Firewalled DeepSeek Screening & Extraction (`tools/carbon_deepseek.py`):**
    - **Always call `~/.gemini/skills/literature-research/tools/carbon_deepseek.py`** — NEVER invoke `~/.gemini/skills/deepseek-api/scripts/deepseek_call.py` directly without the firewall wrapper.
    - Run `--dry-run` first to verify firewall pass and request metadata without network spend.

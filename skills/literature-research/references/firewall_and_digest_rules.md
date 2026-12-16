@@ -23,7 +23,7 @@ Company targets, sequences, and production-batch mass-spec reports stay **strict
 ## 2. Text-First Retrieval & Verbatim Quote Verification Rules
 1. **Prefer Plain Text Over PDFs (`docs/agent_playbook.md`):**
    - Retrieve `PMC` full-text XML/HTML, `arXiv` HTML/LaTeX source, or `bioRxiv` full-text HTML first.
-   - Use `scihub-cli <ids.txt> --output reference/literature/pdfs --to-md` or `.claude/skills/lit-kb/fetch_oa.py` when authorized PDF-to-Markdown conversion is required. Raw PDFs/XML stay git-ignored under `reference/literature/pdfs/`.
+   - Use `scihub-cli <ids.txt> --output reference/literature/pdfs --to-md` or `~/.gemini/skills/literature-research/tools/fetch_oa.py` when authorized PDF-to-Markdown conversion is required. Raw PDFs/XML stay git-ignored under `reference/literature/pdfs/`.
    - Never cite an unread paper as full-text: if only the abstract is available, set `source_status: "abstract_only"` and `lit-kb` status `to-read (abstract only)`.
 2. **Staged Search-Reading (`paper-digest`):**
    - Do not dump 50-page PDFs blindly into prompts. Screen titles/abstracts in parallel via `--batch-jsonl` (`--workers 32..64`), then extract targeted `Methods` / `Results` / `Supplementary Information` text slices with `--json` matching `templates/extraction_schema.json`.

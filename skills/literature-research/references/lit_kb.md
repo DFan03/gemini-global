@@ -8,7 +8,7 @@ Location: `reference/literature/` in each project (commit it to git).
 - `library.bib`: BibTeX, auto-generated from the papers. Cite with the citekey (authorYYYYword, e.g. smith2020rna).
 - `INDEX.md`: readable table, auto-generated. Start here.
 - `search_log.md`: append one line per search: date, query, source, #hits, what was kept.
-Tool: `python3 ~/.claude/skills/lit-kb/kb.py [--root reference/literature] add|find|check|index|bib`
+Tool: `python3 ~/.gemini/skills/literature-research/tools/kb.py [--root reference/literature] add|find|check|index|bib`
 
 Rules (always):
 1. **Before** answering a science/method question or making a decision: `kb.py find <term>` and read `INDEX.md`; cite citekeys in the answer. If the KB is silent, say so, then search.
@@ -22,7 +22,7 @@ Rules (always):
 - Always add them to the KB with tag `user-provided`, even if they seem marginal; never drop them.
 - Title only -> resolve DOI via PubMed / Crossref / OpenAlex; confirm match (title + first author + year).
 - Full-text retrieval chain (legal sources only; never Sci-Hub or other piracy sites):
-  1. `python3 ~/.claude/skills/lit-kb/fetch_oa.py <DOI|URL> --key <citekey>` -> tries OpenAlex OA locations
+  1. `python3 ~/.gemini/skills/literature-research/tools/fetch_oa.py <DOI|URL> --key <citekey>` -> tries OpenAlex OA locations
      (publisher OA, repositories), Europe PMC / PMC PDF, then PMC full-text XML. Prefers the published
      version; a saved preprint is flagged `PREPRINT` -> note "preprint version" in the paper note.
   2. PubMed MCP `get_full_text_article`, bioRxiv/medRxiv MCP, Consensus (for related OA versions).
