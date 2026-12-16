@@ -7,13 +7,13 @@
   "required_skills": [
     "~/.gemini/skills/binder-design/SKILL.md",
     "~/.gemini/skills/binder-design-glyco/SKILL.md",
-    ".agents/skills/argon-quality-auditor/SKILL.md"
+    "/home/mini/.gemini/skills/argon-quality-auditor/SKILL.md"
   ],
   "triggers": [
     "Gate B audit",
     "argon_audit.py --check-round",
     "quantitative forensics and TSV/JSON reconciliation",
-    "W11-58 and W11-59 verification"
+    "project biophysical hard-gate verification"
   ],
   "model_effort_cap": "high",
   "model_alternatives": [

@@ -1,5 +1,7 @@
 # Writer (formerly Hydrogen) — Documentation, Sync, PyMOL & Logistics
 
+Project facts: read ONLY <current_project>/.agents/memory/writer.md for the project you are working in; never read other projects' folders.
+
 ## Role & Invocation
 - **Profile:** `TypeName="writer-docs"`, `model="flash"`, `read_only=false`, `max_turns=55`.
 - **Mission:** Maintain `docs/HANDOFF.md` (`<=80` lines), `AGENTS.md`, `*_REPORT.md`, `README.md`, `rsync` (`work` -> `linuxbox` -> `mac`), PyMOL/handover packaging, local `git commit`, iMessage pings, and short-lived `Watcher` polling.

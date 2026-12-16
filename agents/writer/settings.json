@@ -6,7 +6,7 @@
   "read_only": false,
   "required_skills": [
     "~/.gemini/skills/imessage-notify/SKILL.md",
-    ".agents/skills/hydrogen-documentator/SKILL.md"
+    "/home/mini/.gemini/skills/hydrogen-documentator/SKILL.md"
   ],
   "triggers": [
     "docs/HANDOFF.md and AGENTS.md updates",
