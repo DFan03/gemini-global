@@ -39,3 +39,61 @@ Every explicit-solvent MD trajectory `.pse` movie MUST follow this verified stan
      --preview-png <preview.png> \
      --report-json <movie_report.json>
    ```
+
+## VMware/Mesa-Safe Bright Publication PyMOL Preset
+Use this preset for all headless PyMOL previews and saved `.pse` sessions so virtual/Mesa OpenGL GPUs (e.g., VMware SVGA) never render black GLSL cartoon shading, labels stay legible on white backgrounds, and intermolecular H-bonds are cleanly separated:
+
+1. **Zero-Black OpenGL/VMware Lighting & Cartoon Preset:**
+   ```python
+   cmd.bg_color("white")
+   cmd.set("use_shaders", 0)
+   cmd.set("cartoon_use_shader", 0)
+   cmd.set("stick_use_shader", 0)
+   cmd.set("precomputed_lighting", 1)
+   cmd.set("two_sided_lighting", 1)
+   cmd.set("light_count", 2)
+   cmd.set("ambient", 0.45)
+   cmd.set("direct", 0.55)
+   cmd.set("spec_reflect", 0.15)
+   cmd.set("depth_cue", 0)
+   cmd.set("fog", 0)
+   cmd.set("ray_shadows", 0)
+   cmd.set("cartoon_flat_sheets", 1)
+   cmd.set("cartoon_fancy_helices", 1)
+   cmd.set("cartoon_smooth_loops", 1)
+   cmd.set("cartoon_highlight_color", "grey90")
+   ```
+
+2. **High-Contrast White-Pill Offset Labels:**
+   ```python
+   cmd.set("label_font_id", 7)
+   cmd.set("label_size", 15)  # 11 on H-bonds, 13 on catalytic distances
+   cmd.set("label_color", "gray15")
+   cmd.set("label_bg_color", "white")
+   cmd.set("label_bg_transparency", 0.15)
+   cmd.set("label_bg_outline", 1)
+   cmd.set("label_position", (0, 0, 7.5))
+   cmd.set("label_connector", 1)
+   cmd.set("label_connector_color", "gray40")
+   ```
+
+3. **Explicit Intermolecular H-Bond Separation (`mode=2`, `cutoff=3.5`):**
+   Separate intermolecular (e.g., Tag–Catcher / binder–target) backbone–backbone β-zip H-bonds (`hb_bb`, marine dashes) from sidechain H-bonds (`hb_sc`, purple dashes):
+   ```python
+   # Backbone–backbone β-zip H-bonds (marine dashes, label_size=11)
+   cmd.distance("hb_bb", f"({sel_partner_a}) and name N+O", f"({sel_partner_b}) and name N+O", cutoff=3.5, mode=2)
+   cmd.color("marine", "hb_bb")
+   cmd.set("label_size", 11, "hb_bb")
+
+   # Sidechain H-bonds (purple dashes, label_size=11)
+   cmd.distance("hb_sc", f"({sel_partner_a}) and sidechain", f"({sel_partner_b}) and not name C+CA", cutoff=3.5, mode=2)
+   cmd.distance("hb_sc", f"({sel_partner_a}) and not name C+CA", f"({sel_partner_b}) and sidechain", cutoff=3.5, mode=2)
+   cmd.color("purple", "hb_sc")
+   cmd.set("label_size", 11, "hb_sc")
+   ```
+   *(Apply `cmd.set("label_size", 13, "<cat_dist_obj>")` for catalytic/triad distance labels.)*
+
+4. **Mandatory PIL Preview Luminance Check:**
+   Verify rendered preview PNGs programmatically with PIL before delivery:
+   - `mean_lum > 180`
+   - `frac_dark(<40) == 0.0` (zero black-shader artifacts)
