@@ -1,6 +1,6 @@
 # Colab Operations Runbook (Verified Source of Truth)
 
-**Last verified:** 2026-11-30T08:13Z UTC | **Zero secrets/tokens/API keys allowed in this file.**
+**Last verified:** 2026-12-17T08:48Z UTC | **Zero secrets/tokens/API keys allowed in this file.**
 
 ---
 
@@ -21,7 +21,7 @@
 |---|---|---:|---|---|---|
 | **`G4`** (`RTX PRO 6000 Blackwell`) | `sm_120`, `95.59 GB` | `~11.20` | `1,388.39 ns/day` (`4 fs`) / `779.66 ns/day` (`2 fs`) on `46.5k` TIP3P; **`276.2–285 ns/day`** measured on `202,219`-atom OPC `3.0 fs` HMR (`~4.3h` for `50 ns`, `OpenMM 8.6.1`) | **EXCLUDED** from AF3 `3.0.1` (`jaxlib==0.4.34` + `jax-triton==0.2.0` abort on `sm_120`) | **MD-ONLY flagship.** Never auto-stop; exclude from AF3 in `colab_pool_manager.py`. |
 | **`A100`** | Ampere `sm_80`, `40 GB` | `8.16` | `~93–97 ns/day` (`~197k` OPC `3 fs` `work` ref -> `~12–13h` for `50 ns`) | `~33.5 s/step` (`AF3H`, `~350` tok); handles giant `full994` (`40 GB+`) AF3 cleanly | MD #2 & giant-AF3 flagship. |
-| **`L4`** | Ada `AD104`, `22.49 GB` | `2.33` | `73.71 ns/day` (`197k` OPC `3 fs` = **`1.32 ns/CU`**, `~16h` for `50 ns`) | `~61–67 s/step` (`AF3H`, `~356–449` tok); best CU efficiency for non-giant AF3 | Best overall `ns/CU` & `AF3/CU`. Excluded from giant `full994` (`40 GB+`) AF3 jobs. |
+| **`L4`** | Ada `AD104`, `22.49 GB` | `2.33` | **`30.3 TFLOPS` FP32** small-box MD advantage; `73.71 ns/day` (`197k` OPC `3 fs` = **`1.32 ns/CU`**, `~16h` for `50 ns`) | `~61–67 s/step` (`AF3H`, `~356–449` tok); best CU efficiency for non-giant AF3 | Best overall `ns/CU` & `AF3/CU` (strong small-box MD ROI). Excluded from giant `full994` (`40 GB+`) AF3 jobs. |
 | **`T4`** | Turing `sm_75`, `15.0 GB` | `1.24` | `27.68 ns/day` (`0.93 ns/CU`) | Very slow (`3.5h+` `AF3H`); requires CC `7.x` XLA flags | **Always replace** (`T4 -> G4/L4/A100`) when `pending > 0`. |
 | **`TPU v6e-1`** (`V6E1`) | `32 GB` HBM | TPU | **FORBIDDEN** for MD (no OpenMM/GROMACS/AMBER TPU backend) | Dedicated non-blocking retry/runner (`wave15-tpu-v6e1.service`, every `300s`) for `AF3H` (`<= 1536` tok) | **`V6E1` ONLY** (never `V5E1`). Isolated queue `tpu_running/`. |
 
@@ -53,12 +53,36 @@
 
 ---
 
-## 4. Colab CLI, Error Codes, Services & Paths
+## 4. Colab Runtime Survival Protocol (`scripts/colab_runtime_guard.py`) & Upstream Issue `#364`
 
-- **UI `"idle"` Trap:** Colab UI displays `"idle"` even at `100%` GPU utilization because detached background workers do not use the Jupyter kernel. ALWAYS verify via `nvidia-smi` (`colab ssh <vm>`) and `colab_pool_status.json`.
+Every Colab pool manager and worker MUST use **`~/.gemini/skills/colab-secretary/scripts/colab_runtime_guard.py`** (verified `2026-12-17` via `--self-test`):
+
+1. **Zero-`rclone` Google Drive REST Downloader (Upstream `google-colab-cli` Issue `#364`):**
+   - Running `rclone` or uploading `.rclone*.conf` onto a Colab runtime triggers **GPU revocation**.
+   - **Fix (`mint_drive_access_token` + `build_drive_rest_extract_snippet`):** Refresh the OAuth2 `access_token` locally on `prd-ai`, stage ONLY the short-lived `access_token` (`0o600` JSON) for streaming, `GET https://www.googleapis.com/drive/v3/files/<id>?alt=media` via Python `requests` straight into `tar --zstd -xf - -C /`, and immediately `unlink` the token file in `finally:`.
+2. **Dedicated 2nd-Kernel Persistent WebSocket Keepalive (`~133 s` Reaper Prevention):**
+   - Google's `/tun/m/` proxy reaps Colab runtimes with `connections == 0` / idle kernels after `~133 s` even when detached GPU workers are running at `100%`.
+   - **Fix (`spawn_second_kernel_keepalive` / `KeepaliveManager`):** Clone ONLY the target session into `keepalive_<slot>.json` (`0o600`) with `"kernel_id": null, "session_id": null` (leaving primary `sessions.json` `kernel_id` 100% free), and run `colab --auth=oauth2 --config keepalive_<slot>.json exec -s <session> --timeout 0 -f keepalive_loop.py` (`20 s` heartbeat + `60 s` WebSocket ping -> `connections >= 1, execution_state: busy`). Rotate every **`2700 s`** before the `3600 s` proxy-token expiry.
+3. **Ubuntu 24.04 Noble `r2u` Strip + Strict Warmup-Before-Keepalive Ordering:**
+   - Bypass the `60–90 s` `r2u.stat.illinois.edu` apt hang via `build_noble_r2u_strip_cmd()`:
+     `rm -f /etc/apt/sources.list.d/*r2u* && sed -i '/r2u\.stat\.illinois\.edu/d' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null; apt-get update -qq && apt-get install -y -qq zstd`
+   - **Strict Order (`launch_warmup_then_keepalive`):** Launch Kernel #1 warmup **FIRST**, **THEN** spawn Kernel #2 keepalive.
+4. **Strict Ownership Isolation, Serialized Alloc & Read-Only Window Monitor:**
+   - Enforce `owned_sessions` prefix/membership isolation (`is_owned_session`) so pools never hijack foreign sessions on shared accounts.
+   - Serialize allocations (`<= 1` in-flight via `can_launch_serialized_alloc`) with `COLAB_CLI_ASSIGN_RETRIES=2` (`build_alloc_env`).
+   - Use `pop_df_vmlinux_monitor_window` (`ssh -t prd-ai` tailing local status JSON + logs) for live visibility — **ZERO `colab ssh`**, avoiding `HTTP 429`.
+5. **Persistent Keep-Warm & One-Time Env Reuse Law (`auto_stop_on_idle=False`):**
+   - `assert_persistent_keep_warm(False)`: **NEVER** close a live warmed VM after finishing a job (`PI Time > CUs`).
+   - Chain the next job onto the same warmed VM within **`<= 10 s`** reusing `/content/openmm_cuda_env` (`should_reuse_warm_env` -> `0 s` re-setup), and keep the 2nd-kernel WebSocket keepalive running even while `IDLE` (`should_keepalive_run("IDLE") == True`) so warm VMs survive queue gaps until explicitly stopped.
+
+---
+
+## 5. Colab CLI, Error Codes, Services & Paths
+
+- **UI `"idle"` Trap:** Colab UI displays `"idle"` even at `100%` GPU utilization because detached background workers do not use the main interactive kernel. ALWAYS verify via detached health polls (`colab exec`) and pool status JSON — **NEVER run `colab ssh`** (triggers `HTTP 429 Already-active SSH session`).
 - **CLI & Transfer Gotchas:**
   - Use `colab exec` (`Popen(..., start_new_session=True, close_fds=True)`) for detached launches; `colab ssh` hangs on open FDs and triggers `HTTP 429 Already-active SSH session`.
-  - GFE caps single-PUT `colab upload` at `32 MB` (`128 MiB -> 171 MB` Base64 triggers `SSLEOFError(8)`). Stream large caches via `rclone --drive-chunk-size 128M` and chunked download `--download-chunk-mb 12`.
+  - GFE caps single-PUT `colab upload` at `32 MB` (`128 MiB -> 171 MB` Base64 triggers `SSLEOFError(8)`). Stream large caches via `colab_runtime_guard.py` Drive REST v3 (`?alt=media | tar --zstd`) — NEVER install/run `rclone` on Colab (`Upstream Issue #364`).
 - **HTTP / Assignment Error Codes:**
   - **`412` (`TooManyAssignmentsError`):** True dynamic concurrent account cap reached (`4–6` active assignments).
   - **`502 / 503 / 504` or `POST /tun/m/assign` `ReadTimeout`:** Pool out of stock (`pool_shortage` — back off & retry).

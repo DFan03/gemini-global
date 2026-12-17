@@ -19,6 +19,11 @@ Packages the four proven zero-drop Colab GPU survival primitives:
 4. Strict `owned_sessions` isolation, serialized allocation (`<= 1` in-flight),
    `COLAB_CLI_ASSIGN_RETRIES=2`, and `df-vmlinux` read-only monitor window pop-up
    (zero `colab ssh` -> zero `HTTP 429`).
+5. Persistent Keep-Warm & One-Time Env Reuse Law (`auto_stop_on_idle=False`):
+   never close a live warmed VM after finishing one job; chain the next job onto
+   the same warmed VM within 10 s reusing `/content/openmm_cuda_env` with 0 s
+   re-setup, and keep the 2nd-kernel WebSocket keepalive running even when `IDLE`
+   so warm VMs survive queue gaps until explicitly stopped.
 """
 from __future__ import annotations
 
@@ -51,6 +56,9 @@ KEEPALIVE_ROTATE_SEC = 2700.0
 PROXY_TOKEN_TTL_SEC = 3600.0
 COLAB_CLI_ASSIGN_RETRIES_DEFAULT = "2"
 COLAB_CLI_RETRY_BACKOFF_DEFAULT = "2"
+AUTO_STOP_ON_IDLE = False
+IDLE_CHAIN_MAX_SEC = 10.0
+DEFAULT_ENV_REUSE_DIR = "/content/openmm_cuda_env"
 
 NOBLE_R2U_STRIP_ZSTD_CMD = (
     "rm -f /etc/apt/sources.list.d/*r2u* && "
@@ -388,7 +396,11 @@ def spawn_second_kernel_keepalive(
 
 
 class KeepaliveManager:
-    """Lifecycle manager that maintains and rotates 2nd-kernel keepalives every 2700 s."""
+    """Lifecycle manager that maintains and rotates 2nd-kernel keepalives every 2700 s.
+
+    Keeps the 2nd-kernel WebSocket keepalive running across all non-EMPTY states
+    (including `IDLE` queue gaps) until explicitly stopped via `stop()` / `stop_all()`.
+    """
 
     def __init__(
         self,
@@ -430,8 +442,12 @@ class KeepaliveManager:
         slot_name: str,
         session_name: str,
         *,
+        slot_state: str = "IDLE",
         now_ts: float | None = None,
-    ) -> tuple[Any, float, Path]:
+    ) -> tuple[Any, float, Path] | None:
+        if not should_keepalive_run(slot_state):
+            self.stop(slot_name)
+            return None
         ts = time.time() if now_ts is None else float(now_ts)
         existing = self._procs.get(slot_name)
         if existing is not None:
@@ -582,6 +598,40 @@ def pop_df_vmlinux_monitor_window(
 
 
 # ---------------------------------------------------------------------------
+# 5. Persistent Keep-Warm & One-Time Env Reuse Law (auto_stop_on_idle=False)
+# ---------------------------------------------------------------------------
+
+
+def assert_persistent_keep_warm(auto_stop_on_idle: bool = AUTO_STOP_ON_IDLE) -> None:
+    """Enforce `auto_stop_on_idle=False` so live warmed VMs are never auto-closed."""
+    if auto_stop_on_idle:
+        raise ValueError(
+            "auto_stop_on_idle=True violates Persistent Keep-Warm Law (`PI Time > CUs`: "
+            "never close a live warmed VM after finishing a job; chain next job within <= 10s)."
+        )
+
+
+def should_keepalive_run(slot_state: str) -> bool:
+    """Return True for all live slot states, INCLUDING `IDLE` across queue gaps."""
+    return str(slot_state).strip().upper() != "EMPTY"
+
+
+def should_reuse_warm_env(env_python_exists: bool, marker_exists: bool = True) -> bool:
+    """Return True when `/content/openmm_cuda_env/bin/python` is ready for 0s re-setup."""
+    return bool(env_python_exists and marker_exists)
+
+
+def build_env_reuse_check_snippet(env_dir: str = DEFAULT_ENV_REUSE_DIR) -> str:
+    """Build remote check verifying `/content/openmm_cuda_env/bin/python` exists (0s re-setup)."""
+    py_path = f"{str(env_dir).rstrip('/')}/bin/python"
+    return (
+        "import pathlib\n"
+        f"_p = pathlib.Path({py_path!r})\n"
+        "print('WARM_ENV_REUSE_OK' if _p.exists() else 'WARM_ENV_MISSING')\n"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Built-in Self-Test & CLI
 # ---------------------------------------------------------------------------
 
@@ -700,6 +750,28 @@ def run_self_test() -> dict[str, Any]:
         assert win_cmds and win_cmds[0][0] == "ssh" and "df-vmlinux" in win_cmds[0]
         assert "colab ssh" not in " ".join(win_cmds[0])
 
+        # 5. Persistent Keep-Warm & One-Time Env Reuse Law (`auto_stop_on_idle=False`)
+        assert AUTO_STOP_ON_IDLE is False
+        assert IDLE_CHAIN_MAX_SEC <= 10.0
+        assert_persistent_keep_warm(False)
+        try:
+            assert_persistent_keep_warm(True)
+            raise AssertionError("Expected ValueError for auto_stop_on_idle=True")
+        except ValueError:
+            pass
+        assert should_keepalive_run("IDLE") is True
+        assert should_keepalive_run("RUNNING") is True
+        assert should_keepalive_run("EMPTY") is False
+        assert should_reuse_warm_env(True, True) is True
+        reuse_snip = build_env_reuse_check_snippet(DEFAULT_ENV_REUSE_DIR)
+        assert "/content/openmm_cuda_env/bin/python" in reuse_snip
+        assert "rclone" not in reuse_snip.lower()
+        ka_mgr = KeepaliveManager("colab", tmp / "sessions_flat.json", tmp / "ka_mgr", popen_fn=_fake_popen)
+        ka_entry = ka_mgr.ensure("slot-1", "slot-1", slot_state="IDLE", now_ts=100.0)
+        assert ka_entry is not None
+        ka_same = ka_mgr.ensure("slot-1", "slot-1", slot_state="IDLE", now_ts=200.0)
+        assert ka_same is ka_entry
+
     return {
         "status": "PASS",
         "checks": [
@@ -710,6 +782,7 @@ def run_self_test() -> dict[str, Any]:
             "warmup_before_keepalive_order",
             "owned_sessions_and_serialized_alloc",
             "df_vmlinux_readonly_window_zero_colab_ssh",
+            "persistent_keep_warm_and_env_reuse_law",
         ],
     }
 
