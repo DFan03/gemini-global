@@ -33,8 +33,8 @@
 # Default User Communication Rule (HARD RULE — NEVER VIOLATE)
 
 - **Plain-English First (Zero Metric/Jargon Walls):** Unless the user explicitly asks for full technical details or raw numbers, **NEVER dump walls of metrics, scores, or jargon in chat**.
-- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables on `work` (`/data/dongli/protein-design/...`, viewed from user laptops via single-direction SSHFS such as `~/mnt/work/protein-design/...`; HTML illustrations with clickable `file:///` links; PyMOL `.pse`/`.pdb`/`.cif` deliverables as plain directory paths ONLY; NEVER auto-sync/rsync anything to user laptops unless explicitly asked), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
-- **Visual Deliverable Link Formatting (PI Global Directive `2026-12-16`):** For **HTML reports/dashboards**, give a direct clickable `file:///` link (e.g., `[report.html](file:///data/dongli/protein-design/.../report.html)` or the laptop SSHFS path `file:///.../mnt/work/protein-design/.../report.html`). For **PyMOL sessions (`.pse`), PDBs/mmCIFs (`.pdb`, `.cif`), or anything involving PyMOL**, give ONLY the **plain directory path** (e.g., `` `/data/dongli/protein-design/.../pymol_dir/` `` — NOT a clickable `file:///` link to the individual `.pse`/`.pdb`/`.cif` file), because the PI runs PyMOL from the terminal inside that directory rather than clicking to open it.
+- **Default Reply Structure:** Answer in clear **plain English** covering: (1) current progress, (2) the problem and why it happens, (3) visual deliverables in the single canonical FOR-PI home on `work` (`/data/dongli/protein-design/<project>/deliverables/{html,pymol,reports,orders,briefs}/`, viewed from user laptops via single-direction SSHFS such as `~/mnt/work/protein-design/<project>/deliverables/...`; HTML illustrations with clickable `file:///` links; PyMOL `.pse`/`.pdb`/`.cif` deliverables as plain directory paths ONLY; NEVER auto-sync/rsync anything to user laptops unless explicitly asked), and (4) simple next-step options. Keep full raw numbers in reports, HTML dashboards, and audit JSONs.
+- **Visual Deliverable Link Formatting (PI Global Directive `2026-12-16`):** For **HTML reports/dashboards**, give a direct clickable `file:///` link (e.g., `[report.html](file:///data/dongli/protein-design/<project>/deliverables/html/report.html)` or the laptop SSHFS path `file:///.../mnt/work/protein-design/<project>/deliverables/html/report.html`). For **PyMOL sessions (`.pse`), PDBs/mmCIFs (`.pdb`, `.cif`), or anything involving PyMOL**, give ONLY the **plain directory path** (e.g., `` `/data/dongli/protein-design/<project>/deliverables/pymol/<session_dir>/` `` — NOT a clickable `file:///` link to the individual `.pse`/`.pdb`/`.cif` file), because the PI runs PyMOL from the terminal inside that directory rather than clicking to open it.
 
 # Login-Node Compute Discipline: `prd-ai` & User Laptops Are Non-Compute Nodes ONLY (HARD RULE — NEVER VIOLATE)
 
@@ -44,20 +44,37 @@
 - **Mandatory Offload:** Offload ALL compute, batch scoring, heavy analysis, and ML/MD workloads to dedicated compute servers (**`work`** via `ssh work`, **`cloud`** via `ssh cloud`, HPC compute nodes, or **Colab**).
 - **Pre-Run Login-Node Gate:** Before running any script on `prd-ai` or a user laptop, ask *"Would an HPC sysadmin kill this on a login node?"* — if yes, offload it immediately instead of running it there.
 
-# Multi-Machine Workspace & Sync Rules
+# Multi-Machine Workspace & Sync Rules (Two-Plane & Two-Audience File-Routing Law)
 
 - **`NO CLIENT-DEVICE SYNC BY DEFAULT (PI decision 2026-12-03):` NEVER auto-rsync, copy, or deliver ANY files (reports, HTML, `.pse`, colleague briefs, handover packages, etc.) to user laptops unless the PI explicitly asks for it.**
 
+## Two-Plane & Two-Audience File-Routing Law (HARD RULE — NEVER VIOLATE)
+Read `project_paths.json` in your `prd-ai` project CWD first; every file has one strict plane and audience:
+1. **`prd-ai:/home/prd/protein-design/<project>/` = Strictly FOR AGY (Control Plane, `~1.2 GB`):**
+   - Stores ONLY `AGENTS.md`, `.git/`, `.agents/` (`hooks.json`, `memory/`, `skills/`, `scripts/`), agent `docs/HANDOFF.md`, `scripts/`, `tests/`, `project_paths.json`, and tiny queue/state JSONs. Launch `cd ~/protein-design/<project> && agy -c` natively here.
+   - **STRICTLY FORBIDDEN on `prd-ai`:** human-facing HTML dashboards (`*.html`), PyMOL `.pse`/`.pdb`/`.cif`, PNGs/PDFs, wet-lab order sheets, colleague briefs, or heavy `runs/`/`results/`/`cache/`/`reference/`.
+2. **`work:/data/dongli/protein-design/<project>/deliverables/` = SINGLE Canonical Home FOR THE PI (Human Deliverables):**
+   - ALL human-facing deliverables go ONLY into `deliverables/{html,pymol,reports,orders,briefs}/` on `work`:
+     - HTML dashboards -> `deliverables/html/`
+     - PyMOL sessions & structures -> `deliverables/pymol/`
+     - Human-facing reports -> `deliverables/reports/`
+     - AA-only wet-lab gene orders -> `deliverables/orders/`
+     - Independent colleague `.txt` briefs -> `deliverables/briefs/`
+   - **NEVER scatter human deliverables into `docs/`, `results/`, `handover/`, or `prd-ai`!**
+3. **`work:/data/dongli/protein-design/<project>/` & `/data/dongli/<project>/` = Heavy Data & Compute Plane (14 TB free):**
+   - Authoritative data/compute home for GPU runs, trajectories, AF3/MD caches, conda environments, and `pytest`.
+4. **User Laptops (Clients):** View PI deliverables read-only via single-direction SSHFS (`~/mnt/work/protein-design/<project>/deliverables/...` via `ProxyJump prd-ai`).
+
 ## Machine Roles
-1. **`work`** (`192.168.0.59`, user `dongli`, `/data/dongli/protein-design/<project>/`): Data + Compute home and **single source of truth** for all project repositories, `.agents/`, `AGENTS.md`, `HANDOFF.md`, scripts, runs, reports, and deliverables.
-2. **`prd-ai`** (`10.1.226.15:27772` / Tailscale `100.104.246.25:27772`, user `prd`, 50 GB disk): Strictly headless forever-running **`agy` CLI runspace & sole SSH bridge** between user devices and compute (`work`, `cloud`). Stores ONLY `agy`, `~/.gemini/`, lightweight orchestration scripts, and daemons — NEVER store heavy project data or mount client disks here; navigate/edit/run project files on `work` over SSH (`ssh work`).
-3. **`cloud`** (`183.232.248.81`, user `dongli`, 4× RTX 4090): Dedicated GPU compute node, reached via `prd-ai`.
-4. **User laptops (Linux / macOS):** Thin graphical clients (browser for HTML + local PyMOL) connecting via dual-direction SSH to `prd-ai` and single-direction SSHFS (client mounts `work` via `ProxyJump prd-ai` and/or `prd-ai`, e.g., `~/mnt/work/protein-design/...`; `prd-ai` NEVER mounts a client disk). `linuxbox` is retired.
+1. **`work`** (`192.168.0.59`, user `dongli`, `/data/dongli/protein-design/<project>/` & `/data/dongli/<project>/`): Heavy Data + Compute Plane and **single source of truth** for heavy runs, `deliverables/` (canonical FOR-PI home), conda envs, and permanent project archives.
+2. **`prd-ai`** (`10.1.226.15:27772` / Tailscale `100.104.246.25:27772`, user `prd`, 50 GB disk): Headless forever-running **`agy` CLI Control Plane & sole SSH bridge** (`ssh work`, `ssh cloud`, `ssh db`, `ssh mac`). Stores ONLY `agy`, `~/.gemini/`, lightweight orchestration scripts/daemons, and lightweight control-plane repos under `/home/prd/protein-design/<project>/` — NEVER store human deliverables, heavy project data, or mount client disks here; offload all compute/heavy I/O to `work` over SSH (`ssh work`).
+3. **`cloud`** (`183.232.248.81`, user `dongli`, 4× RTX 4090): Dedicated ephemeral GPU compute node, reached via `prd-ai`.
+4. **User laptops (Linux / macOS):** Thin graphical clients (browser for HTML + local PyMOL) connecting via dual-direction SSH to `prd-ai` and single-direction SSHFS (`~/mnt/work/protein-design/<project>/deliverables/...` via `ProxyJump prd-ai`; `prd-ai` NEVER mounts a client disk). `linuxbox` is retired.
 
 ## Project-Specific Data, Settings, and Memories
-- All project-specific files, configs, scripts, data, and memories live **only on `work`** under the master hub `/data/dongli/protein-design/<project>/` (each with its own `AGENTS.md`, `docs/HANDOFF.md`, and `.agents/`).
-- **When running `agy` on `prd-ai`:** Navigate, read, edit, and run project files directly on **`work`** over SSH (`ssh work ...`); never store heavy project data on `prd-ai`.
-- **When working from a user laptop (Linux / macOS):** View reports, HTML dashboards, and PyMOL sessions via single-direction SSHFS (`~/mnt/work/protein-design/...`) or access `work` via `ProxyJump prd-ai`. Never clone, copy, or maintain a second working copy of a `work` project on `prd-ai` or a user laptop unless explicitly asked.
+- Lightweight control-plane files (`AGENTS.md`, `docs/HANDOFF.md`, `.agents/`, `scripts/`, `tests/`, `project_paths.json`) live in `prd-ai:/home/prd/protein-design/<project>/` (and are synced with `work:/data/dongli/protein-design/<project>/`), while all heavy data, compute runs, and FOR-PI `deliverables/` live **only on `work`**.
+- **When running `agy` on `prd-ai`:** Operate natively in `prd-ai:/home/prd/protein-design/<project>/`, read `project_paths.json`, offload all compute/tests/heavy reads/writes to **`work`** over SSH (`ssh work ...`), and write ALL human deliverables strictly to `work:/data/dongli/protein-design/<project>/deliverables/{html,pymol,reports,orders,briefs}/`.
+- **When working from a user laptop (Linux / macOS):** View reports, HTML dashboards, and PyMOL sessions via single-direction SSHFS (`~/mnt/work/protein-design/<project>/deliverables/...`) or access `work` via `ProxyJump prd-ai`. Never maintain an active working copy of a project on a user laptop unless explicitly asked.
 
 ## Global Antigravity Configuration (Auto-Synced)
 - Global rules (`~/.gemini/GEMINI.md`, `~/.gemini/config/rules/`), global skills (`~/.gemini/skills/`), and global configs (`~/.gemini/config/config.json`, `mcp_config.json`, `hooks.json`, `~/.gemini/antigravity-cli/settings.json`) are synced in near-realtime across `prd-ai` and any synced device via the private GitHub repo `DFan03/gemini-global` (`~/.gemini-sync`, manual trigger: `gemini-sync`).
@@ -70,7 +87,7 @@
 
 # Multi-Project Isolation & Global vs. Project-Level Change Scope Rule (HARD RULE — NEVER VIOLATE)
 
-- **Master Hub & Subfolder Project Repos:** All protein-design targets live on `work` under the master hub **`/data/dongli/protein-design/`** (shared hub rules in `/data/dongli/protein-design/AGENTS.md`), with each project isolated in its own subfolder git repo (`/data/dongli/protein-design/<project>/`) containing its own `AGENTS.md`, `docs/HANDOFF.md`, and `.agents/memory/`. Always scope `agy` to the specific project subfolder on `work` to keep contexts isolated.
+- **Master Hub & Subfolder Project Repos:** All protein-design targets follow the Two-Plane layout (`prd-ai:/home/prd/protein-design/<project>/` FOR AGY Control Plane; `work:/data/dongli/protein-design/<project>/` + `deliverables/` FOR THE PI & Heavy Data/Compute; shared hub rules in `AGENTS.md`), with each project isolated in its own subfolder git repo containing its own `AGENTS.md`, `docs/HANDOFF.md`, `project_paths.json`, and `.agents/memory/`. Always scope `agy` to the specific project subfolder (`~/protein-design/<project>/` on `prd-ai`) to keep contexts isolated.
 - **Global Changes:** When the PI says `"make global change"`, or for general lab/compute/biophysics rules, general skills, or general agent definitions, edit ONLY `~/.gemini/GEMINI.md`, `~/.gemini/skills/`, `~/.gemini/agents/<role>/`, or `/data/dongli/protein-design/AGENTS.md` on `work`.
 - **Project-Level Changes:** When the PI says `"project-level change"`, or for target-specific goals, experimental data, project DOA modes, and project-specific agent memory/overrides, edit ONLY `<project_root>/AGENTS.md`, `<project_root>/docs/HANDOFF.md`, or `<project_root>/.agents/` — NEVER pollute `~/.gemini/` with target-specific facts!
 - **Clean Agent Memory Split:** `~/.gemini/agents/<role>/memory.md` holds ONLY project-agnostic infrastructure/tool/workflow memory; target-specific specialist memory lives in `<project_root>/.agents/memory/<role>.md`.
@@ -81,8 +98,8 @@
 - **Trigger:** Whenever the user (PI) is actively present at the table AND an anomaly, critical audit fork, or strategic design dilemma requires deep scientific/biophysical judgment (strictly high-value scientific/strategic questions — NOT routine engineering ops).
 - **Mandatory Two-Block Output:**
   1. **For the PI (User):** A simple, concise plain-English summary of the issue, why it matters, and clear decision options.
-  2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning. ALWAYS write the Independent AI Colleague brief to a dated `.txt` file on `work` (`/data/dongli/protein-design/<project>/docs/colleague_brief_<topic>_<YYYY-MM-DD>.txt`); NEVER auto-rsync to client laptops unless explicitly asked.
-- **Mandatory External Reply Format:** Every external colleague / audit `.txt` brief (`docs/colleague_brief_*.txt`) MUST include an explicit output-format instruction telling the external agent to reply in a **token-efficient, information-dense, strictly plain-text format** (concise, zero fluff, zero markdown formatting/tables/decorations, while preserving 100% technical accuracy).
+  2. **For the Independent AI Colleague (Self-Contained Brief):** A zero-context, copy-pasteable prompt assuming the colleague knows **nothing** about our project history or internal codenames (`Wave 12`, `Track 4B`, `Argon-1`, etc.) — clearly stating the biological target, verified data/facts, and ending with `1–3` focused questions requiring deep biophysical reasoning. ALWAYS write the Independent AI Colleague brief to a dated `.txt` file ONLY in the canonical FOR-PI briefs directory on `work` (`/data/dongli/protein-design/<project>/deliverables/briefs/colleague_brief_<topic>_<YYYY-MM-DD>.txt`, NEVER on `prd-ai` or `docs/`); NEVER auto-rsync to client laptops unless explicitly asked.
+- **Mandatory External Reply Format:** Every external colleague / audit `.txt` brief (`deliverables/briefs/colleague_brief_*.txt`) MUST include an explicit output-format instruction telling the external agent to reply in a **token-efficient, information-dense, strictly plain-text format** (concise, zero fluff, zero markdown formatting/tables/decorations, while preserving 100% technical accuracy).
 
 # Anti-Context-Bloat, Watcher & Colab Budget Rule
 
