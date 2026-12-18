@@ -94,6 +94,7 @@ All compute nodes (`work`, `cloud`, and temporary paid burst nodes) share one ca
      --seed-host cloud --work-host work --registry runs/fleet_registry.json
    ```
 3. **Preemptible Zero-Idle Backfill:** Start pre-audited MD/compute jobs the second `Wave-1` (`mtgase_md`) completes while `Wave-2A/2B` stream; treat preemptible/spot GPUs as zero-idle backfill (checkpoint/resume atomically per job via `.claim_`/`.done_` sentinels, peel off GPUs only for pre-audited jobs, and immediately drain/handoff on preemption without losing state).
+   - **Preemptible Zero-Idle Backfill Law:** NEVER leave paid burst GPUs idle during script edits, audits, or smoke-test waits — immediately backfill idle GPUs with pre-audited MD or generation work and preempt/takeover only when the new run is ready.
 4. **Safe Teardown & Alert (`scripts/release_burst_node.py`):** Verifies `0` active GPU jobs on `<alias>`, stops specified local `systemd --user` burst units, removes `<alias>` from `fleet_registry.json`, and fires a visible desktop release alert (`--display-host`).
    ```bash
    python3 ~/.gemini/skills/it-ops/scripts/release_burst_node.py \
