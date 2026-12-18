@@ -25,7 +25,7 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
      ```text
      swarm{action:"add", name:"it", model:"gemini-4-hydrogen-low", workspace:"inherit", brief:"..."}
      ```
-   - `it` may auto-restart crashed services marked `"auto_restart": true`, verifies health, posts `<= 5`-line alerts to `@coordinator`, and immediately re-arms `fleet_watchdog.py`. It never edits pipeline code, never kills running jobs, and never touches `forbidden_gpus`.
+   - `it` may auto-restart crashed services marked `"auto_restart": true`, verifies health, posts `<= 5`-line alerts to `@coordinator` (and for `IDLE_PAID_GPU`, `GPU_IDLE_WITH_WORK`, or `FREE_GPU_DETECTED`, ALWAYS tags BOTH `@coordinator` AND the active GPU coder directly), and immediately re-arms `fleet_watchdog.py`. It never edits pipeline code, never kills running jobs, and never touches `forbidden_gpus`.
 
 ## `fleet_registry.json` Schema
 ```json
