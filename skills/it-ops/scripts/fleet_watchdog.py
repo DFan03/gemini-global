@@ -399,9 +399,10 @@ def _eval_hosts(
                 if gs.get("idle_since_ts") is None:
                     gs["idle_since_ts"] = now
                 elapsed = now - float(gs["idle_since_ts"])
-                if elapsed >= idle_s and host_pending > 0 and not gs.get("idle_alerted"):
+                alert_on_idle = bool(cfg.get("alert_on_idle", False))
+                if elapsed >= idle_s and (host_pending > 0 or alert_on_idle) and not gs.get("idle_alerted"):
                     events.append({
-                        "type": "GPU_IDLE_WITH_WORK",
+                        "type": "GPU_IDLE_WITH_WORK" if host_pending > 0 else "IDLE_PAID_GPU",
                         "host": host,
                         "gpu": idx,
                         "util_pct": util,

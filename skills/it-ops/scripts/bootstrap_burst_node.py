@@ -445,7 +445,8 @@ def register_burst_host(
         "stacks": list(stacks),
         "authorized_gpus": list(range(max(0, int(gpu_count)))),
         "idle_util_pct": 5,
-        "idle_s": 600,
+        "idle_s": 120,
+        "alert_on_idle": True,
         "free_mem_mib": 1000,
         "registered_at_utc": _utc_now_iso(),
     }
