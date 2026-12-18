@@ -11,6 +11,7 @@
       - **`gemini-4-hydrogen-high`** only when the writing needs judgement: `HANDOFF.md` synthesis after a complex wave, rule/memory rewrites, human-facing handover packaging.
     - **`Illustrator` (`Model="flash"`):** HTML dashboards/visualizations.
     - **`Researcher` / `Scout` (`Model="flash"` default; `swarm` `gemini-4-neon-high` or `gemini-4-carbon-high` only when deep synthesis is needed):** Literature & SOTA repo scouting.
+    - **`IT / Ops` (`it`, `gemini-4-hydrogen-low`, `~/.gemini/agents/it/` + `it-ops` skill):** Global 3-layer zero-token fleet watchdog (`systemd --user` + `fleet_watchdog.py` blocking listener + auto-restart of authorized services only).
   - **MODEL NAMING LAW (PI decision `2026-11-30`, updated `2026-12-04`) — NEVER pass `Model="pro"` to `invoke_subagent`; reserve lean `swarm` strictly for high-tier science/audits:**
     - **NEVER pass `Model="pro"` to `invoke_subagent`:** `Model="pro"` silently maps to **`gemini-4-hydrogen-tiered-xhigh`** (the WRONG family — `hydrogen` is the flash tier, at an unselected `xhigh` effort), and `Model="inherit"` in Execution Mode copies `Writer` (`GOV-01`, measured across `132` sessions). Per-agent explicit ids live in `~/.gemini/agents/<role>/settings.json` (`model` + `model_effort_cap: high`).
     - **`pro` tier = `carbon`/`neon` families (`gemini-4-carbon-high`, `gemini-4-neon-high`); HARD CEILING: `high` (NEVER `xhigh` or `max`).**
