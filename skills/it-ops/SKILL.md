@@ -81,3 +81,21 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
   - `PROBE_ERROR` (`host`, `detail`)
   - `HEARTBEAT` (`elapsed_s`)
 - `services`, `hosts`, `colab_pool`, `logs`: Compact current snapshot for context.
+
+## Ephemeral Burst-Node & Cross-Node Portability Law
+
+All compute nodes (`work`, `cloud`, and temporary paid burst nodes) share one canonical path contract ([`references/node_path_contract.md`](references/node_path_contract.md)): `/data/miniforge3/envs/{mtgase_md,af3,rfd4,mpnn}`, `/data/tools/{alphafold3,rfd4_proteina,LigandMPNN,ProteinMPNN}`, `/data/weights/{af3,mpnn}`, and `/data/cache/hf` with mandatory compatibility symlink `/data/dongli/hf_cache -> /data/cache/hf`.
+
+1. **Pre-Allocation Gate:** All run scripts, configs, and manifests MUST be Gate-1/2 `ACCEPTED` *before* the PI allocates paid burst GPUs.
+2. **One-Command Bootstrap (`scripts/bootstrap_burst_node.py`):** Provisions `prd-ai` + `work` keys & SSH configs (`IdentitiesOnly yes`, `ConnectTimeout 15`, `ServerAliveInterval 30`, `sshd MaxStartups 100:30:200`), mounts `/data` on the largest disk with `/data/dongli/hf_cache -> /data/cache/hf`, streams staged waves over same-provider private LAN (`tar -chf - | zstd -T4 -1`, dereferencing HF/Xet symlinks with `-h`/`-L`), enforces `0` broken symlinks (`find -xtype l`), runs GPU/stack checks + live 1-file `rsync` (`work <- burst`), and registers the node in `fleet_registry.json`.
+   ```bash
+   python3 ~/.gemini/skills/it-ops/scripts/bootstrap_burst_node.py \
+     --alias <alias> --hostname <ip> --port <port> --user <user> \
+     --seed-host cloud --work-host work --registry runs/fleet_registry.json
+   ```
+3. **Zero-Idle Backfill:** Start MD jobs the second `Wave-1` (`mtgase_md`) completes while `Wave-2A/2B` stream; peel off GPUs only when pre-audited jobs are ready.
+4. **Safe Teardown & Alert (`scripts/release_burst_node.py`):** Verifies `0` active GPU jobs on `<alias>`, stops specified local `systemd --user` burst units, removes `<alias>` from `fleet_registry.json`, and fires a visible desktop release alert (`--display-host`).
+   ```bash
+   python3 ~/.gemini/skills/it-ops/scripts/release_burst_node.py \
+     --alias <alias> --registry runs/fleet_registry.json --units <unit1,unit2>
+   ```

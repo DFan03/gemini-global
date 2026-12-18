@@ -223,6 +223,13 @@ def select_largest_mount(df_output: str) -> dict[str, Any]:
     return candidates[0]
 
 
+RFC1918_NETWORKS = (
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+)
+
+
 def select_preferred_lan_ips(ip_output: str) -> list[str]:
     """Extract private RFC1918 IPv4 addresses sorted with `10.x` first."""
     scored: list[tuple[int, str]] = []
@@ -235,10 +242,11 @@ def select_preferred_lan_ips(ip_output: str) -> list[str]:
             addr = ipaddress.ip_address(ip_str)
         except ValueError:
             continue
-        if not addr.is_private or addr.is_loopback or addr.is_link_local:
+        if not isinstance(addr, ipaddress.IPv4Address):
             continue
-        first_octet = int(ip_str.split(".")[0])
-        prio = 0 if first_octet == 10 else (1 if first_octet == 172 else 2)
+        prio = next((idx for idx, net in enumerate(RFC1918_NETWORKS) if addr in net), None)
+        if prio is None:
+            continue
         scored.append((prio, ip_str))
     scored.sort(key=lambda item: (item[0], item[1]))
     seen: set[str] = set()
