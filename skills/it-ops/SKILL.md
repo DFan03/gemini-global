@@ -1,0 +1,83 @@
+---
+name: it-ops
+description: >-
+  Global 3-layer zero-token IT/compute operations supervisor (`it`, gemini-4-hydrogen-low)
+  and universal blocking fleet watchdog (`fleet_watchdog.py`) covering systemd user services,
+  multi-hop SSH GPU nodes, Colab pools/queues, and log stall detection.
+---
+
+# Global 3-Layer IT / Compute Operations (`it-ops`)
+
+Universal, project-agnostic fleet monitoring and self-healing across `systemd --user` daemons, remote GPU hosts (`ssh` / nested jump), Colab pools, and queue directories.
+
+## Architecture
+1. **Layer 1 — Autonomous Services + Declarative Registry:**
+   - All pool managers, grabbers, and overflow runners operate as `systemd --user` services (`Restart=always`, `RestartSec=10`).
+   - Each project declares its fleet in `<project_root>/runs/fleet_registry.json`.
+2. **Layer 2 — Zero-Token Blocking Watchdog (`scripts/fleet_watchdog.py`):**
+   - Runs as a non-daemon background task (`run_command`, `WaitMsBeforeAsync=500`, `IsDaemon=False`):
+     ```bash
+     python3 ~/.gemini/skills/it-ops/scripts/fleet_watchdog.py --registry runs/fleet_registry.json --poll-s 60 --heartbeat-s 3600
+     ```
+   - Consumes `0` LLM tokens while polling; exits `0` with compact JSON only on a real event, hourly `HEARTBEAT`, or `--once`.
+3. **Layer 3 — Swarm Supervisor (`~/.gemini/agents/it/`):**
+   - Coordinators spawn `it` on the swarm board:
+     ```text
+     swarm{action:"add", name:"it", model:"gemini-4-hydrogen-low", workspace:"inherit", brief:"..."}
+     ```
+   - `it` may auto-restart crashed services marked `"auto_restart": true`, verifies health, posts `<= 5`-line alerts to `@coordinator`, and immediately re-arms `fleet_watchdog.py`. It never edits pipeline code, never kills running jobs, and never touches `forbidden_gpus`.
+
+## `fleet_registry.json` Schema
+```json
+{
+  "systemd_services": [
+    {"unit": "my-pool.service", "auto_restart": true, "crash_loop_restarts": 3}
+  ],
+  "hosts": {
+    "work": {"authorized_gpus": [0], "idle_util_pct": 5, "idle_s": 600},
+    "cloud": {
+      "ssh_via": "work",
+      "authorized_gpus": [0, 1, 2],
+      "watch_for_free_gpus": [],
+      "forbidden_gpus": [3],
+      "idle_util_pct": 5,
+      "idle_s": 600,
+      "free_mem_mib": 1000
+    }
+  },
+  "colab_pool": {
+    "pool_status_path": "/path/to/runs/colab_md_queue/pool_status.json",
+    "queue_dir": "/path/to/runs/colab_md_queue",
+    "queue_low_threshold": 5
+  },
+  "watch_logs": [
+    {"name": "worker_log", "host": "local", "path": "/path/to/worker.log", "service": "my-pool.service", "stall_s": 600}
+  ]
+}
+```
+
+## CLI Flags (`fleet_watchdog.py`)
+- `--registry <path>`: Path to `fleet_registry.json` (required).
+- `--poll-s <int>`: Poll interval in seconds (default `60`).
+- `--stall-s <float>`: Default log mtime stall threshold in seconds (default `600`).
+- `--idle-s <float>`: Default GPU idle threshold in seconds (default `600`).
+- `--heartbeat-s <float>`: Quiet heartbeat interval in seconds (`0` disables; default `3600`).
+- `--state-file <path>`: Atomic JSON state file path (default: `.fleet_watchdog_state.json` beside registry).
+- `--once`: Run one probe cycle, print compact JSON, and exit `0`.
+
+## Event Payload Schema
+`fleet_watchdog.py` prints a single JSON object to stdout on exit:
+- `timestamp`: UTC ISO-8601 timestamp (`YYYY-MM-DDTHH:MM:SSZ`).
+- `trigger`: `"EVENT"` | `"HEARTBEAT"` | `"ONCE"`.
+- `events`: List of event objects with `"type"` in:
+  - `SERVICE_DOWN` (`unit`, `reason`, `auto_restart`, `active_state`, `sub_state`, `main_pid`, `n_restarts`)
+  - `GPU_IDLE_WITH_WORK` (`host`, `gpu`, `util_pct`, `mem_mib`, `idle_for_s`, `pending`)
+  - `FREE_GPU_DETECTED` (`host`, `gpu`, `mem_mib`, `util_pct`, `pids_count`)
+  - `JOB_STALLED` (`name`, `host`, `path`, `age_s`, `stall_s`)
+  - `COLAB_FAILED` (`prev_failed`, `failed`, `delta`)
+  - `COLAB_DROPPED` (`prev_active_slots`, `active_slots`, `dropped`, `pending`)
+  - `QUEUE_LOW` (`pending`, `running`, `threshold`)
+  - `QUEUE_DRAINED` (`done`, `failed`)
+  - `PROBE_ERROR` (`host`, `detail`)
+  - `HEARTBEAT` (`elapsed_s`)
+- `services`, `hosts`, `colab_pool`, `logs`: Compact current snapshot for context.
