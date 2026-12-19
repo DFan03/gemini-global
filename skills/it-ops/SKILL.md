@@ -1,7 +1,7 @@
 ---
 name: it-ops
 description: >-
-  Global 3-layer zero-token IT/compute operations supervisor (`it`, gemini-4-hydrogen-low)
+  Global 3-layer zero-token IT/compute operations supervisor (`it`, gemini-helium-low)
   and universal blocking fleet watchdog (`fleet_watchdog.py`) covering systemd user services,
   multi-hop SSH GPU nodes, Colab pools/queues, and log stall detection.
 ---
@@ -23,7 +23,7 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
 3. **Layer 3 — Swarm Supervisor (`~/.gemini/agents/it/`):**
    - Coordinators spawn `it` on the swarm board:
      ```text
-     swarm{action:"add", name:"it", model:"gemini-4-hydrogen-low", workspace:"inherit", brief:"..."}
+     swarm{action:"add", name:"it", model:"gemini-helium-low", workspace:"inherit", brief:"..."}
      ```
    - `it` may auto-restart crashed services marked `"auto_restart": true`, verifies health, posts `<= 5`-line alerts to `@coordinator` (and for `IDLE_PAID_GPU`, `GPU_IDLE_WITH_WORK`, or `FREE_GPU_DETECTED`, ALWAYS tags BOTH `@coordinator` AND the active GPU coder directly), and immediately re-arms `fleet_watchdog.py`. It never edits pipeline code, never kills running jobs, and never touches `forbidden_gpus`.
 

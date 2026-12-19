@@ -1,7 +1,7 @@
 ---
 name: colab-secretary
 description: >-
-  Zero-token passive event-listener & Colab GPU secretary (`Watcher`, hydrogen/flash) for
+  Zero-token passive event-listener & Colab GPU secretary (`Watcher`, helium/flash) for
   "go colab", "burn colab", or active Colab+HPC runs. Uses a blocking Python event-listener
   background task (`IsDaemon=False`) that checks GPUs/queues every ~60s for 0 tokens and exits
   ONLY on real events (DONE/FAIL/ERROR/STUCK/QUEUE_LOW/idle), plus Expand-First

@@ -44,4 +44,4 @@ Alert codes:
 Before retiring at turn `~50–55`:
 1. Run `python3 ~/.gemini/skills/colab-secretary/scripts/colab_secretary_status.py --json` so `colab_cu_ledger.json` is freshly checkpointed on disk.
 2. Cancel any active background event-listener task via `manage_task(Action="kill", TaskId=...)` so duplicate listeners do not overlap across secretary generations.
-3. `send_message` to Main with: current `balance_cu`, `cu_burned_today`, `usage_rate_cu_hr`, active slot endpoints/GPUs, current job/queue summary, any active `--pool-status-json` path, and `"COLAB SECRETARY HANDOVER: ~50 turns reached — please spawn fresh Hydrogen-Colab-Secretary (Model='flash') now."`
+3. `send_message` to Main with: current `balance_cu`, `cu_burned_today`, `usage_rate_cu_hr`, active slot endpoints/GPUs, current job/queue summary, any active `--pool-status-json` path, and `"COLAB SECRETARY HANDOVER: ~50 turns reached — please spawn fresh Helium-Colab-Secretary (Model='flash') now."`

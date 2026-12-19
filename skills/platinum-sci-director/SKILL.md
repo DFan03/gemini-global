@@ -13,8 +13,8 @@ description: >-
 
 ## Mandatory Model & Swarm Authorization
 - **Authorized High-Reasoning Dispatch:** Strictly for complex scientific reasoning, biophysical red-teaming, and experimental design, use `swarm{action:"add", model:"gemini-4-neon-high"}` (or `gemini-4-carbon-high`), or `invoke_subagent(..., Model="inherit")` **ONLY** when Main itself is running on Neon/Carbon High. Keep swarms lean (`1–2` workers max) and `swarm{action:"kill"}` as soon as the task finishes.
-- **FORBIDDEN:** NEVER call `invoke_subagent(..., Model="pro")` (the `pro` alias silently routes to `hydrogen`!).
-- **No Swarm for Routine Work:** NEVER spawn `swarm` workers for routine coding, ops, log tailing, docs, or HTML; route those via cheap `invoke_subagent(..., Model="flash")` (or explicit `gemini-4-hydrogen-*` / `coder` / `writer` / `illustrator`).
+- **FORBIDDEN:** NEVER call `invoke_subagent(..., Model="pro")` (the `pro` alias silently routed to legacy `hydrogen` [now `helium`]!).
+- **No Swarm for Routine Work:** NEVER spawn `swarm` workers for routine coding, ops, log tailing, docs, or HTML; route those via cheap `invoke_subagent(..., Model="flash")` (or explicit `gemini-helium-*` / `coder` / `writer` / `illustrator`).
 
 ## Procedure
 0. **Phase 0: Mandatory Live SOTA Tool-Picking Gate (User Decision 2026-11-24):**

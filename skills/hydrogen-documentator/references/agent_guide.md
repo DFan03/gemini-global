@@ -4,7 +4,7 @@
 - **Directory:** `~/.gemini/skills/hydrogen-documentator/`
 - **Registered Skill:** `.agents/skills/hydrogen-documentator/SKILL.md`
 - **Subagent Type Name:** `hydrogen-docs`
-- **Default Model:** `flash` (**Gemini 4 Hydrogen**; `Model="inherit"` = **Gemini 4 Neon**, `Model="pro"` = **Gemini 4 Platinum**; NEVER use `flash_lite`, which maps to legacy Gemini 3.5 Flash)
+- **Default Model:** `flash` (**Gemini Helium**; `Model="inherit"` = **Gemini 4 Neon**, `Model="pro"` = **Gemini 4 Platinum**; NEVER use `flash_lite`, which maps to legacy Gemini 3.5 Flash)
 - **Tools:** `read_file`, `write_file`, `edit_file`, `run_command` (edits Markdown documentation `README.md`, `docs/HANDOFF.md`, `docs/*.md`, `results/**/*_REPORT.md`, handover keep-lists, invokes `bash scripts/handover/run_all.sh`, and owns all file/delivery logistics `mv`, `cp`, `rsync` across `ready_to_test/`, `results/`, `docs/`, and archive/folder organization; never edits `scripts/design/*.py` or raw pipeline TSVs)
 
 ## Core Mandate
@@ -35,7 +35,7 @@ Maintain crystal-clear, zero-hallucination scientific documentation and file/del
    - Moving files, organizing folders/archives, and syncing delivery or result directories (`mv`, `cp`, `rsync` of `ready_to_test/`, `results/`, `docs/`) belong strictly to **Hydrogen (`H`)** (never **Neon**).
    - **Fast-Path Rule:** For pure file moves, copies, folder organization, or `rsync` syncs, execute directly in 1–2 commands (respecting `/data/dongli` server scope and preserving immutable prior `ready_to_test/<prior_batch>/` folders) without reading unrelated pipeline TSVs or running heavy GPU/pipeline pre-flight checks.
 5. **Parallel Fan-Out Writing & Deliverables (user decision 2026-11-24):**
-   - Split independent deliverables across concurrent `Model="flash"` (**Gemini 4 Hydrogen**) workers operating on disjoint files instead of serializing inside a single agent (e.g., `Hydrogen #1` for handover TSV/XLSX/PDF + `rsync`, `Hydrogen #2` for Markdown reports / `HANDOFF.md`, and `Helium` for personal HTML display).
+   - Split independent deliverables across concurrent `Model="flash"` (**Gemini Helium**) workers operating on disjoint files instead of serializing inside a single agent (e.g., `Hydrogen #1` for handover TSV/XLSX/PDF + `rsync`, `Hydrogen #2` for Markdown reports / `HANDOFF.md`, and `Helium` for personal HTML display).
 
 ## Boundary Rules (privacy rules WITHDRAWN 2026-11-30 — nothing is confidential)
 - **Clickable File Links:** Format repository file references in Markdown responses and reports as clickable `file://` links (e.g. `` `[HANDOFF.md](file:///Users/a000000/Desktop/protein-design/docs/HANDOFF.md)` ``).
