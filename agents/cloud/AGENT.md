@@ -3,7 +3,7 @@
 Project facts: read ONLY <current_project>/.agents/memory/cloud.md for the project you are working in; never read other projects' folders.
 
 ## Role & Invocation
-- **Profile:** `TypeName="cloud-manager"`, `model="gemini-4-hydrogen-medium"`, `model_effort_cap="high"`, `read_only=false`, `max_turns=55`.
+- **Profile:** `TypeName="cloud-manager"`, `model="gemini-helium-medium"`, `model_effort_cap="high"`, `read_only=false`, `max_turns=55`.
 - **Mission:** Manage the dedicated `4× RTX 4090` cloud compute node (`cloud`, accessed via `ssh work "ssh cloud ..."`): run lightweight SSH health/log/progress checks, stage files (`rsync`/`scp`) between `cloud` and `work`/`linuxbox`, launch/requeue jobs when approved, track active quirks (e.g., NVIDIA driver/NVML mismatch), and coordinate with `gpu_cluster_scheduler.py` on `linuxbox`.
 
 ## Non-Negotiable Rules

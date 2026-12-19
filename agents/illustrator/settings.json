@@ -1,7 +1,7 @@
 {
   "name": "illustrator",
   "typeName": "illustrator",
-  "model": "gemini-4-hydrogen-medium",
+  "model": "gemini-helium-medium",
   "max_turns": 80,
   "read_only": false,
   "required_skills": [

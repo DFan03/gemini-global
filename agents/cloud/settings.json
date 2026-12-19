@@ -1,7 +1,7 @@
 {
   "name": "cloud",
   "typeName": "cloud-manager",
-  "model": "gemini-4-hydrogen-medium",
+  "model": "gemini-helium-medium",
   "max_turns": 55,
   "read_only": false,
   "required_skills": [],

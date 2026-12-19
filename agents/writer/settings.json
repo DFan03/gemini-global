@@ -1,7 +1,7 @@
 {
   "name": "writer",
   "typeName": "writer-docs",
-  "model": "gemini-4-hydrogen-medium",
+  "model": "gemini-helium-medium",
   "max_turns": 55,
   "read_only": false,
   "required_skills": [
@@ -16,8 +16,8 @@
   ],
   "model_effort_cap": "high",
   "model_tiers_per_task": {
-    "low": "gemini-4-hydrogen-low — moving/copying files, rsync, git add/commit, queue/systemd pokes, log tails, PyMOL staging, iMessage",
-    "medium": "gemini-4-hydrogen-medium — DEFAULT: run reports, docs/tools.md entries, routine HANDOFF.md edits",
-    "high": "gemini-4-hydrogen-high — only when writing needs judgement: HANDOFF.md synthesis after a complex wave, rule/memory rewrites, human-facing handover packaging"
+    "low": "gemini-helium-low — moving/copying files, rsync, git add/commit, queue/systemd pokes, log tails, PyMOL staging, iMessage",
+    "medium": "gemini-helium-medium — DEFAULT: run reports, docs/tools.md entries, routine HANDOFF.md edits",
+    "high": "gemini-helium-high — only when writing needs judgement: HANDOFF.md synthesis after a complex wave, rule/memory rewrites, human-facing handover packaging"
   }
 }

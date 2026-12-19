@@ -1,7 +1,7 @@
 {
   "name": "watcher",
   "typeName": "writer-docs",
-  "model": "gemini-4-hydrogen-low",
+  "model": "gemini-helium-low",
   "max_turns": 55,
   "read_only": false,
   "required_skills": [

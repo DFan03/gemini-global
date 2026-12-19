@@ -1,7 +1,7 @@
 {
   "name": "researcher",
   "typeName": "research",
-  "model": "gemini-4-hydrogen-high",
+  "model": "gemini-helium-high",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [

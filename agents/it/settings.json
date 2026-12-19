@@ -1,6 +1,6 @@
 {
   "role": "it",
-  "model": "gemini-4-hydrogen-low",
+  "model": "gemini-helium-low",
   "model_effort_cap": "medium",
   "description": "Global 3-layer zero-token fleet watchdog & IT/Ops swarm supervisor"
 }
