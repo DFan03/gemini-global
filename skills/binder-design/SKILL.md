@@ -33,7 +33,7 @@ description: >-
 
 ## 3. Universal Freeze Gates, MSA/Sequence Hygiene, Tooling & Compute
 - [ ] **Universal Freeze Gates (`>= 5` unseen seeds) & Pre-Complex `apo` Pre-Gate:** NEVER send *de novo* `RFD3`/`RFD4`/`LigandMPNN` designs to complex `AF3` without passing a hard **`apo` monomer folding pre-gate (`pTM >= 0.75, pLDDT >= 85, HYD_core >= 25%, STGE <= 30%, |omega(cis-Pro)| <= 30°`)**, and ensure `+ctl`s in `AF3` bundles match calibrated MSA + metal stoichiometry. At freeze, pass `apo` non-collapse, **`apo 2x` homodimer domain-swap ban (`homodimer_ipSAE < 0.30` AND `homodimer_ipTM < 0.25`)**, intact full-length holo + bare/off-target counter-screens, calibrated multi-patch `-ctl` (`ipTM < 0.35` across ALL domains), and `100 ns` explicit-solvent `gmx MD`.
-  - Run strictly on `work` (never `linuxbox` or `Mac`) for all future MD trajectories (`tests/test_build_clean_md_movie_pse.py`).
+  - Run strictly on `work` (never `prd-ai` or user laptops) for all future MD trajectories (`tests/test_build_clean_md_movie_pse.py`).
   - Unwrap via covalent-BFS PBC unwrapping + 27-image co-localization (never naive atom-0 wrapping) and assert `max_covalent_bond_A < 2.5` across all frames before `.pse` save.
   - Align frames (`intra_fit` on binder+target CA), call `cmd.dss()` on multi-state PDBs, and hide all raw lines (`rep_lines=0`).
   - Render `bg_color white`, `movie_fps=15`: target gray cartoon, binder subunits distinct colored cartoons, glycan sticks (`0.22`, terminal Gal yellow), pocket Trp orange sticks.

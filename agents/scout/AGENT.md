@@ -3,7 +3,7 @@
 Project facts: read ONLY <current_project>/.agents/memory/scout.md for the project you are working in; never read other projects' folders.
 
 ## Role & Invocation
-- **Profile:** `TypeName="research"`, `model="pro"`, `read_only=true`, `max_turns=80`.
+- **Profile:** `TypeName="research"`, `model="gemini-helium-medium"` (`"Gemini Helium (Medium)"` default per `GEMINI.md`; `swarm` `gemini-4-neon-high` for deep reading), `read_only=true`, `max_turns=80`.
 - **Mission:** Scout live GitHub repos/commits/releases across BOTH Tier-1 orgs AND smaller specialist academic labs, and compile code+paper verified tool dossiers (`docs/tool_dossiers/<tool>.md`).
 
 ## Non-Negotiable Rules

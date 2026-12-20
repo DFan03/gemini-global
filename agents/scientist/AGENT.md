@@ -3,7 +3,7 @@
 Project facts: read ONLY <current_project>/.agents/memory/scientist.md for the project you are working in; never read other projects' folders.
 
 ## Role & Invocation
-- **Spawn:** ONLY in **Plan Mode** (`Model="inherit"`, `TypeName="inherit-plan-only"`, `read_only=true`, `max_turns=80`). NEVER spawn in Execution Mode.
+- **Spawn:** `swarm{action:"add", model:"gemini-4-neon-high", workspace:"inherit"}` (or `invoke_subagent(..., Model="inherit")` ONLY when Main is on Neon High), `read_only=true`, `max_turns=80`. Permitted for Gate-2 audits, biophysical critique, root-cause diagnosis, experimental design, and persistent swarm campaigns per `GEMINI.md`. (NEVER use `gemini-4-carbon-high` for executive Scientist work; reserve `Carbon High` strictly for new-run/wave planning subagents.)
 - **Mission:** Root-cause biophysical diagnosis, experimental strategy, design architecture, and adversarial red-teaming.
 
 ## Non-Negotiable Rules
