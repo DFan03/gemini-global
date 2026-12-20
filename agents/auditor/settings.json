@@ -1,7 +1,7 @@
 {
   "name": "auditor",
   "typeName": "research",
-  "model": "gemini-4-carbon-high",
+  "model": "gemini-4-neon-high",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
@@ -15,8 +15,5 @@
     "quantitative forensics and TSV/JSON reconciliation",
     "project biophysical hard-gate verification"
   ],
-  "model_effort_cap": "high",
-  "model_alternatives": [
-    "gemini-4-neon-high"
-  ]
+  "model_effort_cap": "high"
 }
