@@ -13,8 +13,8 @@ description: >-
 
 ## Mandatory Model & Swarm Authorization
 - **Authorized High-Reasoning Dispatch:** Strictly for complex scientific reasoning, biophysical red-teaming, and experimental design, use `swarm{action:"add", model:"gemini-4-neon-high"}` (or `gemini-4-carbon-high`), or `invoke_subagent(..., Model="inherit")` **ONLY** when Main itself is running on Neon/Carbon High. Keep swarms lean (`1–2` workers max) and `swarm{action:"kill"}` as soon as the task finishes.
-- **FORBIDDEN:** NEVER call `invoke_subagent(..., Model="pro")` (the `pro` alias silently routed to legacy `hydrogen` [now `helium`]!).
-- **No Swarm for Routine Work:** NEVER spawn `swarm` workers for routine coding, ops, log tailing, docs, or HTML; route those via cheap `invoke_subagent(..., Model="flash")` (or explicit `gemini-helium-*` / `coder` / `writer` / `illustrator`).
+- **FORBIDDEN:** NEVER pass legacy `pro` / `flash` aliases to `invoke_subagent` (they silently map to legacy `gemini-4-hydrogen-tiered-*`).
+- **No Swarm for Routine Work:** NEVER spawn `swarm` workers for routine coding, ops, log tailing, docs, or HTML; route those via explicit `invoke_subagent(..., Model="Gemini Helium (High)")` (demanding coding/engineering) or `Model="Gemini Helium (Medium)"` / `"Gemini Helium (Low)"` (docs/HTML/mechanical ops). Use **`Gemini Carbon (High)`** (`gemini-4-carbon-high`, with unlimited `Helium` helpers) for new-run/wave planning and **ALL expensive-decision pre-execution audits**.
 
 ## Procedure
 0. **Phase 0: Mandatory Live SOTA Tool-Picking Gate (User Decision 2026-11-24):**
@@ -34,7 +34,7 @@ description: >-
      0. `phase_0_sota_tools` (fresh `Silicon` + `Carbon` Dual-Breadth SOTA Tool-Selection Table + Rule 6 `tool_dossier` check; zero frozen legacy skill defaults).
      1. `hypothesis` (falsifiable prediction + `parent_backbone_id` as unit of independence + all cohorts pre-declared).
      2. `block_io_schema` (Baker Chaperone dataframe-in/dataframe-out columns, `.done_<stage>` checkpoints, immutable lineage IDs: `Backbone -> Filter -> Dual-Track Inverse Fold [SolubleMPNN + RFD4-* 0-Cys] -> Clean Single-Domain Refold Oracle -> Multi-Domain Competition + Whole-Enzyme Clash + ReGlyco`).
-     3. `hard_gates` (`0 Cys / 0 Pro` in MPNN designs, `RFD4-*` separate label if pre-MPNN `0-Cys` included, post-relax target `SASA >= 75%`, monomer fold check, BioNeMo `n_structures == diffusion_samples`, winner-only `.pse`).
+     3. `hard_gates` (stored in a single frozen `config/gates_<ver>_locked.yaml` with `gates_version`/`gates_sha256` + `test_control_symmetry.py` parity; `0 Cys / 0 Pro` in MPNN designs, `RFD4-*` separate label if pre-MPNN `0-Cys` included, post-relax target `SASA >= 75%`, monomer fold check, BioNeMo `n_structures == diffusion_samples`, winner-only `.pse`. **Statistical Benchmark-Margin Gating:** ban `N=1` `<2%` razor cliffs — use equilibrated windows + `1 -> 3` Zone-2 replicate bands; demote low-AUROC `<0.60` metrics to blowout-only + soft ranking; ban static pre-AF3 over-compression tighter than positive controls; enforce `<= 2` seqs/parent-backbone diversity cap; require cheap 1-per-backbone dynamic pilot before sibling expansion).
      4. `negative_controls` (1:1 interface-scrambled `-ctl` per winner, monomer-folded, binding-ablated).
      5. `dry_run_plan` (1 target, few designs, explicit human sign-off required after dry run passes and before full GPU run).
 4. **Run Skeptical `methods-referee` Self-Check:**

@@ -26,6 +26,7 @@ Every deliverable from **Neon (`Ne`)**, **Hydrogen (`H`)**, or **Helium (`He`)**
    - File links use clickable `[basename](file:///absolute/path)` format and resolve on disk.
 
 ## Gate 4 — Code & Statistical Hygiene (`~/.gemini/skills/argon-quality-auditor/references/stat_check.md`)
-1. **Unit Tests:** `python3 -m pytest -q` passes with `0` failures in sandboxed local execution.
-2. **Independent Units vs Pseudoreplication:** Funnel and benchmark comparisons distinguish independent parent backbones (`n` scaffolds) from sibling sequences (`N` MPNN samples per scaffold) and report negative/null cohorts alongside winners.
-3. **Idempotence & Determinism:** Pipeline scripts seed RNGs (`--seed`), preserve input immutability, guard stages with `.done_<stage>`, and log UTC progress to `$RUN/timings.tsv`.
+1. **Unit Tests & Control Symmetry:** `python3 -m pytest -q` passes with `0` failures, including `pytest tests/test_control_symmetry.py` confirming frozen positive controls pass every active hard gate.
+2. **Single-Source-of-Truth Gate Authority:** All active thresholds originate from `config/gates_<ver>_locked.yaml`; output JSONs stamp `gates_version` + `gates_sha256` + clean-git check (zero dirty-tree production runs); auto-generated doc gate tables pass `render_gates_doc.py --check`.
+3. **Independent Units vs Pseudoreplication:** Funnel and benchmark comparisons distinguish independent parent backbones (`n` scaffolds) from sibling sequences (`N` MPNN samples per scaffold) and report negative/null cohorts alongside winners.
+4. **Idempotence & Determinism:** Pipeline scripts seed RNGs (`--seed`), preserve input immutability, guard stages with `.done_<stage>`, fail closed (no `except: pass`, no raw-CIF fallback when FastRelax outputs are missing), and log UTC progress to `$RUN/timings.tsv`.

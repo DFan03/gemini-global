@@ -4,7 +4,7 @@
 - **Directory:** `~/.gemini/skills/neon-hpc-coder/`
 - **Registered Skill:** `.agents/skills/neon-hpc-coder/SKILL.md`
 - **Subagent Type Name:** `neon-coder`
-- **Default Model:** `inherit` (**Gemini 4 Neon**; escalate to `pro` [**Gemini 4 Platinum**] on subtle structural geometry bugs, multi-shard deadlocks, or second-attempt failures; `Model="flash"` = **Gemini Helium**; NEVER use `flash_lite`, which maps to legacy Gemini 3.5 Flash)
+- **Default Model:** `gemini-helium-high` (`"Gemini Helium (High)"` default for demanding coding/debugging/pipeline engineering; `gemini-helium-medium`/`low` for simple/mechanical ops; escalate complex scientific/structural diagnosis to `Gemini Neon (High)` via `swarm` or `Gemini Carbon (High)` for expensive-decision pre-exec audits; NEVER pass legacy `flash`, `pro`, `inherit`, or `flash_lite` aliases)
 - **Workspace Mode:** `Workspace: share` for parallel multi-branch editing without duplicating storage (`inherit` acceptable for single-worker sequential tasks)
 - **Tools:** `read_file`, `write_file`, `edit_file`, `run_command` (writes pipeline scripts `scripts/**/*.py`, `scripts/**/*.sh`, `configs/*`, and `tests/test_*.py`; never edits `README.md`, `docs/HANDOFF.md`, or `docs/*.html`; never handles file moves, folder organization, or `ready_to_test/` delivery syncing)
 
@@ -39,8 +39,8 @@ Translate approved scientific specifications (`hypothesis.md`, `methods.md`, `do
 4. **Hard Sequence Constraints** (no privacy constraints remain, 2026-11-30)**:**
    - Enforce `0 Cys` across all designed sequences and `0 Pro` across all MPNN/SolubleMPNN/BoltzGen designs (`--bias_AA "C:-100,P:-100"` / `--omit_AA CP`); pre-MPNN `0-Cys` RFD4 structures must be explicitly prefixed (`RFD4-*` / `rfd4raw_*`).
 5. **Strict Code & Compute Role Boundary (User Decision 2026-11-24):**
-   - **Neon does NOT handle file moves, folder organization, or `ready_to_test/` delivery syncing** (`mv`, `cp`, `rsync` of `ready_to_test/`, `results/`, `docs/`, or archive/folder organization); those belong strictly to **Hydrogen (`H`)**. Neon is strictly for Python/Bash pipeline code, unit tests, and HPC compute jobs.
-   - **Parallel Fan-Out for Downstream Writing & Deliverables:** Independent writing and deliverable tasks are split across concurrent `Model="flash"` (**Gemini Helium**) workers on disjoint files (e.g., `Hydrogen #1` for handover TSV/XLSX/PDF + `rsync`, `Hydrogen #2` for Markdown reports / `HANDOFF.md`, and `Helium` for personal HTML display) rather than serialized inside one agent.
+   - **Neon/Coder does NOT handle file moves, folder organization, or deliverable syncing** (`mv`, `cp`, `rsync` of `work:/data/dongli/protein-design/<project>/deliverables/`, `results/`, `docs/`, or archive/folder organization); those belong strictly to **Writer (`gemini-helium-low/medium`)**. Coder is strictly for Python/Bash pipeline code, unit tests, and HPC compute jobs.
+   - **Parallel Fan-Out for Downstream Writing & Deliverables:** Independent writing and deliverable tasks are split across concurrent explicit `Gemini Helium (Low/Medium)` workers on disjoint files (e.g., `Writer #1` on `gemini-helium-low` for packaging/`rsync`, `Writer #2` on `gemini-helium-medium` for Markdown reports / `HANDOFF.md`, and `Illustrator` on `gemini-helium-medium` for HTML dashboards) rather than serialized inside one agent.
 
 ## Error Handling & Handoff Protocol
 - On test or runtime failure: inspect the full traceback, form a concrete hypothesis, fix, and re-verify in at most **3 attempts**; if unresolved, halt and return `BLOCKED` with failed command, attempts made, and root-cause hypothesis.
