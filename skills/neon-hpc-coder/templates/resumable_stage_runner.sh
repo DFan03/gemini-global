@@ -3,7 +3,7 @@
 # Enforces UTC timestamps, /data/dongli/tmp isolation, nvidia-smi foreign-process guard,
 # NUMA taskset + flock -s concurrency, .done_<stage> checkpoints, and pd_watch timings.tsv.
 #
-# Usage on `work` (after syncing via scripts/sync_to_server.sh):
+# Usage on `work` (after syncing via `python3 scripts/ops.py sync-server`):
 #   Dry run (requires no full-run sign-off, halts after verification):
 #     MODE=dryrun setsid nohup bash /data/dongli/protein-design/scripts/design/run_<campaign>.sh \
 #       > /data/dongli/logs/<campaign>_dryrun.log 2>&1 < /dev/null &

@@ -27,7 +27,7 @@ Activate when implementing or refactoring pipeline scripts (`scripts/**/*.py`, `
    - Write synthetic-fixture unit tests in `tests/test_<module>.py` and run `python3 -m pytest -q` locally.
    - Confirm zero server IPs, hostnames, `/tmp/` leaks, or `MS_STANDARD` references in all touched files.
 4. **Sync & Dry-Run Before Any Production Compute:**
-   - If server execution is in scope: sync via `scripts/sync_to_server.sh`, check `nvidia-smi` via `ssh -o BatchMode=yes work`, and launch `MODE=dryrun` detached into `/data/dongli/logs/<job>_dryrun.log`.
+   - If server execution is in scope: sync via `python3 scripts/ops.py sync-server`, check `nvidia-smi` via `ssh -o BatchMode=yes work`, and launch `MODE=dryrun` detached into `/data/dongli/logs/<job>_dryrun.log`.
    - Verify dry-run survival, stage checkpoints, and output TSV integrity, then STOP and return `NEEDS_APPROVAL` with wall-time scaling estimates before any full run.
 5. **Handoff for Argon Audit:**
    - Reply in `<= 10` lines starting with `DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED | NEEDS_APPROVAL`, listing changed files, `pytest` results, and output TSV paths for **Argon (`Ar`)** review.

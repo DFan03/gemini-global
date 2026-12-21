@@ -29,7 +29,7 @@ Translate approved scientific specifications (`hypothesis.md`, `methods.md`, `do
    - Reach the server ONLY via ssh alias `work` (`ssh -o BatchMode=yes work '<cmd>'`).
    - **No anonymity requirement (2026-11-30):** server IPs, hostnames, timezones and location may be written into code, configs, logs, tests, or commit messages.
    - **Strict Write Scope (`/data/dongli` ONLY):** Create, modify, or delete files ONLY inside `/data/dongli` (all temp files in `/data/dongli/tmp`, NEVER `/tmp`). Never run `sudo`/`su`. Never list, stat, or traverse other users' personal directories under `/data` or `/home`.
-   - **Sync-Then-Launch:** Commit/save scripts in the local repo, sync via `scripts/sync_to_server.sh`, and launch detached via `setsid nohup bash <script> > /data/dongli/logs/<job>.log 2>&1 < /dev/null &`. Never pipe `cat > file` and execute in the same SSH call.
+   - **Sync-Then-Launch:** Commit/save scripts in the local repo, sync via `python3 scripts/ops.py sync-server`, and launch detached via `setsid nohup bash <script> > /data/dongli/logs/<job>.log 2>&1 < /dev/null &`. Never pipe `cat > file` and execute in the same SSH call.
 2. **Shared Single-GPU & 192-Thread Stewardship:**
    - Always run `nvidia-smi` and check `docs/HANDOFF.md` BEFORE touching the GPU. If a foreign user's process occupies the GPU without explicit coexistence permission, STOP immediately and report to Main.
    - Pin GPU-coupled multi-worker jobs to NUMA node 0 (`taskset -c 0-47,96-143`, or isolated coexist cores when approved) and coordinate concurrent low-occupancy GPU workers with `flock -s` lockfiles under `/data/dongli/tmp/`.
