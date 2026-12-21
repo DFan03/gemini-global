@@ -7,7 +7,7 @@
   "required_skills": [
     "~/.gemini/skills/binder-design/SKILL.md",
     "~/.gemini/skills/binder-design-glyco/SKILL.md",
-    "/home/mini/.gemini/skills/neon-hpc-coder/SKILL.md"
+    "~/.gemini/skills/neon-hpc-coder/SKILL.md"
   ],
   "triggers": [
     "pipeline implementation",

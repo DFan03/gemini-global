@@ -5,7 +5,7 @@
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
-    "/home/mini/.gemini/skills/silicon-tool-scout/SKILL.md"
+    "~/.gemini/skills/silicon-tool-scout/SKILL.md"
   ],
   "triggers": [
     "SOTA tool scouting",

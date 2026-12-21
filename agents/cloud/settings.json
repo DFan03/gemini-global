@@ -7,7 +7,7 @@
   "required_skills": [],
   "triggers": [
     "cloud 4x RTX 4090 server checks, MD/AF3 status, and log inspection",
-    "job launches, requeues, and file staging between cloud and work/linuxbox",
+    "job launches, requeues, and file staging between cloud and work",
     "NVIDIA driver/NVML health tracking and reboot coordination",
     "gpu_cluster_scheduler.py status coordination for cloud node"
   ],

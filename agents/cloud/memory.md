@@ -1,7 +1,7 @@
 # Cloud Compute Server (`cloud`) — Verified Global Infrastructure Memory
 
 ## Access & Hardware
-- **Host / SSH Path:** `cloud` (accessed directly from `prd-ai` via `ssh cloud`, or from user laptops via `ProxyJump prd-ai`; `linuxbox` retired)
+- **Host / SSH Path:** `cloud` (accessed directly from `prd-ai` via `ssh cloud`, or from user laptops via `ProxyJump prd-ai`)
 - **Hostname:** `sa7uyi6w.vm`
 - **User:** `dongli`
 - **GPUs:** `4× RTX 4090` (`24 GB` VRAM each, GPUs 0–3)
@@ -18,7 +18,7 @@
 - **Sudo Check:** `dongli` has passwordless `sudo` (`sudo -n true` -> `YES`).
 
 ## Scheduler & Shared Monitoring Integration
-- **Scheduler Service:** `gpu-cluster-scheduler.service` (`gpu_cluster_scheduler.py`; host/path configured in `<project_root>/.agents/memory/cloud.md`; `linuxbox` retired — run orchestration on `prd-ai` or compute on `work`/`cloud`).
+- **Scheduler Service:** `gpu-cluster-scheduler.service` (`gpu_cluster_scheduler.py`; host/path configured in `<project_root>/.agents/memory/cloud.md`; run orchestration on `prd-ai` or compute on `work`/`cloud`).
 - **Project Queue & Logs:** Configured per project (see `<project_root>/.agents/memory/cloud.md` for active queue dir, `reserved_gpus.json`, `cluster_status.json`, and `cluster_events.jsonl`).
 - **Live Dashboard (`pw` on `cloud`):** Bash function `pw` in `/etc/profile.d/protein-design.sh` runs `watch -n 1 -c -t /data/shared/bin/pd_watch.sh` (`chmod 755`, backup `/data/shared/bin/pd_watch.sh.bak_20261203`). Shows live GPU/VRAM telemetry, per-user active GPU/CPU jobs (`USER` column + foreign GPU job labels), and **Shared Pending Queue (All Users)**.
 - **Shared Queue Directory (`/data/shared_gpu_queue/`):** Sticky world-writable directory (`chmod 1777`) where any user can publish `<username>_queue.json` (`chmod 644`; fields: `user`, `project`, `updated_at`, `running`, `pending`) for cross-user visibility in `pw`. `gpu_cluster_scheduler.py` publishes `/data/shared_gpu_queue/dongli_queue.json` on queue change or every `~55–60s` (best-effort, zero secrets).

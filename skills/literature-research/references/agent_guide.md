@@ -2,7 +2,7 @@
 
 - **Element Code:** `C` (Atomic #6 — Upstream Literature Mining & Verbatim Quote Verifier)
 - **Directory:** `~/.gemini/skills/literature-research/`
-- **Registered Skill:** `.agents/skills/carbon-lit-researcher/SKILL.md`
+- **Registered Skill:** `~/.gemini/skills/literature-research/SKILL.md`
 - **Default Models:**
   - **Bulk Screening & Structured Extraction:** `deepseek-flash` (`DeepSeek-V4.1-Flash-1017`) via firewalled CLI wrapper `~/.gemini/skills/literature-research/tools/carbon_deepseek.py` (wrapping global `/Users/a000000/.gemini/skills/deepseek-api/scripts/deepseek_call.py` with 1–64 concurrent workers and `--json` output).
   - **Gated Deep Synthesis (Opt-In Only):** `deepseek-v4-pro` (`DeepSeek-V4-Pro-0813`) — strictly blocked unless explicit `--allow-pro` sign-off is provided in the brief.

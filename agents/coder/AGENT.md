@@ -8,7 +8,7 @@ Project facts: read ONLY <current_project>/.agents/memory/coder.md for the proje
 
 ## Non-Negotiable Rules
 1. **Project Tool Bans:** Obey tool bans listed in `<project_root>/.agents/memory/coder.md` and `<project_root>/AGENTS.md`.
-2. **Mocked Unit Tests ONLY:** `pytest` unit tests MUST NEVER call real `colab` CLI or spin up live Colab VMs (100% mocked runners/callbacks with exact kwarg signatures, NEVER `**kwargs`). Run `/home/mini/.venv-pd/bin/pytest -q` locally first.
+2. **Mocked Unit Tests ONLY:** `pytest` unit tests MUST NEVER call real `colab` CLI or spin up live Colab VMs (100% mocked runners/callbacks with exact kwarg signatures, NEVER `**kwargs`). Run `pytest -q` on `work` (or `/home/prd/.venv-pd/bin/pytest -q` for tiny mocked control-plane checks).
 3. **Hard Biophysical Gates in Code:** Enforce root `binder-design` skill gates and project-specific gates from `<project_root>/.agents/memory/coder.md`; run every shipped input validator to `0` warnings.
 4. **Colab & `work` Rules:** `auto_stop_on_idle=False` (**PI Time > CUs**, never auto-close live VMs); AF3/AF3H waterfall `H100,A100,L4,T4` (MD `H100,A100`); check `nvidia-smi` on `work` (`ssh work`, write ONLY in `/data/dongli`, `HF_ENDPOINT=https://hf-mirror.com`).
    - **HARD RULE — Login Nodes Only (`prd-ai` & user laptops — NEVER for Compute):** Treat **`prd-ai` and user laptops (Linux/macOS)** strictly as login/coordination nodes — NEVER run heavy CPU scoring loops, full-directory batch CIF/trajectory analysis, multi-core structural sweeps, ML inference, or MD locally on `prd-ai` or user laptops; run ALL compute exclusively on **`work`** (`ssh work`) or **Colab**!

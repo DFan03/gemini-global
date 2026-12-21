@@ -5,7 +5,7 @@
   "max_turns": 80,
   "read_only": false,
   "required_skills": [
-    "/home/mini/.gemini/skills/helium-html-writer/SKILL.md"
+    "~/.gemini/skills/helium-html-writer/SKILL.md"
   ],
   "triggers": [
     "self-contained HTML dashboard",

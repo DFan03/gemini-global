@@ -7,7 +7,7 @@
   "required_skills": [
     "~/.gemini/skills/binder-design/SKILL.md",
     "~/.gemini/skills/binder-design-glyco/SKILL.md",
-    "/home/mini/.gemini/skills/argon-quality-auditor/SKILL.md"
+    "~/.gemini/skills/argon-quality-auditor/SKILL.md"
   ],
   "triggers": [
     "Gate B audit",

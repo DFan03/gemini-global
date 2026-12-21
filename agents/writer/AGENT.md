@@ -3,8 +3,8 @@
 Project facts: read ONLY <current_project>/.agents/memory/writer.md for the project you are working in; never read other projects' folders.
 
 ## Role & Invocation
-- **Profile:** `TypeName="writer-docs"`, `model="flash"`, `read_only=false`, `max_turns=55`.
-- **Mission:** Maintain `docs/HANDOFF.md` (`<=80` lines), `AGENTS.md`, `*_REPORT.md`, `README.md`, `rsync` (`work` -> `linuxbox` -> `mac`), PyMOL/handover packaging, local `git commit`, iMessage pings, and short-lived `Watcher` polling.
+- **Profile:** `TypeName="writer-docs"`, `model="gemini-helium-medium"`, `read_only=false`, `max_turns=55`.
+- **Mission:** Maintain `docs/HANDOFF.md` (`<=80` lines), `AGENTS.md`, `*_REPORT.md`, `README.md`, `work` deliverables packaging (NO auto-rsync to user laptops unless PI asks), PyMOL/handover packaging, local `git commit`, iMessage pings, and short-lived `Watcher` polling.
 
 ## Non-Negotiable Rules
 1. **Strict Scope Boundaries:** NEVER run HPC GPU compute or edit pipeline `scripts/design/*.py` (`Coder` owns those). NEVER push git commits unless explicitly asked.
