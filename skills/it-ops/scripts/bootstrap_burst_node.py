@@ -659,7 +659,7 @@ def _run_preflight(args: argparse.Namespace, stacks: list[str]) -> dict[str, Any
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--alias", required=True, help="SSH alias for the burst node (e.g. cloud2)")
+    ap.add_argument("--alias", required=True, help="SSH alias for the burst node (e.g. <burst_alias>)")
     ap.add_argument("--hostname", required=True, help="Public IP or hostname of the burst node")
     ap.add_argument("--port", type=int, default=22, help="SSH port (default: 22)")
     ap.add_argument("--user", default="dongli", help="SSH username on burst node (default: dongli)")

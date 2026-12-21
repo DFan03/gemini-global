@@ -100,3 +100,8 @@ All compute nodes (`work`, `cloud`, and temporary paid burst nodes) share one ca
    python3 ~/.gemini/skills/it-ops/scripts/release_burst_node.py \
      --alias <alias> --registry runs/fleet_registry.json --units <unit1,unit2>
    ```
+
+## Fail-Closed GPU Worker & Process-Group Guards (`2026-12-21`)
+- **Process-Group Cleanup:** Launch every GPU child worker with `start_new_session=True` and terminate via `os.killpg(os.getpgid(proc.pid), ...)` on timeout/abort so orphaned child kernels never hold VRAM.
+- **Decoupled Transfer Retries:** Treat GPU compute exit (`rc == 0`) strictly separately from post-run `rsync`/summary delivery retries; transient network/transfer failures must retry transfer only and NEVER re-run paid GPU compute.
+- **Reusable `.agents/` Hook & Gate Template:** See [`references/agent_hooks_and_gates_template.md`](references/agent_hooks_and_gates_template.md) for the standard `hooks.json` schema, stat-cached `200k`/`260k` `session_cap.py`, `post_compact_guard.py`, Two-Plane `ops_nudge.py`, locked gate YAML workflow, and `docs/archive_*/` hygiene.

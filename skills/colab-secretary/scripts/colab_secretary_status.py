@@ -20,13 +20,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DEFAULT_REPO_ROOT = Path("/home/mini/protein-design")
-DEFAULT_REPO_LEDGER = DEFAULT_REPO_ROOT / "glyco_binders" / "logs" / "colab_cu_ledger.json"
+DEFAULT_REPO_ROOT = Path.home() / "protein-design"
+DEFAULT_REPO_LEDGER = DEFAULT_REPO_ROOT / "logs" / "colab_cu_ledger.json"
 DEFAULT_FALLBACK_LEDGER = Path.home() / ".config" / "colab-cli" / "colab_cu_ledger.json"
-DEFAULT_POOL_STATUS = DEFAULT_REPO_ROOT / "glyco_binders" / "logs" / "colab_pool_status.json"
-DEFAULT_LEGACY_POOL_STATUS = DEFAULT_REPO_ROOT / "glyco_binders" / "runs" / "colab_pool_queue" / "pool_status.json"
-DAILY_BURN_FLOOR_CU = 400.0
-MIN_HOURLY_RATE_FOR_FLOOR = DAILY_BURN_FLOOR_CU / 24.0  # ~16.67 CU/hr
+DEFAULT_POOL_STATUS = DEFAULT_REPO_ROOT / "logs" / "colab_pool_status.json"
+DEFAULT_LEGACY_POOL_STATUS = DEFAULT_REPO_ROOT / "runs" / "colab_pool_queue" / "pool_status.json"
+DAILY_BURN_FLOOR_CU = 0.0  # Retired 2026-11-30: queue-driven fleet sizing only
+MIN_HOURLY_RATE_FOR_FLOOR = 0.0
 
 
 def resolve_colab_bin(explicit: str | None = None) -> str:
@@ -239,16 +239,17 @@ def build_alerts(
             )
 
         if (
-            (pending > 0 or running > 0)
+            DAILY_BURN_FLOOR_CU > 0
+            and (pending > 0 or running > 0)
             and rate is not None
             and rate < MIN_HOURLY_RATE_FOR_FLOOR
             and (burned is None or float(burned) < DAILY_BURN_FLOOR_CU)
         ):
             alerts.append(
                 {
-                    "code": "BURN_FLOOR_LAG",
+                    "code": "QUEUE_RATE_LOW",
                     "severity": "medium",
-                    "message": f"Usage rate {rate:.2f} CU/hr (< {MIN_HOURLY_RATE_FOR_FLOOR:.2f} CU/hr for >={DAILY_BURN_FLOOR_CU:.0f} CU/day floor; burned today={burned} CU) while work exists.",
+                    "message": f"Usage rate {rate:.2f} CU/hr (< {MIN_HOURLY_RATE_FOR_FLOOR:.2f} CU/hr; burned today={burned} CU) while work exists.",
                 }
             )
     else:

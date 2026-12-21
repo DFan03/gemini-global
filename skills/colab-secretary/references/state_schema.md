@@ -1,7 +1,7 @@
 # Colab Secretary State & Handover Schema
 
 ## 1. Persistent Daily CU Ledger (`colab_cu_ledger.json`)
-Default path on `linuxbox`: `/home/mini/protein-design/glyco_binders/logs/colab_cu_ledger.json` (fallback on other machines: `~/.config/colab-cli/colab_cu_ledger.json`, configurable via `--ledger-path`).
+Default path on `prd-ai`: `/home/prd/protein-design/<project>/logs/colab_cu_ledger.json` (fallback on other machines: `~/.config/colab-cli/colab_cu_ledger.json`, configurable via `--ledger-path`).
 
 Keyed by local calendar date `YYYY-MM-DD`:
 ```json
@@ -24,7 +24,7 @@ Keyed by local calendar date `YYYY-MM-DD`:
 - Both `colab_secretary_status.py` and `colab_pool_manager.py` share this exact file schema compatibly.
 
 ## 2. Optional Pool Manager Status (`colab_pool_status.json` / `pool_status.json`)
-Written atomically by `colab_pool_manager.py` (default `/home/mini/protein-design/glyco_binders/logs/colab_pool_status.json`, fallback `glyco_binders/runs/colab_pool_queue/pool_status.json`, passed via `--pool-status-json`):
+Written atomically by `colab_pool_manager.py` (default `/home/prd/protein-design/<project>/logs/colab_pool_status.json`, fallback `<project_root>/runs/colab_pool_queue/pool_status.json`, passed via `--pool-status-json`):
 - `updated_utc`, `daemon_pid`, `keep_alive` (`true` when `auto_stop_on_idle=false`), `auto_stop_on_idle`, `idle_alert_sec` (`120.0`).
 - `idle_needs_work` (bool) & `needs_work_slots` (list of live slots sitting empty `> 120s`).
 - `max_slots`, `gpu_priority` (`["G4", "L4", "A100"]`), `md_gpu_priority` (`["G4", "A100", "L4"]`), `alloc_gpu_tiers` (`["G4", "L4", "A100"]`; ZERO `H100`, ZERO long-term `T4`). Legacy logs mentioning `"H100"` with count `0` remain parse-compatible.
@@ -36,7 +36,7 @@ Top-level fields: `timestamp_utc`, `timestamp_local`, `daily_floor_cu`, `min_hou
 Alert codes:
 - `IDLE_VM_NEEDS_WORK` (`high`): a live VM finished or sat empty `> 120s` — wake Main immediately to push next batch or backfill.
 - `OPEN_SLOTS_WITH_PENDING_WORK` (`medium`): `pending > 0` while `active_assignments < max_slots`.
-- `BURN_FLOOR_LAG` (`medium`): `usage_rate_cu_hr < 16.67` (`400 CU / 24h`) while queued/running work exists and `cu_burned_today < 400`.
+- *(Retired `2026-11-30`: burn-floor lag alert removed — fleet sizing is strictly queue-driven with no minimum CU/day floor.)*
 - `UNMANAGED_LIVE_SESSION` (`medium`): live Colab VM(s) active with no `pool_status.json` tracking them.
 - `COLAB_QUERY_ERROR` (`warn`): `colab sessions` or `colab usage` failed.
 
@@ -44,4 +44,4 @@ Alert codes:
 Before retiring at turn `~50–55`:
 1. Run `python3 ~/.gemini/skills/colab-secretary/scripts/colab_secretary_status.py --json` so `colab_cu_ledger.json` is freshly checkpointed on disk.
 2. Cancel any active background event-listener task via `manage_task(Action="kill", TaskId=...)` so duplicate listeners do not overlap across secretary generations.
-3. `send_message` to Main with: current `balance_cu`, `cu_burned_today`, `usage_rate_cu_hr`, active slot endpoints/GPUs, current job/queue summary, any active `--pool-status-json` path, and `"COLAB SECRETARY HANDOVER: ~50 turns reached — please spawn fresh Helium-Colab-Secretary (Model='flash') now."`
+3. `send_message` to Main with: current `balance_cu`, `cu_burned_today`, `usage_rate_cu_hr`, active slot endpoints/GPUs, current job/queue summary, any active `--pool-status-json` path, and `"COLAB SECRETARY HANDOVER: ~50 turns reached — please spawn fresh Watcher (Model='Gemini Helium (Low)') now."`

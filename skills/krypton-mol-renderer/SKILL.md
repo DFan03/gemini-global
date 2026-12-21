@@ -17,7 +17,7 @@ description: Build self-contained PyMOL-style cartoon HTML5 <canvas> 3D molecula
 
 ## Standard Explicit-Solvent MD Movie Rendering (`build_clean_md_movie_pse.py`)
 Every explicit-solvent MD trajectory `.pse` movie MUST follow this verified standard (`glyco_binders/scripts/build_clean_md_movie_pse.py`, tested by `tests/test_build_clean_md_movie_pse.py`):
-1. **Compute Location:** Always execute on `work` (`ssh work`); NEVER run trajectory unwrapping, alignment, or PyMOL movie rendering on `linuxbox` or `Mac`.
+1. **Compute Location:** Always execute on `work` (`ssh work`); NEVER run trajectory unwrapping, alignment, or PyMOL movie rendering on `prd-ai` or user laptops.
 2. **PBC Unwrapping & Co-Localization:** Always use covalent-bond-BFS PBC unwrapping (`unwrap_complex_frame`) followed by 27-image whole-complex co-localization onto the reference component. NEVER use naive atom-0 wrapping, which splits elongated multimers across periodic box boundaries.
 3. **Bond Integrity Assertion:** Programmatically assert `max_covalent_bond_A < 2.5` (`compute_max_covalent_bond_A`) across ALL frames both after alignment and after PyMOL `.pse` reload before delivering the `.pse`.
 4. **PyMOL Alignment, Secondary Structure & Styling:**

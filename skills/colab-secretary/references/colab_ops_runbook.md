@@ -11,7 +11,7 @@
 - **ZERO `T4` kept long-term:** Unconditionally replace `T4 -> G4/L4/A100` whenever `pending > 0`.
 - **NO `L40S` on Colab:** Does not exist (`eligibleGpus = ["H100", "G4", "A100", "L4", "T4"]`).
 - **NO biomolecular MD on TPU:** OpenMM/GROMACS/AMBER lack TPU backends; run MD strictly on `G4 -> A100 -> L4` (NEVER `T4`).
-- **Target Fleet Shape (`at cap`):** `1× G4/A100 + 4× L4` (`17.48–20.52 CU/hr`), enforcing **`>= 400 CU/day` (`16.67 CU/hr`)** burn floor, **Expand-First, Upgrade-Only-At-Cap**, opportunistic `G4`-only upgrades when stock opens, and **`PI Time > CUs`** (`--keep-vms-on-exit`, `auto_stop_on_idle=False` — NEVER auto-close live VMs, especially rare `G4`!).
+- **Target Fleet Shape (Queue-Driven, NO burn floor):** Size the fleet strictly to queued, spec-justified work (NO minimum CU/day burn floor — retired `2026-11-30`). Default Colab waterfall is `G4 -> A100` (with 4× RTX 4090 cloud node online); under explicit `MAX SPEED` directive, `1× G4/A100 + 4× L4` (`17.48–20.52 CU/hr`), **Expand-First, Upgrade-Only-At-Cap**, opportunistic `G4`-only upgrades when stock opens, and **`PI Time > CUs`** (`--keep-vms-on-exit`, `auto_stop_on_idle=False` — NEVER auto-close live VMs, especially rare `G4`!).
 
 ---
 
@@ -87,11 +87,11 @@ Every Colab pool manager and worker MUST use **`~/.gemini/skills/colab-secretary
   - **`412` (`TooManyAssignmentsError`):** True dynamic concurrent account cap reached (`4–6` active assignments).
   - **`502 / 503 / 504` or `POST /tun/m/assign` `ReadTimeout`:** Pool out of stock (`pool_shortage` — back off & retry).
   - **`429`:** Burst rate limit (or active SSH session lock).
-- **Systemd User Units (`Linger=no`, auto-start on login to `mini`):**
-  - `~/.config/systemd/user/wave15-colab-pool.service`: runs `colab_pool_manager.py daemon` (`--keep-vms-on-exit`, `--gpu-priority G4,L4,A100`, `--md-gpu-priority G4,A100,L4`, `--alloc-gpu-tiers G4,L4,A100`, `--daily-cu-target 400`, `--upgrade-at-cap`).
-  - `~/.config/systemd/user/wave15-tpu-v6e1.service`: runs `colab_tpu_v6e1_runner.py daemon` (`--keep-vms-on-exit`, `--max-tokens-cap 1536`, `--probe-interval 300`, `V6E1` only).
-- **Exact Paths under `/home/mini/protein-design/glyco_binders/`:**
+- **Systemd User Units (`Linger=no`, auto-start on login to `prd-ai`):**
+  - `~/.config/systemd/user/<project>-colab-pool.service`: runs `colab_pool_manager.py daemon` (`--keep-vms-on-exit`, `--gpu-priority G4,L4,A100`, `--md-gpu-priority G4,A100,L4`, `--alloc-gpu-tiers G4,A100`, `--upgrade-at-cap`; queue-driven sizing, NO burn floor).
+  - `~/.config/systemd/user/<project>-tpu-v6e1.service`: runs `colab_tpu_v6e1_runner.py daemon` (`--keep-vms-on-exit`, `--max-tokens-cap 1536`, `--probe-interval 300`, `V6E1` only).
+- **Canonical Project Paths under `/home/prd/protein-design/<project>/` (control plane; heavy runs on `work:/data/dongli/protein-design/<project>/`):**
   - Scripts: `scripts/{colab_pool_manager,colab_md_worker,colab_af3h_worker,colab_af3h_tpu_worker,colab_tpu_v6e1_runner}.py`
   - Status & Ledgers: `logs/colab_pool_status.json`, `logs/tpu_v6e1_status.json`, `logs/colab_cu_ledger.json`, `logs/pool_events.jsonl`
-  - Service Logs: `logs/wave15_colab_pool.log`, `logs/tpu_v6e1_runner.log`
-  - Active Queue: `runs/wave15_multivalent_s4lock/pool_queue/{pending,running,tpu_running,done,failed}/`
+  - Service Logs: `logs/colab_pool.log`, `logs/tpu_v6e1_runner.log`
+  - Active Queue: `runs/<wave>/pool_queue/{pending,running,tpu_running,done,failed}/`
