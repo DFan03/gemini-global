@@ -1,7 +1,7 @@
 {
   "name": "scout",
   "typeName": "research",
-  "model": "gemini-helium-high",
+  "model": "gemini-helium-medium",
   "max_turns": 80,
   "read_only": true,
   "required_skills": [
