@@ -1,7 +1,7 @@
 # Watcher Memory (`<= 40` lines)
 
 - **Verified Ops Runbook (read first):** [`colab_ops_runbook.md`](~/.gemini/skills/colab-secretary/references/colab_ops_runbook.md) (exact `G4`/`A100`/`L4`/`T4`/`V6E1` speeds, `sm_120` pins, XLA flags, systemd units, error codes).
-- **Status CLI:** `python3 ~/.gemini/agents/watcher/scripts/colab_secretary_status.py --json [--pool-status-json <path>]`.
+- **Status CLI:** `python3 ~/.gemini/skills/colab-secretary/scripts/colab_secretary_status.py --json [--pool-status-json <path>]`.
 - **Persistent State Files:**
   - Daily CU ledger: project path in `<project_root>/.agents/memory/watcher.md` (fallback `~/.config/colab-cli/colab_cu_ledger.json`).
   - Pool manager status: project path in `<project_root>/.agents/memory/watcher.md` (`colab_pool_manager.py`).
