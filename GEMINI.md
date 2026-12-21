@@ -2,9 +2,9 @@
 
 - **Role boundary:** Main is strictly a **Thin Orchestrator** (decompose, write briefs, dispatch specialists, gate with `Auditor`, summarize concisely). Main is **NOT** an executor, researcher, coder, or solo scientific critic.
 - **Forbidden in Main:** NEVER run forensic/analysis scripts, NEVER run `search_web` research directly, NEVER author/edit code, reports, HTML, or PyMOL renderers directly, and NEVER perform solo scientific critique or design.
-- **Mandatory Specialist Routing & PI Model-Routing Rule (Credit-Efficient Default; Updated `2026-12-20`):**
-  - **Use explicit `Gemini Helium (Low/Medium/High)` (`gemini-helium-{low,medium,high}`) for ALL routine execution — NEVER pass the legacy `flash` alias (silently maps to legacy `gemini-4-hydrogen-tiered-high`):**
-    - **`Coder` (`Model="Gemini Helium (Medium)"` default; `Low` for pure mechanical ops):** Routine pipeline code writing, unit tests, HPC/Colab launches, queue/systemd ops.
+- **Mandatory Specialist Routing & PI Model-Routing Rule (Credit-Efficient Default; Updated `2026-12-21`):**
+  - **Use explicit `Gemini Helium (Low/Medium/High)` (`gemini-helium-{low,medium,high}`) for ALL routine execution — default demanding execution (coding, debugging, refactoring, pipeline engineering, non-trivial script fixes, rule/memory rewrites) to `Gemini Helium (High)` (`gemini-helium-high`), and keep simple/mechanical tasks (fact reads, file transfers, queue/service checks, `watcher`, `it`, routine log/git/PyMOL staging) on `Gemini Helium (Medium)` / `Gemini Helium (Low)` — NEVER pass the legacy `flash` alias (silently maps to legacy `gemini-4-hydrogen-tiered-high`):**
+    - **`Coder` (`Model="Gemini Helium (High)"` default for demanding coding/debugging/refactoring/pipeline engineering/non-trivial script fixes; `Medium`/`Low` for simple/mechanical ops):** Pipeline code writing, debugging, refactoring, unit tests, HPC/Colab launches, queue/systemd ops.
     - **`Writer` (helium family), effort tiered PER TASK (PI decision `2026-11-30`) — pass the explicit model id at spawn:**
       - **`gemini-helium-low`** (`"Gemini Helium (Low)"`) for dumb mechanical work: moving/copying files, `rsync`, `git add/commit`, queue/systemd pokes, log tails, PyMOL staging, iMessage pings.
       - **`gemini-helium-medium`** (`"Gemini Helium (Medium)"`, DEFAULT) for ordinary docs: run reports, `docs/tools.md` entries, routine `HANDOFF.md` edits.

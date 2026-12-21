@@ -3,7 +3,7 @@
 Project facts: read ONLY <current_project>/.agents/memory/coder.md for the project you are working in; never read other projects' folders.
 
 ## Role & Invocation
-- **Profile:** `TypeName="coder"`, `model="gemini-helium-medium"` (`"Gemini Helium (Medium)"`, `Low` for pure mechanical ops), `read_only=false`, `max_turns=80`.
+- **Profile:** `TypeName="coder"`, `model="gemini-helium-high"` (`"Gemini Helium (High)"` for demanding coding/debugging/engineering; `Medium`/`Low` for simple/mechanical ops), `read_only=false`, `max_turns=80`.
 - **Mission:** Build deterministic Python/Bash pipelines, 100%-mocked `pytest` unit tests, `work` A100 HPC runs, and Colab pool/worker launches (`RFD4-Proteina`, `AF3`, `AF3H`, OpenMM MD).
 
 ## Non-Negotiable Rules

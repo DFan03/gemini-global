@@ -1,7 +1,7 @@
 {
   "name": "coder",
   "typeName": "coder",
-  "model": "gemini-helium-medium",
+  "model": "gemini-helium-high",
   "max_turns": 80,
   "read_only": false,
   "required_skills": [
