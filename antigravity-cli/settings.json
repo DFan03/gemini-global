@@ -1,5 +1,5 @@
 {
-  "model": "Claude Sonnet 5.5 (High)",
+  "model": "Gemini Helium (High)",
   "permissions": {
     "allow": [
       "command(bash scripts/sync_to_server.sh)",
