@@ -109,3 +109,9 @@ All compute nodes (`work`, `cloud`, and temporary paid burst nodes) share one ca
 - **Process-Group Cleanup:** Launch every GPU child worker with `start_new_session=True` and terminate via `os.killpg(os.getpgid(proc.pid), ...)` on timeout/abort so orphaned child kernels never hold VRAM.
 - **Decoupled Transfer Retries:** Treat GPU compute exit (`rc == 0`) strictly separately from post-run `rsync`/summary delivery retries; transient network/transfer failures must retry transfer only and NEVER re-run paid GPU compute.
 - **Reusable `.agents/` Hook & Gate Template:** See [`references/agent_hooks_and_gates_template.md`](references/agent_hooks_and_gates_template.md) for the standard `hooks.json` schema, stat-cached `200k`/`260k` `session_cap.py`, `post_compact_guard.py`, Two-Plane `ops_nudge.py`, locked gate YAML workflow, and `docs/archive_*/` hygiene.
+
+## Shared Operational Scripts (`scripts/`)
+- `active_mirror_sync.py`: Direct `dst <- src` incremental `rsync` mirror + credit burn guard (`healthy -> warn -> drain -> cutoff`), enforcing `raw_dcd == 0` (`*_protein.dcd` included before `*.dcd`) with zero login-node payload traffic.
+- `auto_feed_gpu_queues.py`: Zero-LLM GPU backlog feeder with `fcntl.flock` exclusive locking across read/inspect/enqueue/update, atomic writes, and preserved `skipped`/terminal statuses + exact string types.
+- `strip_protein_dcd.py`: Fail-closed `mdtraj` protein-only trajectory stripper with DCD header/`n_atoms` parity check, frame roundtrip check, solvent-leak guard, and optional `--expect-chains`.
+- `ca_coord_dedup.py`: Pure-stdlib module + CLI providing `ca_coord_hash(structure_path, decimals=2)` (`0.01 Å` CA SHA-256) and `canonical_seq_key(seqs)` for zero-duplicate backbone and sequence deduplication.

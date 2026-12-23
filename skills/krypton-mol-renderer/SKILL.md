@@ -97,3 +97,7 @@ Use this preset for all headless PyMOL previews and saved `.pse` sessions so vir
    Verify rendered preview PNGs programmatically with PIL before delivery:
    - `mean_lum > 180`
    - `frac_dark(<40) == 0.0` (zero black-shader artifacts)
+
+## Combined AF3 + MD Session Merger (`scripts/build_combined_af3_md_pse.py`)
+- Run on a compute node with PyMOL: `build_combined_af3_md_pse.py --af3-pse <af3.pse> --md-pse <md.pse> --out-pse <out.pse> [--ref-obj NAME] [--ref-chain A] --verify-reload`.
+- Performs PyMOL 2.5.0 segfault-safe `get_session`/`set_session` merging with `unique_id` offset, disjoint top-level `AF3`/`MD` groups (`0` stray objects), rigid Kabsch all-state MD alignment (`state=0, homogenous=1`), and reload verification.
