@@ -39,6 +39,7 @@
     "/home/prd/protein-design/factorC-binder",
     "/home/prd/protein-design/peptide_tag",
     "/home/prd/protein-design/mTGase",
-    "/home/prd/LR"
+    "/home/prd/LR",
+    "/home/prd/protein-design/tgf_beta"
   ]
 }
