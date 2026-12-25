@@ -258,7 +258,7 @@ def feed_once(
                 return result
 
             need = max(0, eff_min - pending_before)
-            cap = min(max(need, eff_batch), max(eff_batch, eff_min))
+            cap = min(need, eff_batch)
             seen = _seen_job_ids(qroot, pending_dir)
 
             candidates: list[tuple[int, int, dict[str, Any], dict[str, Any]]] = []

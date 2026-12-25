@@ -425,11 +425,17 @@ class KeepaliveManager:
         proc, _, _ = item
         try:
             if proc.poll() is None:
-                proc.terminate()
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                except (ProcessLookupError, PermissionError, OSError):
+                    proc.terminate()
                 try:
                     proc.wait(timeout=3.0)
                 except Exception:
-                    proc.kill()
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except (ProcessLookupError, PermissionError, OSError):
+                        proc.kill()
         except Exception:
             pass
 
