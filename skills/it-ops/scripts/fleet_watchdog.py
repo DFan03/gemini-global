@@ -234,6 +234,7 @@ def probe_colab_pool(cfg: dict[str, Any] | None) -> dict[str, Any] | None:
         "active_slots": len(active_slots) if isinstance(active_slots, list) else None,
         "queue_low_threshold": threshold,
         "updated_utc": (pool_status or {}).get("updated_utc"),
+        "pool_state": (pool_status or {}).get("state"),
     }
 
 
@@ -257,20 +258,23 @@ def _eval_services(
     services_cfg: list[dict[str, Any]],
     service_probes: dict[str, dict[str, Any]],
     state: dict[str, Any],
+    colab: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
     svc_state = state.setdefault("services", {})
+    stopped_by_pi = bool(colab and str(colab.get("pool_state") or "").upper() == "STOPPED_BY_PI")
     for cfg in services_cfg:
         unit = cfg["unit"]
         probe = service_probes.get(unit, {})
         st = svc_state.setdefault(unit, {"n_restarts": None, "down_alerted": False})
+        allow_auto_restart = bool(cfg["auto_restart"]) and not stopped_by_pi
         if probe.get("probe_error"):
             if not st.get("down_alerted"):
                 events.append({
                     "type": "SERVICE_DOWN",
                     "unit": unit,
                     "reason": f"probe_error: {probe['probe_error']}",
-                    "auto_restart": cfg["auto_restart"],
+                    "auto_restart": allow_auto_restart,
                 })
                 st["down_alerted"] = True
             continue
@@ -288,7 +292,7 @@ def _eval_services(
                     "type": "SERVICE_DOWN",
                     "unit": unit,
                     "reason": "crash_loop" if crash_loop else f"{probe.get('active_state')}/{probe.get('sub_state')}",
-                    "auto_restart": cfg["auto_restart"],
+                    "auto_restart": allow_auto_restart,
                     "active_state": probe.get("active_state"),
                     "sub_state": probe.get("sub_state"),
                     "main_pid": probe.get("main_pid"),
@@ -369,6 +373,23 @@ def _eval_hosts(
     events: list[dict[str, Any]] = []
     gpus_state = state.setdefault("gpus", {})
     host_err_state = state.setdefault("host_errors", {})
+
+    # Prune hosts and GPUs removed from fleet_registry.json so stale idle timers never persist.
+    active_gpu_keys: set[str] = set()
+    for host, cfg in hosts_cfg.items():
+        forbidden = {int(g) for g in cfg.get("forbidden_gpus", [])}
+        for g in cfg.get("authorized_gpus", []):
+            if int(g) not in forbidden:
+                active_gpu_keys.add(f"{host}:{int(g)}")
+        for g in cfg.get("watch_for_free_gpus", []):
+            if int(g) not in forbidden:
+                active_gpu_keys.add(f"{host}:{int(g)}")
+    for stale_key in list(gpus_state):
+        if stale_key not in active_gpu_keys:
+            gpus_state.pop(stale_key, None)
+    for stale_host in list(host_err_state):
+        if stale_host not in hosts_cfg:
+            host_err_state.pop(stale_host, None)
 
     for host, cfg in hosts_cfg.items():
         probe = host_probes.get(host, {})
@@ -531,7 +552,7 @@ def poll_once(
 
     pending_work = colab["pending"] if colab else int(registry.get("pending_work", 0))
     events: list[dict[str, Any]] = []
-    events.extend(_eval_services(services_cfg, service_probes, state))
+    events.extend(_eval_services(services_cfg, service_probes, state, colab=colab))
     events.extend(_eval_colab(colab, state))
     events.extend(_eval_hosts(hosts_cfg, host_probes, pending_work, idle_s, ts_now, state))
     events.extend(_eval_logs(watch_logs, log_probes, service_probes, stall_s, ts_now, state))
