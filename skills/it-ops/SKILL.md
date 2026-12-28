@@ -25,7 +25,7 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
      ```text
      swarm{action:"add", name:"it", model:"gemini-helium-low", workspace:"inherit", brief:"..."}
      ```
-   - `it` may auto-restart crashed services marked `"auto_restart": true`, verifies health, posts `<= 5`-line alerts to `@coordinator` (and for `IDLE_PAID_GPU`, `GPU_IDLE_WITH_WORK`, or `FREE_GPU_DETECTED`, ALWAYS tags BOTH `@coordinator` AND the active GPU coder directly), and immediately re-arms `fleet_watchdog.py`. It never edits pipeline code, never kills running jobs, and never touches `forbidden_gpus`.
+   - `it` may auto-restart crashed services marked `"auto_restart": true`, verifies health, posts `<= 5`-line alerts to `@coordinator` (and for `IDLE_PAID_GPU`, `GPU_IDLE_WITH_WORK`, or `FREE_GPU_DETECTED`, ALWAYS tags BOTH `@coordinator` AND the active GPU coder directly), and immediately re-arms `fleet_watchdog.py`. It never edits pipeline code, never kills or renices running jobs, and schedules across all PI-exclusive GPUs (preferring idle GPUs first, then co-locating when VRAM and SM headroom allow).
 
 ## `fleet_registry.json` Schema
 ```json
@@ -36,13 +36,14 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
   "hosts": {
     "work": {"authorized_gpus": [0], "idle_util_pct": 5, "idle_s": 600},
     "cloud": {
-      "ssh_via": "work",
-      "authorized_gpus": [0, 1, 2],
-      "watch_for_free_gpus": [],
-      "forbidden_gpus": [3],
+      "ssh_target": "cloud",
+      "authorized_gpus": [0, 1, 2, 3],
+      "allow_coexist": true,
+      "coexist_max_util_pct": 75,
+      "coexist_safety_margin_mib": 1500,
       "idle_util_pct": 5,
-      "idle_s": 600,
-      "free_mem_mib": 1000
+      "idle_s": 120,
+      "free_mem_mib": 18000
     }
   },
   "colab_pool": {

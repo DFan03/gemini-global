@@ -191,7 +191,7 @@ def test_gpu_idle_with_work_respects_idle_s_and_pending(monkeypatch: pytest.Monk
     assert all(e["type"] != "GPU_IDLE_WITH_WORK" for e in snap_no_work["events"])
 
 
-def test_free_gpu_detected_and_forbidden_gpus_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_free_gpu_detected_and_unregistered_gpus_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         fw,
         "probe_host",
@@ -199,7 +199,6 @@ def test_free_gpu_detected_and_forbidden_gpus_ignored(monkeypatch: pytest.Monkey
             "gpus": {
                 "0": {"util_pct": 88, "mem_mib": 12000, "pids": [101], "pids_count": 1},
                 "2": {"util_pct": 0, "mem_mib": 400, "pids": [], "pids_count": 0},
-                # Forbidden GPU 3 looks completely free, and is even listed in watch_for_free_gpus to test hard override.
                 "3": {"util_pct": 0, "mem_mib": 100, "pids": [], "pids_count": 0},
             },
             "logs": {},
@@ -210,9 +209,8 @@ def test_free_gpu_detected_and_forbidden_gpus_ignored(monkeypatch: pytest.Monkey
         "hosts": {
             "cloud": {
                 "ssh_via": "work",
-                "authorized_gpus": [0, 3],
-                "watch_for_free_gpus": [2, 3],
-                "forbidden_gpus": [3],
+                "authorized_gpus": [0, 1, 2],
+                "watch_for_free_gpus": [2],
                 "free_mem_mib": 1000,
             }
         }
@@ -223,8 +221,8 @@ def test_free_gpu_detected_and_forbidden_gpus_ignored(monkeypatch: pytest.Monkey
     free_evs = [e for e in snap["events"] if e["type"] == "FREE_GPU_DETECTED"]
     assert len(free_evs) == 1
     assert free_evs[0]["gpu"] == 2
-    assert "3" not in snap["hosts"]["cloud"]["gpus"]
-    assert snap["hosts"]["cloud"]["forbidden_gpus_skipped"] == [3]
+    assert "3" in snap["hosts"]["cloud"]["gpus"]
+    assert snap["hosts"]["cloud"]["forbidden_gpus_skipped"] == []
 
 
 def test_colab_failed_delta_only_and_dropped_and_drained(tmp_path: Path) -> None:

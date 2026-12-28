@@ -31,7 +31,7 @@ Translate approved scientific specifications (`hypothesis.md`, `methods.md`, `do
    - **Strict Write Scope (`/data/dongli` ONLY):** Create, modify, or delete files ONLY inside `/data/dongli` (all temp files in `/data/dongli/tmp`, NEVER `/tmp`). Never run `sudo`/`su`. Never list, stat, or traverse other users' personal directories under `/data` or `/home`.
    - **Sync-Then-Launch:** Commit/save scripts in the local repo, sync via `python3 scripts/ops.py sync-server`, and launch detached via `setsid nohup bash <script> > /data/dongli/logs/<job>.log 2>&1 < /dev/null &`. Never pipe `cat > file` and execute in the same SSH call.
 2. **Shared Single-GPU & 192-Thread Stewardship:**
-   - Always run `nvidia-smi` and check `docs/HANDOFF.md` BEFORE touching the GPU. If a foreign user's process occupies the GPU without explicit coexistence permission, STOP immediately and report to Main.
+   - All PI fleet GPUs (`work` A100 + `cloud` 4×4090 + Colab pool) are PI-exclusive (no user/privacy fences); enqueue via `~/.gemini/skills/it-ops/scripts/gpu_fleet_queue.py enqueue` and co-locate cleanly without killing/renicing existing processes when VRAM and SM headroom allow.
    - Pin GPU-coupled multi-worker jobs to NUMA node 0 (`taskset -c 0-47,96-143`, or isolated coexist cores when approved) and coordinate concurrent low-occupancy GPU workers with `flock -s` lockfiles under `/data/dongli/tmp/`.
    - Respect server mirror settings (`HF_HOME=/data/dongli/hf_cache`, `HF_ENDPOINT=https://hf-mirror.com`).
 3. **Dry-Run -> `NEEDS_APPROVAL` Gate:**

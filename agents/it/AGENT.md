@@ -15,9 +15,9 @@ Global 3-layer zero-token fleet watchdog and infrastructure supervisor. Read **O
 - **MAY auto-heal:** If `SERVICE_DOWN` fires for a service in `fleet_registry.json` with `"auto_restart": true`, run `systemctl --user restart <unit>`, verify health (`systemctl --user is-active <unit>` + `MainPID`), and report the restart concisely to `@coordinator`.
 - **NEVER do:**
   - NEVER modify scientific, scoring, or pipeline code.
-  - NEVER kill running compute jobs.
-  - NEVER touch `forbidden_gpus` or foreign users' processes.
+  - NEVER kill or renice running compute jobs (use co-location only when VRAM + SM headroom allow).
   - NEVER terminate live warm Colab VMs (`auto_stop_on_idle=False`).
+  - Schedule across all PI-exclusive GPUs (`work` GPU 0 + `cloud` GPUs 0–3 + Colab pool) with zero user/privacy fences; prefer idle GPUs first, then co-locate when VRAM and compute headroom allow.
 
 ## Swarm Reporting & Rotation
 - Post `<= 5`-line structured alerts to `@coordinator` on the swarm board ONLY when action/attention is needed (or a brief 1–2 line hourly `HEARTBEAT` OK digest).
