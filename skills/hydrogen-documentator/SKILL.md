@@ -15,7 +15,7 @@ Activate whenever creating or updating `docs/HANDOFF.md`, `README.md`, `docs/*_R
 ## Procedure
 0. **Fast-Path Rule for Pure File & Delivery Logistics (User Decision 2026-11-24):**
    - If the task is strictly moving files, organizing folders/archives, or syncing deliveries (`mv`, `cp`, `rsync` across `work:/data/dongli/protein-design/<project>/deliverables/`, `results/`, `docs/`), skip heavy GPU/pipeline pre-flight checks and unrelated TSV reads: execute directly in 1–2 commands (preserving prior deliverable snapshots and `/data/dongli` server scope; NEVER auto-rsync to user laptops unless explicitly asked), verify destination paths, and return `DONE`.
-   - Fast-path user completion pings use the global `imessage-notify` skill (`python3 ~/.gemini/skills/imessage-notify/scripts/imessage.py "content"`).
+   - Fast-path user completion pings use the global `vmlinux-ring` skill (`python3 ~/.gemini/skills/vmlinux-ring/scripts/vmlinux_ring.py "content"`).
 1. **Read Charter & Source Ground Truth First (for Documentation & Reports):**
    - Read `~/.gemini/skills/hydrogen-documentator/references/agent_guide.md` and `~/.gemini/skills/hydrogen-documentator/references/documentation_rules.md`.
    - Read `TASK.md`, `docs/HANDOFF.md`, and **every referenced source TSV** (`master_*.tsv`, `filter_*.tsv`, `timings.tsv`, `picks.tsv`, `metrics.tsv`) before drafting a single sentence. Never write numbers from memory.
