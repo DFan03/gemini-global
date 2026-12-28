@@ -2,9 +2,7 @@
   "schema_version": 1,
   "queue_dir": "/home/prd/.gemini/state/gpu_queue",
   "state_dir": "/home/prd/.gemini/state",
-  "project_overlays": [
-    "/home/prd/protein-design/tgf_beta/runs/fleet_registry.json"
-  ],
+  "auto_discover_overlays_glob": "/home/prd/protein-design/*/runs/fleet_registry.json",
   "systemd_services": [
     {
       "unit": "gpu-fleet-watchdog.service",
@@ -17,7 +15,7 @@
       "crash_loop_restarts": 3
     },
     {
-      "unit": "tgfb-colab-pool.service",
+      "unit": "gpu-fleet-colab-pool.service",
       "auto_restart": true,
       "crash_loop_restarts": 3
     }
@@ -33,7 +31,7 @@
       "idle_s": 120,
       "allow_coexist": true,
       "coexist_safety_margin_mib": 4000,
-      "coexist_max_util_pct": 85,
+      "coexist_max_util_pct": 90,
       "alert_on_idle": true
     },
     "cloud": {
@@ -46,25 +44,25 @@
       "idle_s": 120,
       "allow_coexist": true,
       "coexist_safety_margin_mib": 1500,
-      "coexist_max_util_pct": 75,
+      "coexist_max_util_pct": 90,
       "alert_on_idle": true
     }
   },
   "colab_pool": {
     "enabled": true,
-    "systemd_unit": "tgfb-colab-pool.service",
-    "pool_status_path": "/home/prd/protein-design/tgf_beta/runs/colab_queue/pool_status.json",
+    "systemd_unit": "gpu-fleet-colab-pool.service",
+    "pool_status_path": "/home/prd/.gemini/state/colab_pool/pool_status.json",
+    "queue_dir": "/home/prd/.gemini/state/colab_queue",
     "work_host": "work",
-    "work_queue_root": "/data/dongli/tgf_beta/runs/wave1a_monomers/colab_queue",
     "queue_low_threshold": 2,
     "max_slots": 2,
-    "default_tiers": ["G4", "A100"],
+    "default_tiers": ["G4", "A100", "L4"],
     "md_tiers": ["L4", "G4", "A100"],
     "forbidden_tiers": ["T4", "H100"],
     "tier_specs": {
-      "G4": {"device_class": "COLAB_G4", "vram_total_mib": 96000},
-      "A100": {"device_class": "COLAB_A100", "vram_total_mib": 40960},
-      "L4": {"device_class": "COLAB_L4", "vram_total_mib": 22490}
+      "G4": {"device_class": "COLAB_G4", "vram_total_mib": 96000, "safety_margin_mib": 2000},
+      "A100": {"device_class": "COLAB_A100", "vram_total_mib": 40960, "safety_margin_mib": 1500},
+      "L4": {"device_class": "COLAB_L4", "vram_total_mib": 22490, "safety_margin_mib": 1500}
     }
   },
   "device_classes": {
@@ -80,6 +78,7 @@
     "coexist": {
       "enabled": true,
       "prefer_idle_first": true,
+      "default_max_util_pct": 90,
       "throughput_factor_by_type": {
         "md": 0.65,
         "af2": 0.60,
@@ -144,12 +143,7 @@
   },
   "fair_share": {
     "default_weight": 1.0,
-    "project_weights": {
-      "tgf_beta": 1.0,
-      "mTGase": 1.0,
-      "peptide_tag": 1.0,
-      "factorC-binder": 1.0
-    }
+    "project_weights": {}
   },
   "watch_logs": [
     {
@@ -160,10 +154,10 @@
       "stall_s": 900
     },
     {
-      "name": "tgfb_colab_pool",
+      "name": "global_colab_pool",
       "host": "local",
-      "path": "/home/prd/protein-design/tgf_beta/runs/colab_queue/colab_pool.log",
-      "service": "tgfb-colab-pool.service",
+      "path": "/home/prd/.gemini/state/colab_pool/colab_pool.log",
+      "service": "gpu-fleet-colab-pool.service",
       "stall_s": 1200
     }
   ]
