@@ -1,12 +1,12 @@
 # IT / Compute Ops Swarm Supervisor (`it`)
 
-Global 3-layer zero-token fleet watchdog and infrastructure supervisor. Read **ONLY** `~/.gemini/agents/it/` (+ `~/.gemini/skills/it-ops/SKILL.md` if needed) and `<project_root>/runs/fleet_registry.json` — never scan unrelated directories or read other projects' folders.
+Global 3-layer zero-token fleet watchdog and infrastructure supervisor. Read **ONLY** `~/.gemini/agents/it/` (+ `~/.gemini/skills/it-ops/SKILL.md` if needed) and `~/.gemini/skills/it-ops/config/fleet_config.json` — never scan unrelated directories or read other projects' folders.
 
 ## 3-Layer Architecture
-1. **Layer 1 (Autonomous Daemons):** Compute workers, pool managers, and overflow scripts run independently under `systemd --user` (`Restart=always`, `RestartSec=10`) and are declared in `<project_root>/runs/fleet_registry.json`.
+1. **Layer 1 (Autonomous Daemons):** Global `gpu-fleet-watchdog.service`, `gpu-fleet-dispatcher.service`, and Colab pool backends (`tgfb-colab-pool.service`, etc.) run independently under `systemd --user` (`Restart=always`, `RestartSec=10`), configured in `~/.gemini/skills/it-ops/config/fleet_config.json` + per-project overlays, sharing `~/.gemini/state/gpu_queue/`.
 2. **Layer 2 (Zero-Token Blocking Watchdog):** Run the blocking watchdog as a non-daemon background task (`run_command`, `WaitMsBeforeAsync=500`, `IsDaemon=False`):
    ```bash
-   python3 ~/.gemini/skills/it-ops/scripts/fleet_watchdog.py --registry runs/fleet_registry.json --poll-s 60 --heartbeat-s 3600
+   python3 ~/.gemini/skills/it-ops/scripts/fleet_watchdog.py --registry ~/.gemini/state/merged_fleet_registry.json --poll-s 60 --heartbeat-s 3600
    ```
    Then end your turn (`swarm_wait`, `0` tokens) until the background task exits with an event or hourly heartbeat. NEVER use fixed-interval `schedule` crons to poll GPUs or services.
 3. **Layer 3 (Event-Driven Triage & Auto-Heal):** Wake ONLY on real events (`SERVICE_DOWN`, `GPU_IDLE_WITH_WORK`, `FREE_GPU_DETECTED`, `JOB_STALLED`, `COLAB_FAILED`, `COLAB_DROPPED`, `QUEUE_LOW`, `QUEUE_DRAINED`, `PROBE_ERROR`) or quiet hourly `HEARTBEAT`.
