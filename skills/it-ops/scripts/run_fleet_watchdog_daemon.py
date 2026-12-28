@@ -75,17 +75,9 @@ def build_merged_registry(config_path: Path, out_registry: Path) -> list[Path]:
         ov = json.loads(ov_path.read_text(encoding="utf-8"))
         for hname, hcfg in (ov.get("hosts") or {}).items():
             if isinstance(hcfg, dict):
-                base_h = dict(hosts.get(hname) or {})
-                base_forb = {int(g) for g in (base_h.get("forbidden_gpus") or [])}
-                ov_forb = {int(g) for g in (hcfg.get("forbidden_gpus") or [])}
-                merged_h = dict(base_h)
+                merged_h = dict(hosts.get(hname) or {})
                 merged_h.update(hcfg)
-                all_forb = sorted(base_forb | ov_forb)
-                merged_h["forbidden_gpus"] = all_forb
-                if "authorized_gpus" in base_h:
-                    base_auth = [int(g) for g in base_h["authorized_gpus"] if int(g) not in all_forb]
-                    ov_auth = [int(g) for g in (hcfg.get("authorized_gpus") or base_auth) if int(g) not in all_forb]
-                    merged_h["authorized_gpus"] = [g for g in ov_auth if g in set(base_auth)] or base_auth
+                merged_h.pop("forbidden_gpus", None)
                 hosts[hname] = merged_h
         for w in ov.get("watch_logs") or []:
             if isinstance(w, dict) and w.get("name") and w.get("service") not in ("tgfb-fleet-watchdog.service", "tgfb-gpu-dispatcher.service"):

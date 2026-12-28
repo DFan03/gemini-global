@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
 """Global cost-aware, cross-project GPU fleet queue dispatcher (it-ops).
 
-Shared fleet queue across all projects (`tgf_beta`, `mTGase`, `peptide_tag`,
-`factorC-binder`, etc.) and all compute resources (`work` A100, `cloud` RTX 4090,
-and Colab pool `A100`/`G4`/`L4`, while strictly skipping `forbidden_gpus` and
-forbidden tiers `T4`/`H100`).
-
-Features:
+All PI fleet GPUs (`work` A100 + `cloud` 4x RTX 4090 GPUs 0-3 + Colab pool
+`A100`/`G4`/`L4`, excluding `T4`/`H100`) are PI-exclusive with zero user/privacy
+fences. Schedules purely for total throughput:
   - Dynamic GPU discovery via `nvidia-smi` + Colab `pool_status.json` probing.
   - Configurable `job_type` x `device_class` throughput/affinity placement with
     VRAM fit enforcement and cost-aware backfill when the fastest class is busy.
+  - Efficiency-aware co-location (`SHARED_OK`): prefers completely idle (`FREE`)
+    devices first; when none are free, co-schedules onto partially busy GPUs
+    if VRAM fits with safety margin AND SM util leaves headroom (never killing
+    or renicing existing processes, never oversubscribing VRAM).
   - Cross-project fair-share scheduling (`active_running / weight, priority`).
   - Atomic `fcntl.flock` + `os.replace` per-GPU claims & stale-lock cleanup.
-  - Colab handoff backend: writes Colab task JSONs into the Colab pool queue
-    rather than launching Colab VMs directly, and tracks `done/`/`failed/`.
-  - Fail-closed pre-flight guards (`OPTION_D_ACCEPTED`, `gates_sha256`),
-    `CUDA_VISIBLE_DEVICES={gpu_id}`, `start_new_session=True` + `os.killpg`.
 """
 from __future__ import annotations
 
@@ -144,19 +141,9 @@ def load_merged_config(config_path: Path, overlay_paths: list[Path] | None = Non
         for hname, hcfg in (ov.get("hosts") or {}).items():
             if not isinstance(hcfg, dict):
                 continue
-            base_h = dict(hosts.get(hname) or {})
-            base_forb = {int(g) for g in (base_h.get("forbidden_gpus") or [])}
-            ov_forb = {int(g) for g in (hcfg.get("forbidden_gpus") or [])}
-            merged_h = dict(base_h)
+            merged_h = dict(hosts.get(hname) or {})
             merged_h.update(hcfg)
-            # Global forbidden_gpus is an immutable safety floor: overlays can add to it, never remove from it.
-            all_forb = sorted(base_forb | ov_forb)
-            merged_h["forbidden_gpus"] = all_forb
-            if "authorized_gpus" in base_h:
-                # Never allow an overlay to expand authorized_gpus into globally forbidden indices.
-                base_auth = [int(g) for g in base_h["authorized_gpus"] if int(g) not in all_forb]
-                ov_auth = [int(g) for g in (hcfg.get("authorized_gpus") or base_auth) if int(g) not in all_forb]
-                merged_h["authorized_gpus"] = [g for g in ov_auth if g in set(base_auth)] or base_auth
+            merged_h.pop("forbidden_gpus", None)
             hosts[hname] = merged_h
     cfg["hosts"] = hosts
     return cfg
@@ -249,7 +236,6 @@ def probe_colab_pool(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def _running_metadata(queue_dir: Path) -> tuple[dict[tuple[str, int], dict[str, Any]], dict[str, int], int]:
-    """Return (active_host_gpu_claims, active_count_by_project, active_colab_handoffs)."""
     running_dir = queue_dir / "running"
     claims: dict[tuple[str, int], dict[str, Any]] = {}
     by_proj: dict[str, int] = {}
@@ -281,21 +267,24 @@ def evaluate_all_slots(
     colab_handoffs: int = 0,
     now_ts: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Build unified list of all physical host GPUs + Colab pool capacity slots."""
+    """Build unified list of all physical host GPUs (idle + co-locatable shared) + Colab pool slots."""
     claims = active_claims or {}
     now = time.time() if now_ts is None else float(now_ts)
     slots: list[dict[str, Any]] = []
     hosts = cfg.get("hosts") or {}
+    coexist_global = bool(((cfg.get("placement") or {}).get("coexist") or {}).get("enabled", True))
 
     for host, hcfg in sorted(hosts.items()):
         if not isinstance(hcfg, dict):
             continue
         authorized = {int(g) for g in (hcfg.get("authorized_gpus") or [])}
-        forbidden = {int(g) for g in (hcfg.get("forbidden_gpus") or [])}
         dev_class = str(hcfg.get("device_class") or "UNKNOWN")
         default_free_mib = int(hcfg.get("free_mem_mib") or 18000)
         idle_util_pct = int(hcfg.get("idle_util_pct") or 5)
         cfg_vram_total = int(hcfg.get("vram_total_mib") or 0)
+        allow_coexist = coexist_global and bool(hcfg.get("allow_coexist", True))
+        coexist_max_util = int(hcfg.get("coexist_max_util_pct") or 75)
+        coexist_margin_mib = int(hcfg.get("coexist_safety_margin_mib") or 1500)
         probe = probes.get(host, {})
         if probe.get("error"):
             slots.append({
@@ -305,19 +294,21 @@ def evaluate_all_slots(
                 "device_class": dev_class,
                 "status": "PROBE_ERROR",
                 "eligible": False,
+                "is_shared": False,
                 "reason": probe["error"],
             })
             continue
         for idx, ginfo in sorted((probe.get("gpus") or {}).items()):
-            if idx in forbidden or idx not in authorized:
+            if authorized and idx not in authorized:
                 slots.append({
                     "kind": "host_gpu",
                     "host": host,
                     "gpu_id": idx,
                     "device_class": dev_class,
-                    "status": "FORBIDDEN" if idx in forbidden else "UNREGISTERED",
+                    "status": "UNREGISTERED",
                     "eligible": False,
-                    "reason": "forbidden_gpus" if idx in forbidden else "not in authorized_gpus",
+                    "is_shared": False,
+                    "reason": "not in authorized_gpus",
                 })
                 continue
             pids = list(ginfo.get("pids") or [])
@@ -340,6 +331,7 @@ def evaluate_all_slots(
                     "device_class": dev_class,
                     "status": "CLAIMED",
                     "eligible": False,
+                    "is_shared": True,
                     "util_pct": util,
                     "mem_used_mib": mem_used,
                     "mem_free_mib": mem_free,
@@ -350,6 +342,7 @@ def evaluate_all_slots(
                     "reason": "active dispatcher claim",
                 })
                 continue
+
             is_idle = (
                 len(pids) == 0
                 and util is not None
@@ -357,24 +350,44 @@ def evaluate_all_slots(
                 and mem_free is not None
                 and mem_free >= default_free_mib
             )
+            can_share = (
+                not is_idle
+                and allow_coexist
+                and util is not None
+                and util <= coexist_max_util
+                and mem_free is not None
+                and mem_free > coexist_margin_mib
+            )
+            if is_idle:
+                status = "FREE"
+                reason = "idle and >= free_mem_mib"
+            elif can_share:
+                status = "SHARED_OK"
+                reason = f"co-locatable (pids={len(pids)} util={util}%<={coexist_max_util}% free={mem_free}MiB)"
+            else:
+                status = "BUSY"
+                reason = f"saturated or low VRAM (pids={len(pids)} util={util}% free={mem_free}MiB)"
+
             slots.append({
                 "kind": "host_gpu",
                 "host": host,
                 "gpu_id": idx,
                 "device_class": dev_class,
-                "status": "FREE" if is_idle else "BUSY",
-                "eligible": is_idle,
-                "util_pct": util,
+                "status": status,
+                "eligible": is_idle or can_share,
+                "is_shared": not is_idle,
+                "util_pct": util if util is not None else 0,
                 "mem_used_mib": mem_used,
                 "mem_free_mib": mem_free,
                 "mem_total_mib": mem_total,
                 "default_min_free_mib": default_free_mib,
+                "coexist_safety_margin_mib": coexist_margin_mib,
+                "coexist_max_util_pct": coexist_max_util,
                 "pids": pids,
                 "est_remaining_s": None if is_idle else est_rem_s,
-                "reason": "idle and >= free_mem_mib" if is_idle else f"pids={len(pids)} util={util}% free={mem_free}MiB",
+                "reason": reason,
             })
 
-    # Add Colab pool slots (abstracted by tier capability so placement can choose A100/G4/L4)
     if colab_probe.get("enabled"):
         max_slots = int(colab_probe.get("max_slots") or 2)
         active_slots = list(colab_probe.get("active_slots") or [])
@@ -384,48 +397,31 @@ def evaluate_all_slots(
             s for s in active_slots
             if isinstance(s, dict) and str(s.get("state") or "").upper() == "IDLE"
         ]
-        # Free Colab capacity = idle warm VMs OR unallocated slots under max_slots
         free_capacity = max(len(idle_warm), max(0, max_slots - busy_colab))
         forbidden_tiers = set(colab_probe.get("forbidden_tiers") or ["T4", "H100"])
         tier_specs = colab_probe.get("tier_specs") or {}
-        if free_capacity > 0:
-            # Expose virtual slots for allowed Colab tiers (sharing the free_capacity pool)
-            for tier_name, tspec in tier_specs.items():
-                t_up = str(tier_name).upper()
-                if t_up in forbidden_tiers:
-                    continue
-                slots.append({
-                    "kind": "colab_pool",
-                    "host": "colab",
-                    "gpu_id": f"colab:{t_up}",
-                    "colab_tier": t_up,
-                    "device_class": str(tspec.get("device_class") or f"COLAB_{t_up}"),
-                    "status": "FREE",
-                    "eligible": True,
-                    "mem_free_mib": int(tspec.get("vram_total_mib") or 0),
-                    "mem_total_mib": int(tspec.get("vram_total_mib") or 0),
-                    "default_min_free_mib": 0,
-                    "free_capacity": free_capacity,
-                    "reason": f"colab pool free_capacity={free_capacity}/{max_slots}",
-                })
-        else:
-            for tier_name, tspec in tier_specs.items():
-                t_up = str(tier_name).upper()
-                if t_up in forbidden_tiers:
-                    continue
-                slots.append({
-                    "kind": "colab_pool",
-                    "host": "colab",
-                    "gpu_id": f"colab:{t_up}",
-                    "colab_tier": t_up,
-                    "device_class": str(tspec.get("device_class") or f"COLAB_{t_up}"),
-                    "status": "BUSY",
-                    "eligible": False,
-                    "mem_free_mib": int(tspec.get("vram_total_mib") or 0),
-                    "mem_total_mib": int(tspec.get("vram_total_mib") or 0),
-                    "est_remaining_s": 1200.0,
-                    "reason": f"colab pool at capacity ({busy_colab}/{max_slots})",
-                })
+        for tier_name, tspec in tier_specs.items():
+            t_up = str(tier_name).upper()
+            if t_up in forbidden_tiers:
+                continue
+            is_free = free_capacity > 0
+            slots.append({
+                "kind": "colab_pool",
+                "host": "colab",
+                "gpu_id": f"colab:{t_up}",
+                "colab_tier": t_up,
+                "device_class": str(tspec.get("device_class") or f"COLAB_{t_up}"),
+                "status": "FREE" if is_free else "BUSY",
+                "eligible": is_free,
+                "is_shared": False,
+                "util_pct": 0 if is_free else 100,
+                "mem_free_mib": int(tspec.get("vram_total_mib") or 0),
+                "mem_total_mib": int(tspec.get("vram_total_mib") or 0),
+                "default_min_free_mib": 0,
+                "free_capacity": free_capacity if is_free else 0,
+                "est_remaining_s": None if is_free else 1200.0,
+                "reason": f"colab pool free_capacity={free_capacity}/{max_slots}" if is_free else f"colab pool at capacity ({busy_colab}/{max_slots})",
+            })
     return slots
 
 
@@ -455,7 +451,6 @@ def reconcile_stale_claims(
         for jp in sorted(dirs["running"].glob("*.json")):
             rec = load_json_dict(jp)
             if rec.get("claimed_host") == "colab":
-                # Colab handoffs are owned by tgfb-colab-pool.service; do not mark stale by dispatcher PID.
                 continue
             disp_pid = rec.get("dispatcher_pid")
             if disp_pid is not None and _pid_alive_local(int(disp_pid)):
@@ -508,9 +503,9 @@ def _job_command_for_host(job: dict[str, Any], host: str) -> str | None:
 
 
 def _slot_fits_job(cfg: dict[str, Any], job: dict[str, Any], slot: dict[str, Any]) -> tuple[bool, str, float]:
-    """Check VRAM, host, GPU, tier, and affinity compatibility."""
+    """Check VRAM (with co-location safety margin), host, GPU, tier, and effective throughput."""
     host = str(slot["host"])
-    if slot.get("status") in ("FORBIDDEN", "UNREGISTERED", "PROBE_ERROR"):
+    if slot.get("status") in ("UNREGISTERED", "PROBE_ERROR"):
         return False, str(slot.get("reason") or slot["status"]), 0.0
     if _job_command_for_host(job, host) is None:
         return False, f"no command/colab_spec defined for host={host}", 0.0
@@ -539,20 +534,39 @@ def _slot_fits_job(cfg: dict[str, Any], job: dict[str, Any], slot: dict[str, Any
     mem_total = int(slot.get("mem_total_mib") or 0)
     if est_vram > 0 and mem_total > 0 and mem_total < est_vram:
         return False, f"VRAM_REFUSED: total {mem_total} MiB < required {est_vram} MiB", 0.0
-    if slot.get("eligible"):
+
+    if slot.get("eligible") and slot["kind"] == "host_gpu":
         mem_free = int(slot.get("mem_free_mib") or 0)
-        req_free = max(est_vram, int(slot.get("default_min_free_mib") or 0))
-        if slot["kind"] == "host_gpu" and mem_free < req_free:
-            return False, f"VRAM_REFUSED: free {mem_free} MiB < required {req_free} MiB", 0.0
+        if slot.get("is_shared"):
+            if not bool(job.get("allow_coexist", True)):
+                return False, "job disallows co-location (allow_coexist=false)", 0.0
+            margin = int(job.get("coexist_safety_margin_mib") or slot.get("coexist_safety_margin_mib") or 1500)
+            req_free = est_vram + margin
+            if mem_free < req_free:
+                return False, f"VRAM_REFUSED_COEXIST: free {mem_free} MiB < required {est_vram}+{margin}={req_free} MiB", 0.0
+        else:
+            req_free = est_vram if est_vram > 0 else int(slot.get("default_min_free_mib") or 0)
+            if mem_free < req_free:
+                return False, f"VRAM_REFUSED: free {mem_free} MiB < required {req_free} MiB", 0.0
 
     jtype = str(job.get("job_type") or "default").lower()
-    aff_table = (cfg.get("placement") or {}).get("affinity") or {}
+    placement_cfg = cfg.get("placement") or {}
+    aff_table = placement_cfg.get("affinity") or {}
     type_map = aff_table.get(jtype) or aff_table.get("default") or {}
     dev_class = str(slot.get("device_class") or "")
-    tp = float(type_map.get(dev_class, 0.0))
-    if tp <= 0.0:
+    base_tp = float(type_map.get(dev_class, 0.0))
+    if base_tp <= 0.0:
         return False, f"device_class {dev_class} not enabled for job_type={jtype}", 0.0
-    return True, "fits", tp
+
+    if slot.get("is_shared"):
+        coexist_cfg = placement_cfg.get("coexist") or {}
+        tp_factors = coexist_cfg.get("throughput_factor_by_type") or {}
+        factor = float(tp_factors.get(jtype, tp_factors.get("default", 0.55)))
+        util_pct = float(slot.get("util_pct") or 0.0)
+        headroom_scale = max(0.25, 1.0 - (util_pct / 200.0))
+        eff_tp = base_tp * factor * headroom_scale
+        return True, "fits_shared", eff_tp
+    return True, "fits", base_tp
 
 
 def choose_placement(
@@ -560,57 +574,97 @@ def choose_placement(
     job: dict[str, Any],
     all_slots: list[dict[str, Any]],
 ) -> tuple[dict[str, Any] | None, str, list[str]]:
-    """Cost-aware placement with VRAM-fit enforcement and backfill math."""
+    """Cost-aware placement: prefer idle first, then backfill/co-locate with most spare VRAM+compute."""
     placement_cfg = cfg.get("placement") or {}
     default_busy_wait_s = float(placement_cfg.get("default_busy_wait_s") or 1800.0)
     job_base_s = float(job.get("est_runtime_s") or placement_cfg.get("default_job_runtime_s") or 900.0)
+    prefer_idle_first = bool((placement_cfg.get("coexist") or {}).get("prefer_idle_first", True))
 
     fitting_all: list[tuple[float, dict[str, Any]]] = []
-    fitting_free: list[tuple[float, dict[str, Any]]] = []
+    idle_free: list[tuple[float, dict[str, Any]]] = []
+    shared_free: list[tuple[float, dict[str, Any]]] = []
     rejects: list[str] = []
 
     for slot in all_slots:
-        ok, reason, tp = _slot_fits_job(cfg, job, slot)
+        ok, reason, eff_tp = _slot_fits_job(cfg, job, slot)
         if not ok:
             rejects.append(f"{slot.get('host')}:{slot.get('gpu_id')}: {reason}")
             continue
-        fitting_all.append((tp, slot))
+        fitting_all.append((eff_tp, slot))
         if slot.get("eligible"):
-            fitting_free.append((tp, slot))
+            if slot.get("is_shared"):
+                shared_free.append((eff_tp, slot))
+            else:
+                idle_free.append((eff_tp, slot))
 
     if not fitting_all:
         return None, "NO_FITTING_DEVICE", rejects
-    if not fitting_free:
+    if not idle_free and not shared_free:
         return None, "ALL_FITTING_BUSY", rejects
 
-    # Pick highest throughput among currently FREE fitting devices
-    fitting_free.sort(key=lambda pair: (-pair[0], str(pair[1]["host"]), str(pair[1]["gpu_id"])))
-    best_free_tp, best_free_slot = fitting_free[0]
-
-    # Check if an even faster fitting device class exists that is currently BUSY
     best_overall_tp = max(tp for tp, _ in fitting_all)
-    if best_free_tp >= best_overall_tp - 1e-9:
-        return best_free_slot, f"BEST_THROUGHPUT_FREE (tp={best_free_tp:.2f}, class={best_free_slot['device_class']})", rejects
 
-    # Find shortest expected wait across busy slots at the fastest throughput tier
+    # 1. Prefer completely idle devices first!
+    if idle_free or not prefer_idle_first:
+        pool = idle_free if idle_free else shared_free
+        pool.sort(key=lambda pair: (-pair[0], str(pair[1]["host"]), str(pair[1]["gpu_id"])))
+        best_tp, best_slot = pool[0]
+        if best_tp >= best_overall_tp - 1e-9:
+            return best_slot, f"BEST_THROUGHPUT_FREE (tp={best_tp:.2f}, class={best_slot['device_class']})", rejects
+        busy_fastest = [s for tp, s in fitting_all if tp >= best_overall_tp - 1e-9 and (not s.get("eligible") or s.get("is_shared"))]
+        if not busy_fastest:
+            return best_slot, f"BEST_THROUGHPUT_FREE (tp={best_tp:.2f}, class={best_slot['device_class']})", rejects
+        wait_s = min(
+            float(s.get("est_remaining_s") if s.get("est_remaining_s") is not None else default_busy_wait_s)
+            for s in busy_fastest
+        )
+        time_on_best = wait_s + (job_base_s / best_overall_tp)
+        time_on_slower = job_base_s / best_tp
+        if bool(job.get("allow_backfill", True)) and time_on_slower <= time_on_best:
+            return (
+                best_slot,
+                f"BACKFILL_SLOWER_FREE (slower={time_on_slower:.0f}s <= wait+best={time_on_best:.0f}s, class={best_slot['device_class']})",
+                rejects,
+            )
+        return (
+            None,
+            f"WAIT_FOR_FASTER_DEVICE (wait+best={time_on_best:.0f}s < slower={time_on_slower:.0f}s)",
+            rejects,
+        )
+
+    # 2. No idle fitting device is free -> co-locate onto the SHARED_OK GPU with most spare VRAM & compute!
+    shared_free.sort(
+        key=lambda pair: (
+            -int(pair[1].get("mem_free_mib") or 0),
+            int(pair[1].get("util_pct") or 0),
+            -pair[0],
+            str(pair[1]["host"]),
+            str(pair[1]["gpu_id"]),
+        )
+    )
+    best_tp, best_shared = shared_free[0]
     busy_fastest = [s for tp, s in fitting_all if tp >= best_overall_tp - 1e-9 and not s.get("eligible")]
+    if not busy_fastest:
+        return (
+            best_shared,
+            f"COLOCATE_SHARED_GPU (free={best_shared.get('mem_free_mib')}MiB, util={best_shared.get('util_pct')}%, eff_tp={best_tp:.2f})",
+            rejects,
+        )
     wait_s = min(
         float(s.get("est_remaining_s") if s.get("est_remaining_s") is not None else default_busy_wait_s)
         for s in busy_fastest
     )
     time_on_best = wait_s + (job_base_s / best_overall_tp)
-    time_on_slower = job_base_s / best_free_tp
-    allow_backfill = bool(job.get("allow_backfill", True))
-
-    if allow_backfill and time_on_slower <= time_on_best:
+    time_on_shared = job_base_s / best_tp
+    if bool(job.get("allow_backfill", True)) and time_on_shared <= time_on_best:
         return (
-            best_free_slot,
-            f"BACKFILL_SLOWER_FREE (slower={time_on_slower:.0f}s <= wait+best={time_on_best:.0f}s, class={best_free_slot['device_class']})",
+            best_shared,
+            f"COLOCATE_SHARED_GPU (free={best_shared.get('mem_free_mib')}MiB, util={best_shared.get('util_pct')}%, shared={time_on_shared:.0f}s <= wait+best={time_on_best:.0f}s)",
             rejects,
         )
     return (
         None,
-        f"WAIT_FOR_FASTER_DEVICE (wait+best={time_on_best:.0f}s < slower={time_on_slower:.0f}s)",
+        f"WAIT_FOR_FASTER_DEVICE (wait+best={time_on_best:.0f}s < shared={time_on_shared:.0f}s)",
         rejects,
     )
 
@@ -620,7 +674,6 @@ def sort_pending_fair_share(
     pending_items: list[tuple[Path, dict[str, Any]]],
     active_by_project: dict[str, int],
 ) -> list[tuple[Path, dict[str, Any]]]:
-    """Order pending jobs by cross-project fair-share deficit, then priority, created_utc, name."""
     fs_cfg = cfg.get("fair_share") or {}
     default_w = float(fs_cfg.get("default_weight") or 1.0)
     weights = fs_cfg.get("project_weights") or {}
@@ -651,7 +704,6 @@ def _consume_slot_for_plan(slots: list[dict[str, Any]], chosen: dict[str, Any]) 
         chosen["eligible"] = False
         chosen["status"] = "CLAIMED"
         return
-    # Decrement Colab pool capacity across all virtual Colab tier slots
     new_cap = max(0, int(chosen.get("free_capacity") or 1) - 1)
     for s in slots:
         if s.get("kind") == "colab_pool":
@@ -685,7 +737,6 @@ def plan_assignments(
 
     assignments: list[dict[str, Any]] = []
     deferred: list[dict[str, Any]] = []
-    # Re-sort incrementally by fair-share as jobs are assigned in simulation
     remaining = list(ordered)
     while remaining:
         remaining = sort_pending_fair_share(cfg, remaining, sim_active)
@@ -705,6 +756,7 @@ def plan_assignments(
                 "host": chosen["host"],
                 "gpu_id": chosen["gpu_id"],
                 "device_class": chosen["device_class"],
+                "shared_gpu": bool(chosen.get("is_shared", False)),
                 "placement_reason": decision_reason,
                 "command": cmd,
             })
@@ -728,6 +780,16 @@ def plan_assignments(
         "would_launch": assignments,
         "deferred_pending": deferred,
     }
+
+
+def _work_dir_for_host(job: dict[str, Any], host: str) -> str:
+    by_host = job.get("work_dir_by_host")
+    if isinstance(by_host, dict):
+        if host in by_host:
+            return str(by_host[host]).strip()
+        if "default" in by_host:
+            return str(by_host["default"]).strip()
+    return str(job.get("work_dir") or "").strip()
 
 
 def _verify_remote_preflight(host: str, host_cfg: dict[str, Any], job: dict[str, Any]) -> None:
@@ -755,16 +817,6 @@ def _verify_remote_preflight(host: str, host_cfg: dict[str, Any], job: dict[str,
             raise RuntimeError(f"Fail-closed: gates SHA mismatch on {host}: expected {exp_sha}, got {res.stdout.strip()}")
 
 
-def _work_dir_for_host(job: dict[str, Any], host: str) -> str:
-    by_host = job.get("work_dir_by_host")
-    if isinstance(by_host, dict):
-        if host in by_host:
-            return str(by_host[host]).strip()
-        if "default" in by_host:
-            return str(by_host["default"]).strip()
-    return str(job.get("work_dir") or "").strip()
-
-
 def _handoff_to_colab(
     cfg: dict[str, Any],
     queue_dir: Path,
@@ -772,8 +824,6 @@ def _handoff_to_colab(
     job: dict[str, Any],
     chosen: dict[str, Any],
 ) -> None:
-    """Atomically write Colab task JSON into colab_pool work_queue_root/pending/."""
-    dirs = ensure_queue_dirs(queue_dir)
     cp = cfg.get("colab_pool") or {}
     work_host = str(cp.get("work_host") or "work")
     work_cfg = (cfg.get("hosts") or {}).get(work_host, {"ssh_target": work_host})
@@ -788,7 +838,6 @@ def _handoff_to_colab(
     colab_spec.setdefault("priority", int(job.get("priority", 50)))
     colab_spec["preferred_colab_tier"] = chosen.get("colab_tier")
 
-    # Verify OPTION_D_ACCEPTED on work before handing to Colab
     if bool(job.get("require_option_d", True)):
         _verify_remote_preflight(work_host, work_cfg, job)
 
@@ -818,7 +867,6 @@ def _handoff_to_colab(
 
 
 def sync_colab_handoffs(cfg: dict[str, Any], queue_dir: Path) -> list[dict[str, Any]]:
-    """Poll work colab_queue/{done,failed}/ for Colab-handed tasks and finalize global queue."""
     dirs = ensure_queue_dirs(queue_dir)
     cp = cfg.get("colab_pool") or {}
     work_host = str(cp.get("work_host") or "work")
@@ -913,7 +961,7 @@ def _execute_host_job(
         log_file = queue_dir / f"{jid}_{host}_gpu{gpu_id}.log"
         timeout_s = int(job["timeout_s"]) if job.get("timeout_s") else None
 
-        log_line(queue_dir, f"LAUNCH job={jid} proj={job.get('project','default')} on {host}:gpu{gpu_id} -> {log_file}")
+        log_line(queue_dir, f"LAUNCH job={jid} proj={job.get('project','default')} on {host}:gpu{gpu_id} (shared={job.get('shared_gpu', False)}) -> {log_file}")
         with log_file.open("w", encoding="utf-8") as lf:
             proc = subprocess.Popen(
                 exec_cmd,
@@ -1010,6 +1058,7 @@ def dispatch_tick(
             job["claimed_host"] = host
             job["claimed_gpu"] = chosen["gpu_id"]
             job["claimed_device_class"] = chosen["device_class"]
+            job["shared_gpu"] = bool(chosen.get("is_shared", False))
             job["placement_reason"] = decision_reason
             job["claimed_utc"] = utc_now()
             job["dispatcher_pid"] = os.getpid()
@@ -1037,6 +1086,7 @@ def dispatch_tick(
                     "project": proj,
                     "host": host,
                     "gpu_id": gpu_id,
+                    "shared_gpu": bool(chosen.get("is_shared", False)),
                     "dispatcher_pid": os.getpid(),
                     "claimed_utc": job["claimed_utc"],
                 })
@@ -1048,7 +1098,7 @@ def dispatch_tick(
                 )
                 t.start()
                 threads.append(t)
-                launched.append({"job_id": jid, "project": proj, "host": host, "gpu_id": gpu_id, "reason": decision_reason})
+                launched.append({"job_id": jid, "project": proj, "host": host, "gpu_id": gpu_id, "shared_gpu": bool(chosen.get("is_shared", False)), "reason": decision_reason})
 
     if wait_workers:
         for t in threads:

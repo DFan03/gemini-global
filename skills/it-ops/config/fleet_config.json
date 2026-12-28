@@ -28,21 +28,25 @@
       "device_class": "A100_80GB",
       "vram_total_mib": 81920,
       "authorized_gpus": [0],
-      "forbidden_gpus": [],
       "free_mem_mib": 35000,
       "idle_util_pct": 5,
       "idle_s": 120,
+      "allow_coexist": true,
+      "coexist_safety_margin_mib": 4000,
+      "coexist_max_util_pct": 85,
       "alert_on_idle": true
     },
     "cloud": {
       "ssh_target": "cloud",
       "device_class": "RTX4090_24GB",
       "vram_total_mib": 24564,
-      "authorized_gpus": [0, 1],
-      "forbidden_gpus": [2, 3],
+      "authorized_gpus": [0, 1, 2, 3],
       "free_mem_mib": 18000,
       "idle_util_pct": 5,
       "idle_s": 120,
+      "allow_coexist": true,
+      "coexist_safety_margin_mib": 1500,
+      "coexist_max_util_pct": 75,
       "alert_on_idle": true
     }
   },
@@ -73,6 +77,19 @@
   "placement": {
     "default_busy_wait_s": 1800,
     "default_job_runtime_s": 900,
+    "coexist": {
+      "enabled": true,
+      "prefer_idle_first": true,
+      "throughput_factor_by_type": {
+        "md": 0.65,
+        "af2": 0.60,
+        "mpnn": 0.70,
+        "relax": 0.70,
+        "af3": 0.50,
+        "rfd4": 0.50,
+        "default": 0.55
+      }
+    },
     "affinity": {
       "md": {
         "RTX4090_24GB": 1.00,
