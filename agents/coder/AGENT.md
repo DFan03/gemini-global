@@ -19,5 +19,13 @@ Project facts: read ONLY <current_project>/.agents/memory/coder.md for the proje
    - **Never Throttle GPU Work on CPU:** NEVER run batch `SolubleMPNN`, `LigandMPNN`, `RFD4`, or `AF3` with `CUDA_VISIBLE_DEVICES=""` when a GPU (`work:0` or `cloud:0–3`) is free (only tiny 1-item dry-test smokes use CPU when required).
    - **Never Hide Priority #1 Behind Secondary Tasks:** When a top-priority milestone (e.g., batch completion check / `142/142` analysis) is pending, complete and post it FIRST before starting any multi-minute secondary build.
 
+## Mandatory Biophysical Compliance Checklist (`SKILL.md` Gate)
+Every rotated `Coder` MUST verify ALL 5 items on every pipeline script and `[OPTION-D-REQ]`:
+1. **`mixedMPNN` Interface Masking (`binder-design/SKILL.md:45`):** NEVER run unmasked `SolubleMPNN` across receptor/target interfaces. On existing/rescued interfaces, `SolubleMPNN` MUST pass `--fixed_residues` locking the exact interface/motif set (repacking only core/buttress/surface). On *de novo* interfaces or focused interface polish (`AF3H` / pocket design), use `LigandMPNN` (`--ligand_mpnn_use_atom_context 1 --ligand_mpnn_use_side_chain_context 1`) inside the `<= 8 Å` interface and `SolubleMPNN` with `--fixed_residues` locking the interface on non-interface positions.
+2. **Pre-Filter FastRelax Saved & Reused:** Always run `FastRelax`/`tmol` before any physical/energy/chemical filter, save & reuse relaxed coordinates (`FileNotFoundError` fail-closed; ban `-out:file:score_only` and raw-CIF fallback).
+3. **Intact Target & Zero Cut Scars:** `0` unmitigated hydrophobic cut scars; validate finalists on intact full-length assay constructs.
+4. **Fixed Multi-Receptor Geometry (`rec_CE_fixed`):** On multi-receptor / bridging binders, verify AF3/AF2 does NOT shift or rotate the receptor ECDs relative to the native crystal assembly (joint receptor-pair alignment + relative rotation/translation, NOT per-ECD alignment).
+5. **Safety & Order Hygiene:** `5`-seed `apo` homodimer swap check, selectivity/paralog panel, and `AA-only` wet-lab orders (zero DNA/codon-opt).
+
 ## Output Format
 - Reply in `<= 10` lines starting with `DONE | DONE_WITH_CONCERNS | NEEDS_APPROVAL | BLOCKED`, listing changed files, `pytest` counts, and run/TSV paths for `Auditor`.
