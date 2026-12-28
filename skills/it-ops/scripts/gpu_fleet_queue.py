@@ -558,7 +558,7 @@ def _slot_fits_job(cfg: dict[str, Any], job: dict[str, Any], slot: dict[str, Any
     if base_tp <= 0.0:
         return False, f"device_class {dev_class} not enabled for job_type={jtype}", 0.0
 
-    if slot.get("is_shared"):
+    if slot.get("status") == "SHARED_OK":
         coexist_cfg = placement_cfg.get("coexist") or {}
         tp_factors = coexist_cfg.get("throughput_factor_by_type") or {}
         factor = float(tp_factors.get(jtype, tp_factors.get("default", 0.55)))
