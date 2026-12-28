@@ -82,3 +82,12 @@ Every active project separates thresholds from code and prose:
 - Keep active spec directories clean: whenever a plan, audit, or gate version is superseded, move historical Markdown/TSV files into `docs/archive_<tag>_<YYYY-MM>/` rather than leaving them beside active specs.
 - Keep `AGENTS.md` Active References clearly separating active specs from superseded archives (`do NOT cite as active`).
 - Keep `docs/HANDOFF.md` strictly `<= 80` lines in UTC (verified via `check_handoff_budget.py`).
+
+## 7. Zero-Setup Global GPU Queue (Every New Project)
+
+New projects need **zero** per-project GPU scheduler/watchdog/Colab setup — global `gpu-fleet-watchdog.service`, `gpu-fleet-dispatcher.service`, and `gpu-fleet-colab-pool.service` auto-detect the project from CWD under `~/protein-design/<project>`:
+- Enqueue all GPU jobs to `~/.gemini/state/gpu_queue/`:
+  ```bash
+  python3 ~/.gemini/skills/it-ops/scripts/gpu_fleet_queue.py enqueue --job-id <id> --job-type <md|af3|rfd4|af2|mpnn|relax> --vram-mib <mib> --command "<cmd with {gpu_id}>"
+  ```
+- Never hardcode GPU IDs (`CUDA_VISIBLE_DEVICES=0`, `--assert-gpu-id 1`) or write single-GPU `wait_and_launch_*` scripts; co-locate cleanly (`<= 90%` SM util + VRAM margin) across all PI-exclusive GPUs (`work` A100 + `cloud` 4×4090 + Colab `G4`/`A100`/`L4`, never `T4`/`H100`).

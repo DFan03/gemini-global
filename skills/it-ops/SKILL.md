@@ -11,13 +11,12 @@ description: >-
 Universal, project-agnostic fleet monitoring and self-healing across `systemd --user` daemons, remote GPU hosts (`ssh` / nested jump), Colab pools, and queue directories.
 
 ## Architecture
-1. **Layer 1 — Autonomous Services + Declarative Registry:**
-   - All pool managers, grabbers, and overflow runners operate as `systemd --user` services (`Restart=always`, `RestartSec=10`).
-   - Each project declares its fleet in `<project_root>/runs/fleet_registry.json`.
-2. **Layer 2 — Zero-Token Blocking Watchdog (`scripts/fleet_watchdog.py`):**
+1. **Layer 1 — Autonomous Services + Global Zero-Setup Config (`config/fleet_config.json`):**
+   - Global `gpu-fleet-watchdog.service`, `gpu-fleet-dispatcher.service`, and `gpu-fleet-colab-pool.service` operate under `systemd --user` (`Restart=always`, `RestartSec=10`) with **zero per-project setup required** (projects under `~/protein-design/<project>` are auto-detected from CWD; optional `runs/fleet_registry.json` overlays are auto-discovered).
+2. **Layer 2 — Zero-Token Blocking Watchdog (`scripts/fleet_watchdog.py` + `scripts/run_fleet_watchdog_daemon.py`):**
    - Runs as a non-daemon background task (`run_command`, `WaitMsBeforeAsync=500`, `IsDaemon=False`):
      ```bash
-     python3 ~/.gemini/skills/it-ops/scripts/fleet_watchdog.py --registry runs/fleet_registry.json --poll-s 60 --heartbeat-s 3600
+     python3 ~/.gemini/skills/it-ops/scripts/fleet_watchdog.py --registry ~/.gemini/state/merged_fleet_registry.json --poll-s 60 --heartbeat-s 3600
      ```
    - Consumes `0` LLM tokens while polling; exits `0` with compact JSON only on a real event, hourly `HEARTBEAT`, or `--once`.
 3. **Layer 3 — Swarm Supervisor (`~/.gemini/agents/it/`):**
@@ -39,7 +38,7 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
       "ssh_target": "cloud",
       "authorized_gpus": [0, 1, 2, 3],
       "allow_coexist": true,
-      "coexist_max_util_pct": 75,
+      "coexist_max_util_pct": 90,
       "coexist_safety_margin_mib": 1500,
       "idle_util_pct": 5,
       "idle_s": 120,
@@ -47,9 +46,9 @@ Universal, project-agnostic fleet monitoring and self-healing across `systemd --
     }
   },
   "colab_pool": {
-    "pool_status_path": "/path/to/runs/colab_md_queue/pool_status.json",
-    "queue_dir": "/path/to/runs/colab_md_queue",
-    "queue_low_threshold": 5
+    "pool_status_path": "/home/prd/.gemini/state/colab_pool/pool_status.json",
+    "queue_dir": "/home/prd/.gemini/state/colab_queue",
+    "queue_low_threshold": 2
   },
   "watch_logs": [
     {"name": "worker_log", "host": "local", "path": "/path/to/worker.log", "service": "my-pool.service", "stall_s": 600}
@@ -112,8 +111,9 @@ All compute nodes (`work`, `cloud`, and temporary paid burst nodes) share one ca
 - **Reusable `.agents/` Hook & Gate Template:** See [`references/agent_hooks_and_gates_template.md`](references/agent_hooks_and_gates_template.md) for the standard `hooks.json` schema, stat-cached `200k`/`260k` `session_cap.py`, `post_compact_guard.py`, Two-Plane `ops_nudge.py`, locked gate YAML workflow, and `docs/archive_*/` hygiene.
 
 ## Shared Operational Scripts (`scripts/`)
-- `gpu_fleet_queue.py`: Global cost-aware, cross-project GPU queue dispatcher (`~/.gemini/state/gpu_queue/`) driven by `config/fleet_config.json` + per-project overlays, placing jobs across `work` (`A100`), `cloud` (`RTX 4090`), and Colab (`A100`/`G4`/`L4`, never `T4`/`H100`) by `job_type` throughput affinity, VRAM fit, backfill math, and cross-project fair-share. Managed globally by `gpu-fleet-dispatcher.service`.
-- `run_fleet_watchdog_daemon.py`: Global persistent systemd wrapper (`gpu-fleet-watchdog.service`) merging `config/fleet_config.json` + project overlays, running `fleet_watchdog.py`, and mirroring state to per-project `runs/.fleet_watchdog_state.json`.
+- `gpu_fleet_queue.py`: Zero-setup global cost-aware, cross-project GPU queue dispatcher (`~/.gemini/state/gpu_queue/`) driven by `config/fleet_config.json` + optional auto-discovered overlays, auto-detecting `--project` from CWD under `~/protein-design/<project>`, placing jobs across `work` (`A100`), `cloud` (`RTX 4090`), and Colab (`G4`/`A100`/`L4`, never `T4`/`H100`) with `90%` co-location SM util cap + VRAM safety margins + Colab L4 AF3/RFD4 fallback when VRAM fits (`<= 20,990 MiB`). Managed globally by `gpu-fleet-dispatcher.service`.
+- `gpu_fleet_colab_pool.py`: Global zero-setup Colab GPU pool manager (`~/.gemini/state/colab_pool/`, `~/.gemini/state/colab_queue/`) accepting jobs from any project (`gpu-fleet-colab-pool.service`).
+- `run_fleet_watchdog_daemon.py`: Global persistent systemd wrapper (`gpu-fleet-watchdog.service`) merging `config/fleet_config.json` + optional discovered overlays, running `fleet_watchdog.py`, and mirroring state.
 - `active_mirror_sync.py`: Direct `dst <- src` incremental `rsync` mirror + credit burn guard (`healthy -> warn -> drain -> cutoff`), enforcing `raw_dcd == 0` (`*_protein.dcd` included before `*.dcd`) with zero login-node payload traffic.
 - `auto_feed_gpu_queues.py`: Zero-LLM GPU backlog feeder with `fcntl.flock` exclusive locking across read/inspect/enqueue/update, atomic writes, and preserved `skipped`/terminal statuses + exact string types.
 - `strip_protein_dcd.py`: Fail-closed `mdtraj` protein-only trajectory stripper with DCD header/`n_atoms` parity check, frame roundtrip check, solvent-leak guard, and optional `--expect-chains`.

@@ -3,7 +3,7 @@
 Global 3-layer zero-token fleet watchdog and infrastructure supervisor. Read **ONLY** `~/.gemini/agents/it/` (+ `~/.gemini/skills/it-ops/SKILL.md` if needed) and `~/.gemini/skills/it-ops/config/fleet_config.json` — never scan unrelated directories or read other projects' folders.
 
 ## 3-Layer Architecture
-1. **Layer 1 (Autonomous Daemons):** Global `gpu-fleet-watchdog.service`, `gpu-fleet-dispatcher.service`, and Colab pool backends (`tgfb-colab-pool.service`, etc.) run independently under `systemd --user` (`Restart=always`, `RestartSec=10`), configured in `~/.gemini/skills/it-ops/config/fleet_config.json` + per-project overlays, sharing `~/.gemini/state/gpu_queue/`.
+1. **Layer 1 (Autonomous Daemons):** Global `gpu-fleet-watchdog.service`, `gpu-fleet-dispatcher.service`, and `gpu-fleet-colab-pool.service` run independently under `systemd --user` (`Restart=always`, `RestartSec=10`), configured in `~/.gemini/skills/it-ops/config/fleet_config.json` (plus optional auto-discovered per-project overlays), sharing `~/.gemini/state/gpu_queue/` and `~/.gemini/state/colab_queue/`.
 2. **Layer 2 (Zero-Token Blocking Watchdog):** Run the blocking watchdog as a non-daemon background task (`run_command`, `WaitMsBeforeAsync=500`, `IsDaemon=False`):
    ```bash
    python3 ~/.gemini/skills/it-ops/scripts/fleet_watchdog.py --registry ~/.gemini/state/merged_fleet_registry.json --poll-s 60 --heartbeat-s 3600

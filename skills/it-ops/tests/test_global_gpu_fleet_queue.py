@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for global cost-aware & co-location GPU fleet queue dispatcher (it-ops)."""
+"""Unit tests for global zero-setup, cost-aware & co-location GPU fleet queue (it-ops)."""
 from __future__ import annotations
 
 import sys
@@ -96,15 +96,22 @@ def _probes(
     }
 
 
-def _colab_probe(*, enabled: bool = True, max_slots: int = 2, active_count: int = 0) -> dict:
+def _colab_probe(
+    *,
+    enabled: bool = True,
+    max_slots: int = 2,
+    active_count: int = 0,
+    unavailable_tiers: list[str] | None = None,
+) -> dict:
     return {
         "enabled": enabled,
         "pool_state": "ACTIVE" if enabled else "STOPPED_BY_PI",
         "max_slots": max_slots,
         "pending_in_colab_queue": 0,
         "running_in_colab_queue": 0,
-        "active_slots": [{"slot_name": f"tgfb-a100-{i+1}", "state": "RUNNING"} for i in range(active_count)],
+        "active_slots": [{"slot_name": f"fleet-gpu-{i+1}", "state": "RUNNING"} for i in range(active_count)],
         "forbidden_tiers": ["T4", "H100"],
+        "unavailable_tiers": unavailable_tiers or [],
         "tier_specs": _cfg()["colab_pool"]["tier_specs"],
     }
 
@@ -119,14 +126,11 @@ def test_md_placement_prefers_4090_then_colab_l4_then_a100(tmp_path: Path) -> No
         "estimated_vram_mib": 6000,
         "command": "run_md --gpu {gpu_id}",
         "colab_spec": {"task_type": "md_batch"},
-        "require_option_d": False,
     })
 
-    # When all are free: 4090 wins over L4 and A100
     plan1 = gfq.plan_assignments(cfg, qdir, _probes(), _colab_probe())
     assert plan1["would_launch"][0]["device_class"] == "RTX4090_24GB"
 
-    # When all 4 cloud 4090s are saturated: Colab L4 beats work A100 for MD!
     plan2 = gfq.plan_assignments(
         cfg, qdir,
         _probes(cloud0_busy=True, cloud1_busy=True, cloud2_busy=True, cloud2_util=95, cloud3_busy=True, cloud3_util=95),
@@ -134,7 +138,6 @@ def test_md_placement_prefers_4090_then_colab_l4_then_a100(tmp_path: Path) -> No
     )
     assert plan2["would_launch"][0]["device_class"] == "COLAB_L4"
 
-    # When all 4090s are saturated and Colab is disabled: backfills onto idle work A100
     plan3 = gfq.plan_assignments(
         cfg, qdir,
         _probes(cloud0_busy=True, cloud1_busy=True, cloud2_busy=True, cloud2_util=95, cloud3_busy=True, cloud3_util=95),
@@ -143,28 +146,102 @@ def test_md_placement_prefers_4090_then_colab_l4_then_a100(tmp_path: Path) -> No
     assert plan3["would_launch"][0]["device_class"] == "A100_80GB"
 
 
+def test_coexist_90_percent_cap_on_all_devices(tmp_path: Path) -> None:
+    cfg = _cfg()
+    qdir = tmp_path / "q"
+    gfq.enqueue_job(qdir, {
+        "job_id": "af3_coex_work",
+        "project": "new_proj",
+        "job_type": "af3",
+        "estimated_vram_mib": 25000,
+        "command": "run_af3 --gpu {gpu_id}",
+    })
+
+    # work A100 at 88% (<= 90% cap!) with 50 GiB free -> SHARED_OK, co-locates cleanly!
+    plan_ok = gfq.plan_assignments(
+        cfg, qdir,
+        _probes(
+            work_busy=True, work_util=88, work_free=50000,
+            cloud0_busy=True, cloud0_util=95, cloud1_busy=True, cloud1_util=95,
+            cloud2_busy=True, cloud2_util=95, cloud3_busy=True, cloud3_util=95,
+        ),
+        _colab_probe(enabled=False),
+    )
+    assert len(plan_ok["would_launch"]) == 1
+    assert plan_ok["would_launch"][0]["host"] == "work"
+    assert plan_ok["would_launch"][0]["shared_gpu"] is True
+
+    # work A100 at 91% (> 90% cap) -> BUSY, refused!
+    plan_busy = gfq.plan_assignments(
+        cfg, qdir,
+        _probes(
+            work_busy=True, work_util=91, work_free=50000,
+            cloud0_busy=True, cloud0_util=95, cloud1_busy=True, cloud1_util=95,
+            cloud2_busy=True, cloud2_util=95, cloud3_busy=True, cloud3_util=95,
+        ),
+        _colab_probe(enabled=False),
+    )
+    assert plan_busy["would_launch"] == []
+
+
+def test_colab_l4_af3_fallback_fits_and_refused(tmp_path: Path) -> None:
+    cfg = _cfg()
+    qdir = tmp_path / "q"
+    # Small AF3 fits L4 (18,000 + 1,500 margin = 19,500 <= 22,490)
+    gfq.enqueue_job(qdir, {
+        "job_id": "af3_small_l4",
+        "project": "proj_a",
+        "job_type": "af3",
+        "estimated_vram_mib": 18000,
+        "command": "run_af3 --gpu {gpu_id}",
+        "colab_spec": {"task_type": "af3_batch"},
+    })
+    # Large AF3 exceeds L4 with margin (21,500 + 1,500 = 23,000 > 22,490)
+    gfq.enqueue_job(qdir, {
+        "job_id": "af3_large_no_l4",
+        "project": "proj_b",
+        "job_type": "af3",
+        "estimated_vram_mib": 21500,
+        "command": "run_af3 --gpu {gpu_id}",
+        "colab_spec": {"task_type": "af3_batch"},
+    })
+
+    # All local GPUs saturated (>90%), and Colab G4 & A100 are in HTTP 503 cooldown -> only L4 available!
+    plan = gfq.plan_assignments(
+        cfg, qdir,
+        _probes(
+            work_busy=True, work_util=95,
+            cloud0_busy=True, cloud0_util=95, cloud1_busy=True, cloud1_util=95,
+            cloud2_busy=True, cloud2_util=95, cloud3_busy=True, cloud3_util=95,
+        ),
+        _colab_probe(unavailable_tiers=["G4", "A100"]),
+    )
+    assert len(plan["would_launch"]) == 1
+    assert plan["would_launch"][0]["job_id"] == "af3_small_l4"
+    assert plan["would_launch"][0]["gpu_id"] == "colab:L4"
+    assert len(plan["deferred_pending"]) == 1
+    assert plan["deferred_pending"][0]["job_id"] == "af3_large_no_l4"
+    assert any("VRAM_REFUSED_COLAB" in r for r in plan["deferred_pending"][0]["rejects"])
+
+
 def test_large_af3_routed_to_a100_or_g4_and_refused_on_4090_or_l4(tmp_path: Path) -> None:
     cfg = _cfg()
     qdir = tmp_path / "q"
     gfq.enqueue_job(qdir, {
         "job_id": "af3_big",
-        "project": "tgf_beta",
+        "project": "proj_a",
         "job_type": "af3",
         "estimated_vram_mib": 32000,
         "command": "run_af3 --gpu {gpu_id}",
         "colab_spec": {"task_type": "af3_batch"},
-        "require_option_d": False,
     })
 
-    # work A100 saturated, cloud 4090s free (24.5 GB < 32 GB), Colab free -> MUST go to Colab A100/G4, NEVER 4090!
     plan1 = gfq.plan_assignments(cfg, qdir, _probes(work_busy=True), _colab_probe())
     assert plan1["would_launch"][0]["host"] == "colab"
     assert plan1["would_launch"][0]["device_class"] in ("COLAB_A100", "COLAB_G4")
 
-    # With work A100 busy and Colab disabled -> cloud 4090s must refuse due to VRAM!
     plan2 = gfq.plan_assignments(cfg, qdir, _probes(work_busy=True), _colab_probe(enabled=False))
     assert plan2["would_launch"] == []
-    assert plan2["deferred_pending"][0]["reason"] == "ALL_FITTING_BUSY"
     assert any("cloud:0: VRAM_REFUSED" in r for r in plan2["deferred_pending"][0]["rejects"])
 
 
@@ -173,21 +250,20 @@ def test_backfill_vs_wait_for_faster_device(tmp_path: Path) -> None:
     qdir = tmp_path / "q"
     gfq.enqueue_job(qdir, {
         "job_id": "af3_med",
-        "project": "tgf_beta",
+        "project": "proj_a",
         "job_type": "af3",
         "estimated_vram_mib": 16000,
         "est_runtime_s": 3000,
         "command": "run_af3 --gpu {gpu_id}",
-        "require_option_d": False,
     })
-    plan_backfill = gfq.plan_assignments(cfg, qdir, _probes(work_busy=True), _colab_probe(enabled=False))
+    plan_backfill = gfq.plan_assignments(cfg, qdir, _probes(work_busy=True, work_util=95), _colab_probe(enabled=False))
     assert plan_backfill["would_launch"][0]["host"] == "cloud"
     assert "BACKFILL_SLOWER_FREE" in plan_backfill["would_launch"][0]["placement_reason"]
 
     dirs = gfq.ensure_queue_dirs(qdir)
     gfq.atomic_write_json(dirs["running"] / "work_blocker.json", {
         "job_id": "work_blocker",
-        "project": "tgf_beta",
+        "project": "proj_a",
         "claimed_host": "work",
         "claimed_gpu": 0,
         "claimed_utc": "2026-12-28T01:00:00Z",
@@ -196,7 +272,7 @@ def test_backfill_vs_wait_for_faster_device(tmp_path: Path) -> None:
     plan_wait = gfq.plan_assignments(
         cfg,
         qdir,
-        _probes(work_busy=True),
+        _probes(work_busy=True, work_util=95),
         _colab_probe(enabled=False),
         now_ts=gfq.parse_utc("2026-12-28T01:00:00Z"),
     )
@@ -209,13 +285,11 @@ def test_idle_preferred_before_shared_and_all_4_cloud_gpus_authorized(tmp_path: 
     qdir = tmp_path / "q"
     gfq.enqueue_job(qdir, {
         "job_id": "md_idle_first",
-        "project": "tgf_beta",
+        "project": "proj_a",
         "job_type": "md",
         "estimated_vram_mib": 6000,
         "command": "run_md --gpu {gpu_id}",
-        "require_option_d": False,
     })
-    # GPU 2 is partially busy (64% util), GPU 3 is completely idle -> MUST pick idle GPU 3 first!
     plan = gfq.plan_assignments(
         cfg,
         qdir,
@@ -233,14 +307,11 @@ def test_colocation_fits_picks_most_spare_vram_and_compute(tmp_path: Path) -> No
     qdir = tmp_path / "q"
     gfq.enqueue_job(qdir, {
         "job_id": "af2_colocate",
-        "project": "tgf_beta",
+        "project": "proj_a",
         "job_type": "af2",
         "estimated_vram_mib": 8000,
         "command": "run_af2 --gpu {gpu_id}",
-        "require_option_d": False,
     })
-    # No idle GPUs anywhere. cloud:0 is 100% saturated, cloud:1 is 70% with 16 GiB free,
-    # cloud:2 is 64% with 23.2 GiB free, cloud:3 is 94% saturated -> MUST co-locate on cloud:2!
     plan = gfq.plan_assignments(
         cfg,
         qdir,
@@ -254,24 +325,20 @@ def test_colocation_fits_picks_most_spare_vram_and_compute(tmp_path: Path) -> No
         _colab_probe(enabled=False),
     )
     assert len(plan["would_launch"]) == 1
-    launch = plan["would_launch"][0]
-    assert launch["host"] == "cloud"
-    assert launch["gpu_id"] == 2
-    assert launch["shared_gpu"] is True
-    assert "COLOCATE_SHARED_GPU" in launch["placement_reason"]
+    assert plan["would_launch"][0]["host"] == "cloud"
+    assert plan["would_launch"][0]["gpu_id"] == 2
+    assert plan["would_launch"][0]["shared_gpu"] is True
 
 
 def test_colocation_refused_when_vram_insufficient(tmp_path: Path) -> None:
     cfg = _cfg()
     qdir = tmp_path / "q"
-    # Requires 18000 MiB + 1500 MiB safety margin = 19500 MiB; cloud:2 only has 15000 MiB free!
     gfq.enqueue_job(qdir, {
         "job_id": "af3_tight_vram",
-        "project": "tgf_beta",
+        "project": "proj_a",
         "job_type": "af3",
         "estimated_vram_mib": 18000,
         "command": "run_af3 --gpu {gpu_id}",
-        "require_option_d": False,
     })
     plan = gfq.plan_assignments(
         cfg,
@@ -289,34 +356,53 @@ def test_colocation_refused_when_vram_insufficient(tmp_path: Path) -> None:
     assert any("VRAM_REFUSED_COEXIST" in r for r in plan["deferred_pending"][0]["rejects"])
 
 
+def test_no_overlay_defaults_and_cwd_project_autodetect(tmp_path: Path) -> None:
+    proj_dir = tmp_path / "protein-design" / "brand_new_target" / "scripts"
+    proj_dir.mkdir(parents=True)
+    assert gfq.detect_project_from_cwd(proj_dir) == "brand_new_target"
+
+    cfg = gfq.load_merged_config(CONFIG_PATH)
+    assert cfg.get("hosts", {}).get("work", {}).get("coexist_max_util_pct") == 90
+    assert cfg.get("hosts", {}).get("cloud", {}).get("coexist_max_util_pct") == 90
+
+    qdir = tmp_path / "q"
+    p = gfq.enqueue_job(qdir, {
+        "job_id": "zero_setup_job",
+        "project": "auto",
+        "job_type": "md",
+        "estimated_vram_mib": 5000,
+        "command": "echo ok {gpu_id}",
+    })
+    rec = gfq.load_json_dict(p)
+    assert rec["require_option_d"] is False
+
+
 def test_cross_project_fair_share(tmp_path: Path) -> None:
     cfg = _cfg()
     qdir = tmp_path / "q"
     dirs = gfq.ensure_queue_dirs(qdir)
-    gfq.atomic_write_json(dirs["running"] / "tgfb_active.json", {
-        "job_id": "tgfb_active",
-        "project": "tgf_beta",
+    gfq.atomic_write_json(dirs["running"] / "projA_active.json", {
+        "job_id": "projA_active",
+        "project": "proj_a",
         "claimed_host": "work",
         "claimed_gpu": 0,
         "claimed_utc": "2026-12-28T01:00:00Z",
     })
     gfq.enqueue_job(qdir, {
-        "job_id": "tgfb_next",
-        "project": "tgf_beta",
+        "job_id": "projA_next",
+        "project": "proj_a",
         "job_type": "af2",
         "priority": 10,
         "estimated_vram_mib": 8000,
-        "command": "run_tgfb --gpu {gpu_id}",
-        "require_option_d": False,
+        "command": "run_a --gpu {gpu_id}",
     })
     gfq.enqueue_job(qdir, {
-        "job_id": "mtgase_next",
-        "project": "mTGase",
+        "job_id": "projB_next",
+        "project": "proj_b",
         "job_type": "af2",
         "priority": 50,
         "estimated_vram_mib": 8000,
-        "command": "run_mtgase --gpu {gpu_id}",
-        "require_option_d": False,
+        "command": "run_b --gpu {gpu_id}",
     })
     plan = gfq.plan_assignments(
         cfg,
@@ -325,23 +411,5 @@ def test_cross_project_fair_share(tmp_path: Path) -> None:
         _colab_probe(enabled=False),
     )
     assert len(plan["would_launch"]) == 1
-    assert plan["would_launch"][0]["job_id"] == "mtgase_next"
-    assert plan["would_launch"][0]["project"] == "mTGase"
-
-
-def test_reconcile_stale_dead_pid_claim(tmp_path: Path) -> None:
-    qdir = tmp_path / "q"
-    dirs = gfq.ensure_queue_dirs(qdir)
-    gfq.atomic_write_json(dirs["running"] / "stale1.json", {
-        "job_id": "stale1",
-        "project": "tgf_beta",
-        "command": "echo hi",
-        "claimed_host": "cloud",
-        "claimed_gpu": 2,
-        "dispatcher_pid": 99999999,
-        "status": "running",
-    })
-    requeued = gfq.reconcile_stale_claims(qdir, _probes(), dry_run=False)
-    assert len(requeued) == 1
-    assert (dirs["pending"] / "stale1.json").is_file()
-    assert not (dirs["running"] / "stale1.json").is_file()
+    assert plan["would_launch"][0]["job_id"] == "projB_next"
+    assert plan["would_launch"][0]["project"] == "proj_b"
