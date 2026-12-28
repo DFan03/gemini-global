@@ -86,6 +86,7 @@ print(json.dumps({"gpus": gpus, "error": err}))
 """
 
 _STOP_EVENT = threading.Event()
+_wake_event = threading.Event()
 _ACTIVE_PROCS_LOCK = threading.Lock()
 _ACTIVE_PROCS: set[subprocess.Popen[str]] = set()
 
@@ -834,24 +835,39 @@ def _verify_remote_preflight(host: str, host_cfg: dict[str, Any], job: dict[str,
     optd_path = str(job.get("option_d_path") or "").strip()
     if isinstance(job.get("option_d_by_host"), dict) and host in job["option_d_by_host"]:
         optd_path = str(job["option_d_by_host"][host]).strip()
-    if require_optd:
-        if not optd_path:
-            wdir = _work_dir_for_host(job, host)
-            if not wdir:
-                raise FileNotFoundError(f"Job {job.get('job_id')} missing option_d_path/work_dir for OPTION_D_ACCEPTED")
-            optd_path = str(Path(wdir) / "OPTION_D_ACCEPTED")
-        chk_cmd = build_ssh_cmd(host, host_cfg, f"test -s {shlex.quote(optd_path)}")
-        res = subprocess.run(chk_cmd, capture_output=True, text=True, timeout=20, check=False)
-        if res.returncode != 0:
-            raise FileNotFoundError(f"Fail-closed: missing/empty OPTION_D_ACCEPTED on {host}: {optd_path}")
+    if require_optd and not optd_path:
+        wdir = _work_dir_for_host(job, host)
+        if not wdir:
+            raise FileNotFoundError(f"Job {job.get('job_id')} missing option_d_path/work_dir for OPTION_D_ACCEPTED")
+        optd_path = str(Path(wdir) / "OPTION_D_ACCEPTED")
 
     exp_sha = str(job.get("gates_sha256") or "").strip()
     gates_yaml = str(job.get("gates_yaml_path") or "").strip()
-    if exp_sha and gates_yaml and host != "colab":
-        sha_cmd = build_ssh_cmd(host, host_cfg, f"sha256sum {shlex.quote(gates_yaml)} | cut -d' ' -f1")
-        res = subprocess.run(sha_cmd, capture_output=True, text=True, timeout=20, check=False)
-        if res.returncode != 0 or not res.stdout.strip().startswith(exp_sha):
-            raise RuntimeError(f"Fail-closed: gates SHA mismatch on {host}: expected {exp_sha}, got {res.stdout.strip()}")
+    need_sha = bool(exp_sha and gates_yaml and host != "colab")
+
+    if not require_optd and not need_sha:
+        return
+
+    parts: list[str] = []
+    if require_optd:
+        parts.append(f"if test -s {shlex.quote(optd_path)}; then echo OPTD=OK; else echo OPTD=MISSING; fi")
+    if need_sha:
+        parts.append(f"echo SHA=$(sha256sum {shlex.quote(gates_yaml)} 2>/dev/null | cut -d' ' -f1)")
+    combined_cmd = "; ".join(parts)
+    res = subprocess.run(build_ssh_cmd(host, host_cfg, combined_cmd), capture_output=True, text=True, timeout=20, check=False)
+    kv: dict[str, str] = {}
+    for line in res.stdout.splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            kv[k.strip()] = v.strip()
+
+    if require_optd:
+        if res.returncode != 0 or kv.get("OPTD") != "OK":
+            raise FileNotFoundError(f"Fail-closed: missing/empty OPTION_D_ACCEPTED on {host}: {optd_path}")
+    if need_sha:
+        actual_sha = kv.get("SHA", "")
+        if res.returncode != 0 or not actual_sha.startswith(exp_sha):
+            raise RuntimeError(f"Fail-closed: gates SHA mismatch on {host}: expected {exp_sha}, got {actual_sha}")
 
 
 def _colab_queue_dir(cfg: dict[str, Any]) -> Path:
@@ -1010,6 +1026,7 @@ def _execute_host_job(
             with _ACTIVE_PROCS_LOCK:
                 _ACTIVE_PROCS.discard(proc)
         slot_lock_meta.unlink(missing_ok=True)
+        _wake_event.set()
 
 
 def dispatch_tick(
@@ -1150,6 +1167,7 @@ def run_daemon(config_path: Path, queue_dir: Path, poll_s: int = 20) -> int:
     def _handle_sig(signum: int, _frame: Any) -> None:
         log_line(queue_dir, f"Signal {signum} received; stopping global GPU dispatcher...")
         _STOP_EVENT.set()
+        _wake_event.set()
         with _ACTIVE_PROCS_LOCK:
             procs = list(_ACTIVE_PROCS)
         for p in procs:
@@ -1165,7 +1183,9 @@ def run_daemon(config_path: Path, queue_dir: Path, poll_s: int = 20) -> int:
             dispatch_tick(cfg, queue_dir, dry_run=False, wait_workers=False)
         except Exception as exc:
             log_line(queue_dir, f"DISPATCH_ERROR: {exc}")
-        _STOP_EVENT.wait(max(5, poll_s))
+        if not _STOP_EVENT.is_set():
+            _wake_event.wait(timeout=max(5, poll_s))
+            _wake_event.clear()
     log_line(queue_dir, "Global GPU fleet dispatcher exited.")
     return 0
 
