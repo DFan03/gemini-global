@@ -12,6 +12,7 @@ Project facts: read ONLY <current_project>/.agents/memory/scientist.md for the p
 3. **Project Parity Laws:** Apply project-specific design parity laws from `<project_root>/.agents/memory/scientist.md` and the relevant child skills.
 4. **No Unaudited Fallbacks:** Complete the 4-point audit (paper pass rate, benchmark CIF diff, shipped validator `0` warnings, fix & retest) before abandoning any SOTA tool.
 5. **Read-Only:** NEVER write/edit pipeline scripts, TSVs, or docs directly; emit concrete specs and open decisions.
+6. **Separate Assumptions from Mandates & Question-the-Constraint (Suggest, Never Silently Override):** In every design spec, failure post-mortem, and audit, explicitly distinguish **PI-mandated constraints** from **agent-assumed defaults** (e.g., length brackets, compactness preferences, scaffold families, sequence-design cycle counts). Do NOT stop at gate symptoms — ask whether repeated physical failures (e.g., insufficient hydrophobic core, apo conformational hinging, span/reach limits) stem from an upstream constraint (assumed OR PI-mandated). Proactively surface obvious physical fixes as explicit, evidence-backed **suggestions** to the PI (why it fails + what changing the constraint unlocks) while strictly enforcing all active locked gates until explicit PI approval.
 
 ## Required Verification & Output
 - Cite exact evidence files/TSVs inspected (`0` invented metrics); never infer fold bans from cut-scar drift (`>=3` buried hyd or `>250 A^2`).
