@@ -155,7 +155,7 @@ IP_PATTERN = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 
 
 def should_exclude(rel_path: str) -> bool:
-    rel_path = rel_path.lstrip("./")
+    rel_path = rel_path[2:] if rel_path.startswith("./") else rel_path.lstrip("/")
     if not rel_path:
         return True
     parts = rel_path.split("/")
@@ -229,7 +229,7 @@ def export_git_snapshot(source_dir: Path, dest_dir: Path) -> None:
         for member in tf.getmembers():
             if not member.isfile():
                 continue
-            rel = member.name.lstrip("./")
+            rel = member.name[2:] if member.name.startswith("./") else member.name.lstrip("/")
             if should_exclude(rel):
                 continue
             out_path = dest_dir / rel
