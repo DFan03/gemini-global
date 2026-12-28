@@ -206,10 +206,15 @@ def rewrite_readme_for_public(
             if item["kind"] == "git":
                 local_dir = Path(item["source_dir"]).name
                 out = out.replace(f"({local_dir}/README.md)", f"({item['public_url']})")
+        out = out.replace("`factorC-binder` (`main`, private remote)", f"[`DFan03/factorC-binder`](https://github.com/DFan03/factorC-binder)")
+        out = out.replace("`peptide_tag` (`main`, local git)", f"[`DFan03/peptide-tag`](https://github.com/DFan03/peptide-tag)")
+        out = out.replace("`mTGase` (`master`, local git)", f"[`DFan03/mTGase`](https://github.com/DFan03/mTGase)")
+        out = out.replace("`tgf_beta` (`master`, local git)", f"[`DFan03/tgf-beta`](https://github.com/DFan03/tgf-beta)")
     else:
         # Avoid broken links to internal-only AGENTS.md / HANDOFF.md
         out = out.replace("[`AGENTS.md`](AGENTS.md)", "`config/` gate schema")
         out = out.replace("[`docs/HANDOFF.md`](docs/HANDOFF.md)", "`docs/` reports")
+    out = out.replace('ssh work "', 'ssh <GPU_HOST> "')
 
     if "## License" not in out:
         out = out.rstrip() + "\n\n---\n\n## License\n\nReleased under the [MIT License](LICENSE).\n"
