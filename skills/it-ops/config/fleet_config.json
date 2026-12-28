@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "queue_dir": "/home/prd/.gemini/state/gpu_queue",
+  "state_dir": "/home/prd/.gemini/state",
+  "project_overlays": [
+    "/home/prd/protein-design/tgf_beta/runs/fleet_registry.json"
+  ],
+  "systemd_services": [
+    {
+      "unit": "gpu-fleet-watchdog.service",
+      "auto_restart": true,
+      "crash_loop_restarts": 3
+    },
+    {
+      "unit": "gpu-fleet-dispatcher.service",
+      "auto_restart": true,
+      "crash_loop_restarts": 3
+    },
+    {
+      "unit": "tgfb-colab-pool.service",
+      "auto_restart": true,
+      "crash_loop_restarts": 3
+    }
+  ],
+  "hosts": {
+    "work": {
+      "ssh_target": "work",
+      "device_class": "A100_80GB",
+      "vram_total_mib": 81920,
+      "authorized_gpus": [0],
+      "forbidden_gpus": [],
+      "free_mem_mib": 35000,
+      "idle_util_pct": 5,
+      "idle_s": 120,
+      "alert_on_idle": true
+    },
+    "cloud": {
+      "ssh_target": "cloud",
+      "device_class": "RTX4090_24GB",
+      "vram_total_mib": 24564,
+      "authorized_gpus": [0, 1],
+      "forbidden_gpus": [2, 3],
+      "free_mem_mib": 18000,
+      "idle_util_pct": 5,
+      "idle_s": 120,
+      "alert_on_idle": true
+    }
+  },
+  "colab_pool": {
+    "enabled": true,
+    "systemd_unit": "tgfb-colab-pool.service",
+    "pool_status_path": "/home/prd/protein-design/tgf_beta/runs/colab_queue/pool_status.json",
+    "work_host": "work",
+    "work_queue_root": "/data/dongli/tgf_beta/runs/wave1a_monomers/colab_queue",
+    "queue_low_threshold": 2,
+    "max_slots": 2,
+    "default_tiers": ["G4", "A100"],
+    "md_tiers": ["L4", "G4", "A100"],
+    "forbidden_tiers": ["T4", "H100"],
+    "tier_specs": {
+      "G4": {"device_class": "COLAB_G4", "vram_total_mib": 96000},
+      "A100": {"device_class": "COLAB_A100", "vram_total_mib": 40960},
+      "L4": {"device_class": "COLAB_L4", "vram_total_mib": 22490}
+    }
+  },
+  "device_classes": {
+    "RTX4090_24GB": {"vram_total_mib": 24564},
+    "A100_80GB": {"vram_total_mib": 81920},
+    "COLAB_G4": {"vram_total_mib": 96000},
+    "COLAB_A100": {"vram_total_mib": 40960},
+    "COLAB_L4": {"vram_total_mib": 22490}
+  },
+  "placement": {
+    "default_busy_wait_s": 1800,
+    "default_job_runtime_s": 900,
+    "affinity": {
+      "md": {
+        "RTX4090_24GB": 1.00,
+        "COLAB_L4": 0.75,
+        "COLAB_G4": 0.65,
+        "A100_80GB": 0.45,
+        "COLAB_A100": 0.45
+      },
+      "af3": {
+        "A100_80GB": 1.00,
+        "COLAB_A100": 0.90,
+        "COLAB_G4": 0.85,
+        "RTX4090_24GB": 0.65,
+        "COLAB_L4": 0.40
+      },
+      "rfd4": {
+        "A100_80GB": 1.00,
+        "COLAB_G4": 0.90,
+        "COLAB_A100": 0.85,
+        "RTX4090_24GB": 0.65,
+        "COLAB_L4": 0.35
+      },
+      "af2": {
+        "RTX4090_24GB": 1.00,
+        "A100_80GB": 0.95,
+        "COLAB_G4": 0.90,
+        "COLAB_A100": 0.85,
+        "COLAB_L4": 0.65
+      },
+      "mpnn": {
+        "RTX4090_24GB": 1.00,
+        "A100_80GB": 0.95,
+        "COLAB_G4": 0.85,
+        "COLAB_A100": 0.80,
+        "COLAB_L4": 0.80
+      },
+      "relax": {
+        "RTX4090_24GB": 1.00,
+        "A100_80GB": 0.95,
+        "COLAB_G4": 0.85,
+        "COLAB_A100": 0.80,
+        "COLAB_L4": 0.80
+      },
+      "default": {
+        "RTX4090_24GB": 0.90,
+        "A100_80GB": 0.90,
+        "COLAB_G4": 0.85,
+        "COLAB_A100": 0.80,
+        "COLAB_L4": 0.70
+      }
+    }
+  },
+  "fair_share": {
+    "default_weight": 1.0,
+    "project_weights": {
+      "tgf_beta": 1.0,
+      "mTGase": 1.0,
+      "peptide_tag": 1.0,
+      "factorC-binder": 1.0
+    }
+  },
+  "watch_logs": [
+    {
+      "name": "global_gpu_dispatcher",
+      "host": "local",
+      "path": "/home/prd/.gemini/state/gpu_queue/dispatcher.log",
+      "service": "gpu-fleet-dispatcher.service",
+      "stall_s": 900
+    },
+    {
+      "name": "tgfb_colab_pool",
+      "host": "local",
+      "path": "/home/prd/protein-design/tgf_beta/runs/colab_queue/colab_pool.log",
+      "service": "tgfb-colab-pool.service",
+      "stall_s": 1200
+    }
+  ]
+}
