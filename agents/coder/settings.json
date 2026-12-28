@@ -1,7 +1,7 @@
 {
   "name": "coder",
   "typeName": "coder",
-  "model": "gemini-helium-high",
+  "model": "gemini-helium-xhigh",
   "max_turns": 80,
   "read_only": false,
   "required_skills": [
@@ -15,5 +15,5 @@
     "work A100 HPC execution",
     "RFD4-Proteina, AF3, AF3H, OpenMM MD, Colab pool"
   ],
-  "model_effort_cap": "high"
+  "model_effort_cap": "xhigh"
 }
