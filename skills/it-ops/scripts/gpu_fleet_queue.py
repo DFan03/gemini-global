@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
-"""Global cost-aware, cross-project GPU fleet queue dispatcher (it-ops).
+"""Global cost-aware, zero-setup cross-project GPU fleet queue dispatcher (it-ops).
 
-All PI fleet GPUs (`work` A100 + `cloud` 4x RTX 4090 GPUs 0-3 + Colab pool
-`A100`/`G4`/`L4`, excluding `T4`/`H100`) are PI-exclusive with zero user/privacy
-fences. Schedules purely for total throughput:
-  - Dynamic GPU discovery via `nvidia-smi` + Colab `pool_status.json` probing.
-  - Configurable `job_type` x `device_class` throughput/affinity placement with
-    VRAM fit enforcement and cost-aware backfill when the fastest class is busy.
-  - Efficiency-aware co-location (`SHARED_OK`): prefers completely idle (`FREE`)
-    devices first; when none are free, co-schedules onto partially busy GPUs
-    if VRAM fits with safety margin AND SM util leaves headroom (never killing
-    or renicing existing processes, never oversubscribing VRAM).
+Works for ANY project under ~/protein-design/<project> with ZERO per-project IT setup:
+  - Auto-detects project from --project or CWD (~/protein-design/<project> or project_paths.json).
+  - Schedules across all PI-exclusive GPUs: `work` A100, `cloud` 4x RTX 4090 (GPUs 0-3),
+    and global Colab pool (`G4`/`A100`/`L4`, excluding `T4`/`H100`).
+  - Efficiency-aware co-location (`SHARED_OK`): prefers completely idle (`FREE`) devices
+    first; when none are free, co-locates onto partially used GPUs whenever VRAM fits
+    with safety margin AND SM util <= coexist_max_util_pct (default 90%).
+  - Colab L4 fallback for AF3/RFD4 when A100/G4 are unavailable (e.g. HTTP 503) and
+    estimated_vram_mib fits L4 with safety margin (<= 20,990 MiB).
   - Cross-project fair-share scheduling (`active_running / weight, priority`).
-  - Atomic `fcntl.flock` + `os.replace` per-GPU claims & stale-lock cleanup.
 """
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
 import fcntl
+import glob
 import json
 import os
 from pathlib import Path
@@ -34,6 +33,7 @@ from typing import Any
 SKILL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = SKILL_DIR / "config" / "fleet_config.json"
 DEFAULT_QUEUE_DIR = Path.home() / ".gemini" / "state" / "gpu_queue"
+DEFAULT_COLAB_QUEUE_DIR = Path.home() / ".gemini" / "state" / "colab_queue"
 SSH_BASE = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
 
 REMOTE_GPU_PROBE_PY = r"""
@@ -103,6 +103,23 @@ def parse_utc(ts: str | None) -> float | None:
         return None
 
 
+def detect_project_from_cwd(cwd: Path | None = None) -> str:
+    """Auto-detect project name from CWD (~/protein-design/<project> or project_paths.json)."""
+    cur = (cwd or Path.cwd()).resolve()
+    for p in (cur, *cur.parents):
+        pp = p / "project_paths.json"
+        if pp.is_file():
+            try:
+                data = json.loads(pp.read_text(encoding="utf-8"))
+                if isinstance(data, dict) and data.get("project"):
+                    return str(data["project"]).strip()
+            except (OSError, ValueError):
+                pass
+        if p.parent.name == "protein-design" and p.name not in ("scripts", "logs", "docs"):
+            return p.name
+    return cur.name or "default"
+
+
 def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
@@ -126,18 +143,27 @@ def load_json_dict(path: Path) -> dict[str, Any]:
 
 
 def load_merged_config(config_path: Path, overlay_paths: list[Path] | None = None) -> dict[str, Any]:
-    """Load global fleet_config.json and merge optional per-project overlays."""
+    """Load global fleet_config.json and merge any optional per-project overlays."""
     cfg = load_json_dict(config_path)
     overlays: list[Path] = []
     for raw in cfg.get("project_overlays") or []:
         overlays.append(Path(str(raw)))
+    glob_pat = str(cfg.get("auto_discover_overlays_glob") or "").strip()
+    if glob_pat:
+        for match in sorted(glob.glob(glob_pat)):
+            mp = Path(match)
+            if mp not in overlays:
+                overlays.append(mp)
     if overlay_paths:
         overlays.extend(overlay_paths)
     hosts = dict(cfg.get("hosts") or {})
     for ov_p in overlays:
         if not ov_p.is_file():
             continue
-        ov = load_json_dict(ov_p)
+        try:
+            ov = load_json_dict(ov_p)
+        except (OSError, ValueError):
+            continue
         for hname, hcfg in (ov.get("hosts") or {}).items():
             if not isinstance(hcfg, dict):
                 continue
@@ -150,10 +176,7 @@ def load_merged_config(config_path: Path, overlay_paths: list[Path] | None = Non
 
 
 def ensure_queue_dirs(queue_dir: Path) -> dict[str, Path]:
-    dirs = {
-        name: queue_dir / name
-        for name in ("pending", "running", "done", "failed", "locks")
-    }
+    dirs = {name: queue_dir / name for name in ("pending", "running", "done", "failed", "locks")}
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
     return dirs
@@ -204,7 +227,6 @@ def probe_host_gpus(host: str, host_cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def probe_colab_pool(cfg: dict[str, Any]) -> dict[str, Any]:
-    """Probe Colab pool_status.json cleanly without SSH."""
     cp = cfg.get("colab_pool") or {}
     if not cp or not cp.get("enabled", True):
         return {"enabled": False, "slots": []}
@@ -222,6 +244,7 @@ def probe_colab_pool(cfg: dict[str, Any]) -> dict[str, Any]:
     running_q = int((ps.get("queue_counts") or {}).get("running", ps.get("running", 0)) or 0)
     active_slots = list(ps.get("active_slots") or [])
     forbidden_tiers = {str(t).upper() for t in (cp.get("forbidden_tiers") or ["T4", "H100"])}
+    unavailable_tiers = {str(t).upper() for t in (ps.get("unavailable_tiers") or [])}
     tier_specs = cp.get("tier_specs") or {}
     return {
         "enabled": not stopped,
@@ -231,6 +254,7 @@ def probe_colab_pool(cfg: dict[str, Any]) -> dict[str, Any]:
         "running_in_colab_queue": running_q,
         "active_slots": active_slots,
         "forbidden_tiers": sorted(forbidden_tiers),
+        "unavailable_tiers": sorted(unavailable_tiers),
         "tier_specs": tier_specs,
     }
 
@@ -267,12 +291,13 @@ def evaluate_all_slots(
     colab_handoffs: int = 0,
     now_ts: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Build unified list of all physical host GPUs (idle + co-locatable shared) + Colab pool slots."""
     claims = active_claims or {}
     now = time.time() if now_ts is None else float(now_ts)
     slots: list[dict[str, Any]] = []
     hosts = cfg.get("hosts") or {}
-    coexist_global = bool(((cfg.get("placement") or {}).get("coexist") or {}).get("enabled", True))
+    coexist_cfg = (cfg.get("placement") or {}).get("coexist") or {}
+    coexist_global = bool(coexist_cfg.get("enabled", True))
+    default_coexist_max_util = int(coexist_cfg.get("default_max_util_pct", 90))
 
     for host, hcfg in sorted(hosts.items()):
         if not isinstance(hcfg, dict):
@@ -283,7 +308,7 @@ def evaluate_all_slots(
         idle_util_pct = int(hcfg.get("idle_util_pct") or 5)
         cfg_vram_total = int(hcfg.get("vram_total_mib") or 0)
         allow_coexist = coexist_global and bool(hcfg.get("allow_coexist", True))
-        coexist_max_util = int(hcfg.get("coexist_max_util_pct") or 75)
+        coexist_max_util = int(hcfg.get("coexist_max_util_pct") or default_coexist_max_util)
         coexist_margin_mib = int(hcfg.get("coexist_safety_margin_mib") or 1500)
         probe = probes.get(host, {})
         if probe.get("error"):
@@ -399,28 +424,40 @@ def evaluate_all_slots(
         ]
         free_capacity = max(len(idle_warm), max(0, max_slots - busy_colab))
         forbidden_tiers = set(colab_probe.get("forbidden_tiers") or ["T4", "H100"])
+        unavailable_tiers = set(colab_probe.get("unavailable_tiers") or [])
         tier_specs = colab_probe.get("tier_specs") or {}
         for tier_name, tspec in tier_specs.items():
             t_up = str(tier_name).upper()
             if t_up in forbidden_tiers:
                 continue
-            is_free = free_capacity > 0
+            tier_unavail = t_up in unavailable_tiers
+            is_free = free_capacity > 0 and not tier_unavail
+            if tier_unavail:
+                status = "UNAVAILABLE"
+                reason = f"colab tier {t_up} in cooldown (HTTP 503)"
+            elif is_free:
+                status = "FREE"
+                reason = f"colab pool free_capacity={free_capacity}/{max_slots}"
+            else:
+                status = "BUSY"
+                reason = f"colab pool at capacity ({busy_colab}/{max_slots})"
             slots.append({
                 "kind": "colab_pool",
                 "host": "colab",
                 "gpu_id": f"colab:{t_up}",
                 "colab_tier": t_up,
                 "device_class": str(tspec.get("device_class") or f"COLAB_{t_up}"),
-                "status": "FREE" if is_free else "BUSY",
+                "status": status,
                 "eligible": is_free,
                 "is_shared": False,
                 "util_pct": 0 if is_free else 100,
                 "mem_free_mib": int(tspec.get("vram_total_mib") or 0),
                 "mem_total_mib": int(tspec.get("vram_total_mib") or 0),
+                "safety_margin_mib": int(tspec.get("safety_margin_mib") or 1500),
                 "default_min_free_mib": 0,
                 "free_capacity": free_capacity if is_free else 0,
-                "est_remaining_s": None if is_free else 1200.0,
-                "reason": f"colab pool free_capacity={free_capacity}/{max_slots}" if is_free else f"colab pool at capacity ({busy_colab}/{max_slots})",
+                "est_remaining_s": None if is_free else (300.0 if tier_unavail else 1200.0),
+                "reason": reason,
             })
     return slots
 
@@ -503,7 +540,6 @@ def _job_command_for_host(job: dict[str, Any], host: str) -> str | None:
 
 
 def _slot_fits_job(cfg: dict[str, Any], job: dict[str, Any], slot: dict[str, Any]) -> tuple[bool, str, float]:
-    """Check VRAM (with co-location safety margin), host, GPU, tier, and effective throughput."""
     host = str(slot["host"])
     if slot.get("status") in ("UNREGISTERED", "PROBE_ERROR"):
         return False, str(slot.get("reason") or slot["status"]), 0.0
@@ -532,7 +568,11 @@ def _slot_fits_job(cfg: dict[str, Any], job: dict[str, Any], slot: dict[str, Any
 
     est_vram = int(job.get("estimated_vram_mib") or job.get("min_free_mib") or 0)
     mem_total = int(slot.get("mem_total_mib") or 0)
-    if est_vram > 0 and mem_total > 0 and mem_total < est_vram:
+    if slot["kind"] == "colab_pool":
+        margin = int(slot.get("safety_margin_mib") or 1500)
+        if est_vram > 0 and mem_total > 0 and (est_vram + margin) > mem_total:
+            return False, f"VRAM_REFUSED_COLAB: {est_vram}+{margin}={est_vram+margin} MiB > {slot.get('colab_tier')} {mem_total} MiB", 0.0
+    elif est_vram > 0 and mem_total > 0 and mem_total < est_vram:
         return False, f"VRAM_REFUSED: total {mem_total} MiB < required {est_vram} MiB", 0.0
 
     if slot.get("eligible") and slot["kind"] == "host_gpu":
@@ -574,7 +614,6 @@ def choose_placement(
     job: dict[str, Any],
     all_slots: list[dict[str, Any]],
 ) -> tuple[dict[str, Any] | None, str, list[str]]:
-    """Cost-aware placement: prefer idle first, then backfill/co-locate with most spare VRAM+compute."""
     placement_cfg = cfg.get("placement") or {}
     default_busy_wait_s = float(placement_cfg.get("default_busy_wait_s") or 1800.0)
     job_base_s = float(job.get("est_runtime_s") or placement_cfg.get("default_job_runtime_s") or 900.0)
@@ -604,7 +643,6 @@ def choose_placement(
 
     best_overall_tp = max(tp for tp, _ in fitting_all)
 
-    # 1. Prefer completely idle devices first!
     if idle_free or not prefer_idle_first:
         pool = idle_free if idle_free else shared_free
         pool.sort(key=lambda pair: (-pair[0], str(pair[1]["host"]), str(pair[1]["gpu_id"])))
@@ -632,7 +670,6 @@ def choose_placement(
             rejects,
         )
 
-    # 2. No idle fitting device is free -> co-locate onto the SHARED_OK GPU with most spare VRAM & compute!
     shared_free.sort(
         key=lambda pair: (
             -int(pair[1].get("mem_free_mib") or 0),
@@ -793,7 +830,7 @@ def _work_dir_for_host(job: dict[str, Any], host: str) -> str:
 
 
 def _verify_remote_preflight(host: str, host_cfg: dict[str, Any], job: dict[str, Any]) -> None:
-    require_optd = bool(job.get("require_option_d", True))
+    require_optd = bool(job.get("require_option_d", False))
     optd_path = str(job.get("option_d_path") or "").strip()
     if isinstance(job.get("option_d_by_host"), dict) and host in job["option_d_by_host"]:
         optd_path = str(job["option_d_by_host"][host]).strip()
@@ -809,12 +846,17 @@ def _verify_remote_preflight(host: str, host_cfg: dict[str, Any], job: dict[str,
             raise FileNotFoundError(f"Fail-closed: missing/empty OPTION_D_ACCEPTED on {host}: {optd_path}")
 
     exp_sha = str(job.get("gates_sha256") or "").strip()
-    gates_yaml = str(job.get("gates_yaml_path") or "/data/dongli/protein-design/tgf_beta/config/gates_v1_0_locked.yaml")
-    if exp_sha and host != "colab":
+    gates_yaml = str(job.get("gates_yaml_path") or "").strip()
+    if exp_sha and gates_yaml and host != "colab":
         sha_cmd = build_ssh_cmd(host, host_cfg, f"sha256sum {shlex.quote(gates_yaml)} | cut -d' ' -f1")
         res = subprocess.run(sha_cmd, capture_output=True, text=True, timeout=20, check=False)
         if res.returncode != 0 or not res.stdout.strip().startswith(exp_sha):
             raise RuntimeError(f"Fail-closed: gates SHA mismatch on {host}: expected {exp_sha}, got {res.stdout.strip()}")
+
+
+def _colab_queue_dir(cfg: dict[str, Any]) -> Path:
+    cp = cfg.get("colab_pool") or {}
+    return Path(str(cp.get("queue_dir") or DEFAULT_COLAB_QUEUE_DIR))
 
 
 def _handoff_to_colab(
@@ -827,95 +869,55 @@ def _handoff_to_colab(
     cp = cfg.get("colab_pool") or {}
     work_host = str(cp.get("work_host") or "work")
     work_cfg = (cfg.get("hosts") or {}).get(work_host, {"ssh_target": work_host})
-    work_q_root = str(cp.get("work_queue_root") or "")
-    if not work_q_root:
-        raise RuntimeError("colab_pool.work_queue_root missing in fleet_config.json")
+    if bool(job.get("require_option_d", False)):
+        _verify_remote_preflight(work_host, work_cfg, job)
+
+    cq_dir = _colab_queue_dir(cfg)
+    for sub in ("pending", "running", "done", "failed"):
+        (cq_dir / sub).mkdir(parents=True, exist_ok=True)
 
     colab_spec = dict(job.get("colab_spec") or {})
     tid = str(colab_spec.get("task_id") or job.get("job_id") or running_path.stem)
     colab_spec["task_id"] = tid
+    colab_spec.setdefault("project", str(job.get("project") or "default"))
+    colab_spec.setdefault("estimated_vram_mib", int(job.get("estimated_vram_mib") or 0))
     colab_spec.setdefault("created_utc", utc_now())
     colab_spec.setdefault("priority", int(job.get("priority", 50)))
     colab_spec["preferred_colab_tier"] = chosen.get("colab_tier")
 
-    if bool(job.get("require_option_d", True)):
-        _verify_remote_preflight(work_host, work_cfg, job)
+    lock_p = cq_dir / "colab_queue.lock"
+    with lock_p.open("a+", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        dst = cq_dir / "pending" / f"{tid}.json"
+        if not any((cq_dir / s / f"{tid}.json").exists() for s in ("pending", "running", "done", "failed")):
+            atomic_write_json(dst, colab_spec)
 
-    payload_str = json.dumps(colab_spec, indent=2) + "\n"
-    remote_py = (
-        "import json, os, pathlib, tempfile\n"
-        f"root = pathlib.Path({work_q_root!r})\n"
-        f"tid = {tid!r}\n"
-        "for sub in ('pending', 'running', 'done', 'failed'):\n"
-        "    if (root / sub / f'{tid}.json').exists():\n"
-        "        print('ALREADY:' + sub)\n"
-        "        raise SystemExit(0)\n"
-        "pdir = root / 'pending'\n"
-        "pdir.mkdir(parents=True, exist_ok=True)\n"
-        "fd, tmp = tempfile.mkstemp(prefix=f'.{tid}.', suffix='.tmp', dir=str(pdir))\n"
-        f"with os.fdopen(fd, 'w', encoding='utf-8') as fh:\n    fh.write({payload_str!r})\n    fh.flush()\n    os.fsync(fh.fileno())\n"
-        "os.replace(tmp, str(pdir / f'{tid}.json'))\n"
-        "print('ENQUEUED:' + str(pdir / f'{tid}.json'))\n"
-    )
-    res = subprocess.run(build_ssh_cmd(work_host, work_cfg, f"python3 -c {shlex.quote(remote_py)}"), capture_output=True, text=True, timeout=30, check=False)
-    if res.returncode != 0:
-        raise RuntimeError(f"Colab handoff failed rc={res.returncode}: {res.stderr.strip()}")
     job["colab_task_id"] = tid
-    job["colab_handoff_stdout"] = res.stdout.strip()
+    job["colab_queue_file"] = str(cq_dir / "pending" / f"{tid}.json")
     atomic_write_json(running_path, job)
-    log_line(queue_dir, f"HANDOFF_COLAB job={job.get('job_id')} tier={chosen.get('colab_tier')} task={tid} ({res.stdout.strip()})")
+    log_line(queue_dir, f"HANDOFF_COLAB job={job.get('job_id')} proj={job.get('project')} tier={chosen.get('colab_tier')} task={tid}")
 
 
 def sync_colab_handoffs(cfg: dict[str, Any], queue_dir: Path) -> list[dict[str, Any]]:
     dirs = ensure_queue_dirs(queue_dir)
-    cp = cfg.get("colab_pool") or {}
-    work_host = str(cp.get("work_host") or "work")
-    work_cfg = (cfg.get("hosts") or {}).get(work_host, {"ssh_target": work_host})
-    work_q_root = str(cp.get("work_queue_root") or "")
-    if not work_q_root:
-        return []
-
-    handoffs: list[tuple[Path, dict[str, Any]]] = []
+    cq_dir = _colab_queue_dir(cfg)
+    finalized: list[dict[str, Any]] = []
     for jp in sorted(dirs["running"].glob("*.json")):
         rec = load_json_dict(jp)
-        if rec.get("claimed_host") == "colab" and rec.get("colab_task_id"):
-            handoffs.append((jp, rec))
-    if not handoffs:
-        return []
-
-    tids = [str(r["colab_task_id"]) for _, r in handoffs]
-    remote_py = (
-        "import json, pathlib\n"
-        f"root = pathlib.Path({work_q_root!r})\n"
-        f"tids = {tids!r}\n"
-        "out = {}\n"
-        "for tid in tids:\n"
-        "    for sub in ('done', 'failed'):\n"
-        "        p = root / sub / f'{tid}.json'\n"
-        "        if p.exists():\n"
-        "            out[tid] = {'state': sub, 'data': json.loads(p.read_text(encoding='utf-8'))}\n"
-        "            break\n"
-        "print(json.dumps(out))\n"
-    )
-    res = subprocess.run(build_ssh_cmd(work_host, work_cfg, f"python3 -c {shlex.quote(remote_py)}"), capture_output=True, text=True, timeout=30, check=False)
-    if res.returncode != 0 or not res.stdout.strip():
-        return []
-    status_map = json.loads(res.stdout.strip().splitlines()[-1])
-    finalized: list[dict[str, Any]] = []
-    for jp, rec in handoffs:
-        tid = str(rec["colab_task_id"])
-        info = status_map.get(tid)
-        if not info:
+        if rec.get("claimed_host") != "colab" or not rec.get("colab_task_id"):
             continue
-        state = info["state"]
-        rec["status"] = state
-        rec["finished_utc"] = utc_now()
-        rec["colab_result"] = info.get("data")
-        dst_dir = dirs["done"] if state == "done" else dirs["failed"]
-        atomic_write_json(dst_dir / jp.name, rec)
-        jp.unlink(missing_ok=True)
-        log_line(queue_dir, f"COLAB_{state.upper()} job={rec.get('job_id')} colab_task={tid}")
-        finalized.append({"job_id": rec.get("job_id"), "state": state})
+        tid = str(rec["colab_task_id"])
+        for state in ("done", "failed"):
+            p = cq_dir / state / f"{tid}.json"
+            if p.is_file():
+                rec["status"] = state
+                rec["finished_utc"] = utc_now()
+                rec["colab_result"] = load_json_dict(p)
+                atomic_write_json(dirs[state] / jp.name, rec)
+                jp.unlink(missing_ok=True)
+                log_line(queue_dir, f"COLAB_{state.upper()} job={rec.get('job_id')} colab_task={tid}")
+                finalized.append({"job_id": rec.get("job_id"), "state": state})
+                break
     return finalized
 
 
@@ -1129,11 +1131,14 @@ def enqueue_job(queue_dir: Path, job: dict[str, Any], *, overwrite: bool = False
                 raise FileExistsError(f"Job {jid} already exists in {sub}/ ({candidate})")
         payload = dict(job)
         payload["job_id"] = jid
-        payload.setdefault("project", "default")
+        proj = str(payload.get("project") or "").strip()
+        if not proj or proj == "auto":
+            proj = detect_project_from_cwd()
+        payload["project"] = proj
         payload.setdefault("job_type", "default")
         payload.setdefault("estimated_vram_mib", 0)
         payload.setdefault("priority", 100)
-        payload.setdefault("require_option_d", True)
+        payload.setdefault("require_option_d", False)
         payload.setdefault("created_utc", utc_now())
         payload["status"] = "pending"
         dst = dirs["pending"] / f"{jid}.json"
@@ -1180,7 +1185,7 @@ def main() -> int:
     p_dm.add_argument("--poll-s", type=int, default=20)
     p_enq = sub.add_parser("enqueue", help="Enqueue a job into the shared global queue")
     p_enq.add_argument("--spec-json", type=Path, default=None)
-    p_enq.add_argument("--project", default="default")
+    p_enq.add_argument("--project", default="auto", help="Project name (default: auto-detect from CWD)")
     p_enq.add_argument("--job-id", default=None)
     p_enq.add_argument("--job-type", default="default")
     p_enq.add_argument("--vram-mib", type=int, default=0)
@@ -1188,6 +1193,7 @@ def main() -> int:
     p_enq.add_argument("--est-runtime-s", type=int, default=900)
     p_enq.add_argument("--work-dir", default="")
     p_enq.add_argument("--command", default="")
+    p_enq.add_argument("--require-option-d", action="store_true")
     p_enq.add_argument("--no-require-option-d", action="store_true")
     p_enq.add_argument("--overwrite", action="store_true")
 
@@ -1224,16 +1230,18 @@ def main() -> int:
         else:
             if not args.job_id or not args.command:
                 raise SystemExit("enqueue requires --spec-json OR (--job-id AND --command)")
+            proj = detect_project_from_cwd() if (not args.project or args.project == "auto") else args.project
+            req_optd = bool(args.require_option_d) and not bool(args.no_require_option_d)
             spec = {
                 "job_id": args.job_id,
-                "project": args.project,
+                "project": proj,
                 "job_type": args.job_type,
                 "estimated_vram_mib": args.vram_mib,
                 "priority": args.priority,
                 "est_runtime_s": args.est_runtime_s,
-                "work_dir": args.work_dir,
+                "work_dir": args.work_dir or str(Path.cwd()),
                 "command": args.command,
-                "require_option_d": not args.no_require_option_d,
+                "require_option_d": req_optd,
             }
         dst = enqueue_job(queue_dir, spec, overwrite=bool(args.overwrite))
         print(json.dumps({"enqueued": str(dst)}, indent=2))

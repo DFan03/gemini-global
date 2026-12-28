@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """Global persistent systemd wrapper for fleet_watchdog.py.
 
-Merges ~/.gemini/skills/it-ops/config/fleet_config.json with any per-project
-overlays into a generated registry under ~/.gemini/state/merged_fleet_registry.json,
-re-arms fleet_watchdog.py in a clean loop, appends events to
-~/.gemini/state/fleet_watchdog_events.jsonl, and mirrors state to each project's
-runs/.fleet_watchdog_state.json so per-project PreInvocation hooks stay fresh.
+Works with ZERO per-project configuration. Dynamically discovers any optional
+project overlays matching fleet_config.json `auto_discover_overlays_glob`,
+merges them with global defaults, runs fleet_watchdog.py, and mirrors state.
 """
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import glob
 import json
 import os
 from pathlib import Path
@@ -51,7 +50,7 @@ def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def build_merged_registry(config_path: Path, out_registry: Path) -> list[Path]:
-    """Merge global fleet_config.json and project overlays into one watchdog registry."""
+    """Merge global fleet_config.json and any discovered project overlays."""
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     services: dict[str, dict[str, Any]] = {}
     for s in cfg.get("systemd_services") or []:
@@ -67,12 +66,22 @@ def build_merged_registry(config_path: Path, out_registry: Path) -> list[Path]:
     colab_pool = dict(cfg.get("colab_pool") or {})
     mirror_state_paths: list[Path] = []
 
-    for raw_ov in cfg.get("project_overlays") or []:
-        ov_path = Path(str(raw_ov))
+    overlay_paths: list[Path] = [Path(str(p)) for p in (cfg.get("project_overlays") or [])]
+    glob_pat = str(cfg.get("auto_discover_overlays_glob") or "").strip()
+    if glob_pat:
+        for match in sorted(glob.glob(glob_pat)):
+            mp = Path(match)
+            if mp not in overlay_paths:
+                overlay_paths.append(mp)
+
+    for ov_path in overlay_paths:
         if not ov_path.is_file():
             continue
         mirror_state_paths.append(ov_path.parent / ".fleet_watchdog_state.json")
-        ov = json.loads(ov_path.read_text(encoding="utf-8"))
+        try:
+            ov = json.loads(ov_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
         for hname, hcfg in (ov.get("hosts") or {}).items():
             if isinstance(hcfg, dict):
                 merged_h = dict(hosts.get(hname) or {})
@@ -80,7 +89,7 @@ def build_merged_registry(config_path: Path, out_registry: Path) -> list[Path]:
                 merged_h.pop("forbidden_gpus", None)
                 hosts[hname] = merged_h
         for w in ov.get("watch_logs") or []:
-            if isinstance(w, dict) and w.get("name") and w.get("service") not in ("tgfb-fleet-watchdog.service", "tgfb-gpu-dispatcher.service"):
+            if isinstance(w, dict) and w.get("name") and not str(w.get("service", "")).startswith("tgfb-"):
                 watch_logs[str(w["name"])] = dict(w)
 
     merged = {
