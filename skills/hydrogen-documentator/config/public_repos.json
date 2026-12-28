@@ -1,0 +1,58 @@
+{
+  "owner": "DFan03",
+  "license": "MIT",
+  "default_topics": [
+    "protein-design",
+    "computational-biology",
+    "alphafold",
+    "molecular-dynamics",
+    "gpu-scheduling"
+  ],
+  "repos": [
+    {
+      "id": "factorC-binder",
+      "source_dir": "~/protein-design/factorC-binder",
+      "kind": "git",
+      "public_repo": "DFan03/factorC-binder",
+      "public_url": "https://github.com/DFan03/factorC-binder",
+      "description": "Glycan-aware de novo protein binder design pipeline for Factor C (RFD4, SolubleMPNN, AF3, ReGlyco, locked gates)",
+      "topics": ["protein-design", "computational-biology", "alphafold", "glycobiology", "rfd4"]
+    },
+    {
+      "id": "peptide_tag",
+      "source_dir": "~/protein-design/peptide_tag",
+      "kind": "git",
+      "public_repo": "DFan03/peptide-tag",
+      "public_url": "https://github.com/DFan03/peptide-tag",
+      "description": "FTO-clean 0-Cys spontaneous covalent mini-tag and Catcher design pipeline (RFD4, SolubleMPNN, AF3, OpenMM MD/TI)",
+      "topics": ["protein-design", "computational-biology", "alphafold", "molecular-dynamics", "gpu-scheduling"]
+    },
+    {
+      "id": "mTGase",
+      "source_dir": "~/protein-design/mTGase",
+      "kind": "git",
+      "public_repo": "DFan03/mTGase",
+      "public_url": "https://github.com/DFan03/mTGase",
+      "description": "Merck-free microbial transglutaminase redesign for one-step native glycosylated IgG1 Fc conjugation (2-state AF3 + 3-state MD/SMD)",
+      "topics": ["protein-design", "enzyme-engineering", "computational-biology", "alphafold", "molecular-dynamics"]
+    },
+    {
+      "id": "tgf_beta",
+      "source_dir": "~/protein-design/tgf_beta",
+      "kind": "git",
+      "public_repo": "DFan03/tgf-beta",
+      "public_url": "https://github.com/DFan03/tgf-beta",
+      "description": "v1.0-locked multi-predictor monomer and 2-in-1 mimetic binder design pipeline for ALK5 and TGFBR2",
+      "topics": ["protein-design", "computational-biology", "alphafold", "molecular-dynamics", "gpu-scheduling"]
+    },
+    {
+      "id": "protein-design-workflows",
+      "source_dir": "~/protein-design",
+      "kind": "hub",
+      "public_repo": "DFan03/protein-design-workflows",
+      "public_url": "https://github.com/DFan03/protein-design-workflows",
+      "description": "Multi-project computational protein-design workflow index and shared GPU fleet utilities",
+      "topics": ["protein-design", "computational-biology", "alphafold", "molecular-dynamics", "gpu-scheduling"]
+    }
+  ]
+}

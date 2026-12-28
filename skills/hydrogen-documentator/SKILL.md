@@ -29,3 +29,13 @@ Activate whenever creating or updating `docs/HANDOFF.md`, `README.md`, `docs/*_R
    - Verify canonical paths under `work:/data/dongli/protein-design/<project>/deliverables/{html,pymol,reports,orders,briefs}/` and client SSHFS links (`df-vmlinux` -> `file:///home/df/mnt/work/protein-design/<project>/deliverables/html/<name>.html`; Mac -> `file:///Users/a000000/mnt/work/protein-design/<project>/deliverables/html/<name>.html`; PyMOL `.pse`/`.pdb`/`.cif` as plain directory paths ONLY; ephemeral `<= 2 MB` `/tmp/slatebridge_preview/<name>.html` on Slatebridge/iPad). Confirm **zero** secrets/tokens appear anywhere.
 4. **Handoff for Argon Audit:**
    - Return a `<= 10`-line status starting with `DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED | NEEDS_APPROVAL`, listing edited files, `HANDOFF.md` line count, and the exact TSV files used so **Argon (`Ar`)** can run cell-by-cell reconciliation.
+
+## Repeatable Public Snapshot Publisher
+To regenerate redacted, scripts-only snapshots (excluding `.agents/`, `AGENTS.md`, `project_paths.json`, `docs/HANDOFF.md`, `docs/PI_ONLY_*`, raw FASTAs/sequences, PDFs, order sheets, and files `> 5 MB`) and push them cleanly to public GitHub showcase repos configured in `config/public_repos.json` without exposing or rewriting private local git history:
+```bash
+# Dry-run audit (builds /tmp/public_export/<repo>, redacts infra/IPs/paths, runs fail-closed grep)
+python3 ~/.gemini/skills/hydrogen-documentator/scripts/publish_public_repos.py --all --dry-run
+
+# Publish / sync all configured public repos (or pass --project <id>)
+python3 ~/.gemini/skills/hydrogen-documentator/scripts/publish_public_repos.py --all
+```
