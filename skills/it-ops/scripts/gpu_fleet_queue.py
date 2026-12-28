@@ -144,8 +144,19 @@ def load_merged_config(config_path: Path, overlay_paths: list[Path] | None = Non
         for hname, hcfg in (ov.get("hosts") or {}).items():
             if not isinstance(hcfg, dict):
                 continue
-            merged_h = dict(hosts.get(hname) or {})
+            base_h = dict(hosts.get(hname) or {})
+            base_forb = {int(g) for g in (base_h.get("forbidden_gpus") or [])}
+            ov_forb = {int(g) for g in (hcfg.get("forbidden_gpus") or [])}
+            merged_h = dict(base_h)
             merged_h.update(hcfg)
+            # Global forbidden_gpus is an immutable safety floor: overlays can add to it, never remove from it.
+            all_forb = sorted(base_forb | ov_forb)
+            merged_h["forbidden_gpus"] = all_forb
+            if "authorized_gpus" in base_h:
+                # Never allow an overlay to expand authorized_gpus into globally forbidden indices.
+                base_auth = [int(g) for g in base_h["authorized_gpus"] if int(g) not in all_forb]
+                ov_auth = [int(g) for g in (hcfg.get("authorized_gpus") or base_auth) if int(g) not in all_forb]
+                merged_h["authorized_gpus"] = [g for g in ov_auth if g in set(base_auth)] or base_auth
             hosts[hname] = merged_h
     cfg["hosts"] = hosts
     return cfg
