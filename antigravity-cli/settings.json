@@ -1,5 +1,5 @@
 {
-  "model": "Orchestrator (Neon)",
+  "model": "Claude Opus 5.5 (High)",
   "orchestrator": {
     "planner": "Gemini Carbon (High)",
     "executor": "Gemini Neon (High)"
