@@ -1,5 +1,8 @@
 {
-  "model": "Gemini Neon (High)",
+  "model": "Orchestrator (Neon)",
+  "orchestrator": {
+    "planner": "Gemini Carbon (High)"
+  },
   "permissions": {
     "allow": [
       "command(bash scripts/sync_to_server.sh)",
