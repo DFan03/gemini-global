@@ -1,7 +1,8 @@
 {
   "model": "Orchestrator (Neon)",
   "orchestrator": {
-    "planner": "Gemini Carbon (High)"
+    "planner": "Gemini Carbon (High)",
+    "executor": "Gemini Neon (High)"
   },
   "permissions": {
     "allow": [
