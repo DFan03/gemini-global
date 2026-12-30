@@ -15,6 +15,7 @@ description: >-
 |---|---|---|
 | **Cooperative AND-Gate / Heterobivalent / Multi-Domain Fusions & Attenuation** | `binder-design-multivalent` | `~/.gemini/skills/binder-design-multivalent/SKILL.md` |
 | **Glycan & Site-Specific N-Glycoform Binders (Metal-Free & Single `Ca2+`)** | `binder-design-glyco` | `~/.gemini/skills/binder-design-glyco/SKILL.md` |
+| **End-to-End Target-Agnostic Execution Blueprint (RFD4 → mixedMPNN → AF2/AF3 → BLI)** | *(reference)* | [`references/end_to_end_pipeline_blueprint.md`](references/end_to_end_pipeline_blueprint.md) |
 | *(Extensible: future peptide/IDR, enzyme/allosteric, or antibody skills register here as sibling 1-level `~/.gemini/skills/binder-design-<domain>/SKILL.md` directories.)* | | |
 
 ---
@@ -53,3 +54,4 @@ Whenever a new workflow flaw, scoring bug, AF3/diffusion artifact, or biophysica
 1. **Project-specific** (mentions a target, residue, construct, wave, or project path): append it to `<project_root>/.agents/skills/<project>-design-lessons/references/` (incident_ledger.md / anti_patterns.md; create the skill on first use). It auto-loads only inside that project.
 2. **Target-agnostic** (would apply unchanged to any binder project): add a one-line guardrail to [`references/anti_patterns.md`](references/anti_patterns.md) or the relevant `SKILL.md` — no target names, residue numbers or incident codes — then run `gemini-sync`.
 3. Cross-project gates promoted from projects: [`references/cross_project_gates.md`](references/cross_project_gates.md) (if present). Global [`references/incident_ledger.md`](references/incident_ledger.md) holds only target-agnostic incidents.
+4. Full reusable 6-stage execution blueprint (Stage 0 `rec_CE_fixed` → `RFD4` / two-stage `mixedMPNN` / `tmol` `ProcessPool` → `AF2` + `apo101`/`homod1` → multi-seed `AF3` + 3-state binary deconv + Rosetta/`ReGlyco` → fleet/archive discipline → 3D tag audit, orthogonal BLI sandwich & blinded AA-only order): [`references/end_to_end_pipeline_blueprint.md`](references/end_to_end_pipeline_blueprint.md).
